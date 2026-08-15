@@ -79,6 +79,8 @@ axioms; a result depending only on these is kernel-checked.
 | Theorem 2, a stable level is exceeded to its right | `IST.Driven.exists_gt_right` |
 | Theorem 2(i), bounded sustainment | `IST.Driven.sustained_lt_maximiser` |
 | Corollary 7.2, ceiling in (1/e, 1) | `IST.Driven.powerLaw_ceiling_mem_Ioo` |
+| Proposition 8.3, homogeneity step | `IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` |
+| Proposition 8.3, contrapositive form | `IST.Gauge.no_bound_of_pos_on_scaling_closed` |
 
 ### Instantiated layer — additional declared axioms
 
@@ -125,6 +127,17 @@ formalisation is what exposed it. The paper's proof of Theorem 2(i) argued that
 using only the left-hand clause fails, and no amount of tactic work rescues it.
 Section 7.1 of the paper has been amended to state the step explicitly.
 
+**Only half of Proposition 8.3 is formalised.** The homogeneity argument is
+proved: a non-negative, positively homogeneous gauge bounded above on a set
+closed under positive scaling vanishes identically there. Applied to the face
+where the self-modelling norm is zero, this is the step from (G1) and (G2) to
+the degeneracy of the gauge. The second clause, that a degenerate gauge leaves
+the quasi-triangle constant unbounded, is a constructive limit statement
+established numerically in `../verification/p4b.py`, where the ratio diverges
+to 410 and beyond as the parameter falls; formalising it would require carrying
+the sequence and its limit into Lean, at a cost out of proportion to what it
+would add.
+
 **Sharpness of the quasi-triangle constant is not formalised.**
 `IST.qdist_quasi_triangle` proves the inequality with K = 2, which is true but
 not sharp. The sharp constant K\* ≈ 1.229307 is a numerical result, established
@@ -146,15 +159,16 @@ transition probabilities and does not bear on the existence of nonlinear maps
 on a Hilbert space; the paper's Appendix G has been restated against linear
 unitary dynamics rather than against Hilbert space as such.
 
-The `concentration_of_measure` axiom in `CMO/Definition.lean` is retained for
-now but is not used by any result; the claim it encoded, that undirected
-self-modification has non-positive expected benefit in high dimensions, is
-false and has been corrected in the paper. It will be removed when Proposition
-8.2 is reformalised in its efficiency form.
+The `concentration_of_measure` axiom has been removed from
+`CMO/Definition.lean`. It encoded the claim that undirected self-modification
+has non-positive expected benefit in high dimensions, which is false and has
+been corrected in the paper. No result depended on it, and the development
+builds without it.
 
 ## Not yet formalised
 
 Lemma 7.1(ii); the exactly-two-fixed-points statement of Theorem 1(a′), which
 needs the unimodality hypothesis; Propositions B.0b and B.1b, the saturating
-growth regime; Proposition 8.3, the gauge trilemma; and Proposition 8.2 in its
-corrected efficiency form.
+growth regime; and Proposition 8.2 in its corrected efficiency form. The second
+clause of Proposition 8.3 is deliberately left to the numerical verification,
+for the reason given above.

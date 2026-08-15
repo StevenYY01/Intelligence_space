@@ -43,7 +43,7 @@ three minutes.
 | `verify_theorem2.py` | Monotone dynamics; the sustainment ceiling; the explicit failure of the weaker bound "below argmax ψ" | Lemma 7.1, Theorem 2, Cor 7.2 | ~4 min |
 | `verify_branch.py` | Growth regimes: orbit rates, separation between two self-improving systems, alignment windows in both regimes | Axiom III.3, Props B.0b and B.1b, Theorem 3 | ~3 min |
 | `verify_cmo_gauge.py` | The multiplicative CMO gauge: homogeneity, degeneracy on the boundary, compensation law | Prop 8.3 | ~5 min |
-| `p4b.py` | The explicit divergence of the quasi-triangle ratio under a degenerate gauge | Prop 8.3 | <1 min |
+| `p4b.py` | The explicit divergence of the quasi-triangle ratio under a degenerate gauge. This is the half of Prop 8.3 that is not formalised; the homogeneity half is proved in Lean | Prop 8.3 | <1 min |
 | `tables_1_4.py` | Separation-time and alignment-window tables, undriven and driven | §10.3, Tables 3a and 3b | ~8 min |
 | `tables_1_4b.py` | Alignment window under the derived observer convention | §10.3 | ~6 min |
 
