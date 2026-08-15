@@ -49,6 +49,7 @@ import IST.MonotoneDynamics
 import IST.Sustainment
 import IST.DrivenPhaseStructure
 import IST.BoundedSustainment
+import IST.GaugeTrilemma
 
 /-!
   # IST.lean
@@ -110,5 +111,6 @@ import IST.BoundedSustainment
   - MultiDimModel: core axioms proved, 8 isotropy-dependent axioms explicit
   - MatrixModel: spectral theory definitions axiomatized (3 defs + 4 theorems)
 -/
+
 
 
