@@ -81,6 +81,13 @@ axioms; a result depending only on these is kernel-checked.
 | Corollary 7.2, ceiling in (1/e, 1) | `IST.Driven.powerLaw_ceiling_mem_Ioo` |
 | Proposition 8.3, homogeneity step | `IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` |
 | Proposition 8.3, contrapositive form | `IST.Gauge.no_bound_of_pos_on_scaling_closed` |
+| Logarithmic increment equals the growth rate | `IST.Driven.log_increment_eq` |
+| Proposition B.0b, exponential growth under saturation | `IST.Driven.log_increment_tendsto_lambda_max` |
+| — quantitative form | `IST.Driven.eventually_log_increment_lt` |
+| Theorem 1(a′), uniqueness on the rising side | `IST.Driven.unique_left` |
+| Theorem 1(a′), uniqueness on the falling side | `IST.Driven.unique_right` |
+| Theorem 1(a′), at most two fixed points | `IST.Driven.at_most_two_fixed_points` |
+| Eq (29), the peak is the critical drive | `IST.Driven.le_peak` |
 
 ### Instantiated layer — additional declared axioms
 
@@ -127,6 +134,13 @@ formalisation is what exposed it. The paper's proof of Theorem 2(i) argued that
 using only the left-hand clause fails, and no amount of tactic work rescues it.
 Section 7.1 of the paper has been amended to state the step explicitly.
 
+**Unimodality is an order condition.** `UnimodalOn` states that the
+sustainment function rises strictly to the left of a peak and falls strictly to
+its right, rather than positing a derivative. Uniqueness of the fixed point on
+each side is then injectivity of a strictly monotone function. This follows the
+same pattern as stability in Theorem 2 and, like it, assumes less than the
+paper's formulation.
+
 **Only half of Proposition 8.3 is formalised.** The homogeneity argument is
 proved: a non-negative, positively homogeneous gauge bounded above on a set
 closed under positive scaling vanishes identically there. Applied to the face
@@ -167,8 +181,21 @@ builds without it.
 
 ## Not yet formalised
 
-Lemma 7.1(ii); the exactly-two-fixed-points statement of Theorem 1(a′), which
-needs the unimodality hypothesis; Propositions B.0b and B.1b, the saturating
-growth regime; and Proposition 8.2 in its corrected efficiency form. The second
-clause of Proposition 8.3 is deliberately left to the numerical verification,
-for the reason given above.
+Lemma 7.1(ii); Proposition B.1b, the separation bound under saturation; and
+Proposition 8.2 in its corrected efficiency form. The last of these involves
+expectations over the sphere, and the numerical verification already covers it
+to a hundred thousand dimensions; formalising it would cost far more than it
+would establish. The second clause of Proposition 8.3 is likewise left to the
+numerical verification, for the reason given above.
+
+## A note for anyone extending this development
+
+Verify new modules with `lake build`, not with `lake env lean` on the file
+alone. The package sets `autoImplicit = false` in `lakefile.toml`, and
+`lake env lean` does not apply package options: a module whose signatures
+mention an unbound variable compiles cleanly under `lake env lean` and fails
+under `lake build`. The failure mode without the option is worse than an
+error — the variable is silently auto-bound and the theorem is stated about
+something other than what was intended. New modules here carry
+`set_option relaxedAutoImplicit false` so that an unbound identifier is
+reported as such rather than absorbed.

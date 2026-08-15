@@ -47,3 +47,10 @@ import IST
 #print axioms IST.ConcreteModels.isoMultiDimSAC
 #print axioms IST.ConcreteModels.multiDimSAC
 #print axioms IST.ConcreteModels.instHasDimensionGenerationMultiDimState
+#print axioms IST.Driven.log_increment_eq
+#print axioms IST.Driven.log_increment_tendsto_lambda_max
+#print axioms IST.Driven.eventually_log_increment_lt
+#print axioms IST.Driven.unique_left
+#print axioms IST.Driven.unique_right
+#print axioms IST.Driven.at_most_two_fixed_points
+#print axioms IST.Driven.le_peak
