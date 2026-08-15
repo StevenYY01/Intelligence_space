@@ -54,13 +54,6 @@ theorem prop_8_1 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : 
     cmo.normM i ≤ cmo.normC i * cmo.pi_self_norm :=
   cmo.normM_le_normC_pi i
 
-/-- Concentration of measure on the sphere (Eq F.3, axiomatized).
-    On the (d-1)-dimensional unit sphere, the expected cosine of the angle between
-    a fixed direction and a random direction decreases with dimension. Concretely,
-    there exists a positive concentration constant bounded above by 1/d.
-    This is a standard result in high-dimensional probability (Vershynin, 2018, Ch. 5). -/
-axiom concentration_of_measure (d : Nat) (hd : d ≥ 1) :
-    ∃ c : ℝ, c > 0 ∧ c ≤ 1 / (d : ℝ)
 
 /-- Eq (F.2): Proposition 8.2. No self-model implies no self-optimization. -/
 theorem prop_8_2 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : I)

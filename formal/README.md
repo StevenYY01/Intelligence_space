@@ -1,66 +1,160 @@
-# IST: Intelligence Space Theory — Lean 4 Formal Verification
+# Formal verification
 
-Formal verification of "On the Mathematical Structure of Intelligence Space:
-A Self-Acting Quasi-Metric Framework" (v4.5) by Yong Yang.
+A Lean 4 development of the axiom system and principal results of the paper.
 
-Coverage: 79/84 equations (94.0%), 50 formal results across 7 dependency layers.
-
----
-
-## Local Setup (One-Time)
-
-### Step 1: Install Lean 4 via elan
-
-```bash
-# Linux / macOS
-curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-source ~/.elan/env
-lean --version
+```
+lake exe cache get     # download the Mathlib build cache
+lake build             # a few minutes after the cache is in place
 ```
 
-### Step 2: Extract and enter the project
+Toolchain: `leanprover/lean4:v4.29.0-rc8`. Mathlib is pinned in
+`lake-manifest.json` at revision `3871d9aa5a510dda9dcf837fbb6ba30d6927d504`.
+Building without the cache requires compiling Mathlib and takes hours.
 
-```bash
-tar xzf IST_lean4_project.tar.gz
-cd IST
+## What "verified" means here, precisely
+
+Three qualifications matter, and omitting any of them would overstate what has
+been established.
+
+**Relative to the axiom typeclasses, not from nothing.** The axiom groups of
+the paper are Lean typeclasses. A theorem reported below as depending only on
+Lean's standard axioms is checked *given* those typeclass instances. The
+assumptions have not disappeared; they have moved into the instance parameters,
+where `#print axioms` cannot see them. In particular, unbounded growth of the
+spectral radius is a field of `AxiomGroupIII`, so a result whose statement
+mentions super-exponential growth is not thereby free of that assumption.
+
+**The development contains no incomplete proofs.** There is no `sorry` and no
+`admit` anywhere. Where an assumption could not be discharged it is declared as
+an explicit `axiom`, which is visible to `#print axioms` and listed below.
+
+**Two divergences from the paper are deliberate.** They are recorded in full at
+the end of this file.
+
+## Axiom dependencies
+
+Produced by the compiler, not asserted. Reproduce with:
+
+```
+lake env lean AxiomReport.lean
 ```
 
-### Step 3: Fetch Mathlib (first time only, ~10-20 min)
+`propext`, `Classical.choice` and `Quot.sound` are Lean's three standard
+axioms; a result depending only on these is kernel-checked.
 
-```bash
-lake exe cache get    # downloads pre-compiled Mathlib (FAST)
+### Abstract layer — standard axioms only
+
+| Result | Lean name |
+|---|---|
+| Theorem 1, undriven case | `IST.thm1_undriven_phase_transition` |
+| — subcritical branch | `IST.thm1_undriven_subcritical` |
+| — supercritical branch | `IST.thm1_undriven_supercritical` |
+| Theorem 3, finite alignment window | `IST.thm3_finite_alignment_window` |
+| Theorem 4, dimensional impossibility | `IST.thm4_dimensional_impossibility` |
+| Theorem 5, developmental sequence | `IST.CMO.thm5_developmental_sequence` |
+| Proposition B.0, super-exponential divergence | `IST.Divergence.prop_B0` |
+| Proposition D.1, unconstrained degrees of freedom | `IST.prop_D1` |
+| Proposition 6.1, structural invisibility | `IST.prop_6_1` |
+| Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `prop_8_2`, `prop_8_5`, `cor_8_1` |
+| Quasi-metric: positive definiteness, quasi-triangle with K = 2, asymmetry | `IST.qdist_pos_def`, `IST.qdist_quasi_triangle`, `IST.qdist_asymmetric` |
+| Unitary evolution excludes superlinear amplification | `IST.unitary_incompatible_with_superlinear` |
+| Scalar model instance | `IST.ConcreteModels.scalarSAC` |
+| Isotropic multi-dimensional model instance | `IST.ConcreteModels.isoMultiDimSAC` |
+
+### v4.6 driven dynamics — standard axioms only
+
+| Result | Lean name |
+|---|---|
+| Definition 3.2, driven orbit | `IST.Driven.drivenOrbit` |
+| Driven map strictly increasing | `IST.Driven.drivenMap_lt_of_lt` |
+| Lemma 7.1(i), increasing and decreasing cases | `IST.Driven.drivenOrbit_strictMono`, `drivenOrbit_strictAnti` |
+| Lemma 7.1(iii), no two-cycle | `IST.Driven.no_two_cycle` |
+| Eq (28), sustainment function | `IST.Driven.psi` |
+| Fixed point iff ψ equals the drive | `IST.Driven.drivenMap_fixed_iff` |
+| ψ positive inside, vanishing at the critical capability | `IST.Driven.psi_pos`, `psi_at_crit` |
+| Theorem 1(a), existence of a fixed point | `IST.Driven.exists_fixed_point_Icc` |
+| Theorem 1(b), escape above the critical drive | `IST.Driven.no_fixed_point_of_drive_large` |
+| Theorem 1(c), undriven contraction | `IST.Driven.undriven_strict_decrease` |
+| Drive pushes toward a stable level | `IST.Driven.drive_up_of_psi_lt`, `drive_down_of_psi_gt`, `drive_toward_of_stable` |
+| Theorem 2, a stable level is exceeded to its right | `IST.Driven.exists_gt_right` |
+| Theorem 2(i), bounded sustainment | `IST.Driven.sustained_lt_maximiser` |
+| Corollary 7.2, ceiling in (1/e, 1) | `IST.Driven.powerLaw_ceiling_mem_Ioo` |
+
+### Instantiated layer — additional declared axioms
+
+The general multi-dimensional model does not discharge every field of its
+instance. `IST.ConcreteModels.multiDimSAC` additionally depends on:
+
+```
+multiDim_comp_compat          multiDim_qdist_eq_zero_iff
+multiDim_growthRate_strictMono multiDim_spectral_attainment
+multiDim_opNorm_strictMono     multiDim_supercritical
 ```
 
-### Step 4: Build
+and `IST.ConcreteModels.instHasDimensionGenerationMultiDimState` additionally
+on `multiDim_dim_strict_increase` and `multiDim_dim_growth_unbounded`.
 
-```bash
-lake build
-```
+This matters for reading the table above. Theorem 4 is kernel-checked at the
+abstract layer, but instantiating it in the general multi-dimensional model
+pulls in the two dimension-generation axioms. The isotropic model instance
+`isoMultiDimSAC` is free of all of them, and is the appropriate witness for
+consistency of the axiom system.
 
-Expected: `sorry` warnings (proofs to fill). Should compile without errors.
+`MatrixModel.lean` declares three further axioms — `norm_trajectory`,
+`uhlmannFidelity` and `matrix_invisibility` — covering spectral-theory facts
+not developed here. No result in the table above depends on them.
 
----
+## Deliberate divergences from the paper
 
-## IDE Setup (recommended)
+**Lemma 7.1 is split.** Parts (i) to (iii) are proved from positivity and
+strict monotonicity of the spectral radius alone, with no differentiability:
+the driven map is a product of two positive strictly increasing functions plus
+a constant. The paper's proof uses the derivative throughout; only part (iv)
+needs it. The Lean statement is therefore strictly stronger.
 
-VS Code + extension `leanprover.lean4`. Open the `IST` folder.
-The Lean InfoView panel shows proof state interactively.
+**Stability in Theorem 2 is a two-sided order condition.** `IsStablySustained`
+requires the sustainment function to lie below the drive on a left neighbourhood
+and above it on a right neighbourhood. When ψ is differentiable both clauses
+follow from ψ′ > 0, so this is equivalent to the paper's formulation under the
+paper's hypotheses, but it does not assume differentiability.
 
----
+The right-hand clause is load-bearing and this is worth recording, because
+formalisation is what exposed it. The paper's proof of Theorem 2(i) argued that
+ψ′(x̄) > 0 implies x̄ is not a local maximiser; the step actually used is that
+ψ exceeds ψ(x̄) immediately to the *right*. An attempt to formalise stability
+using only the left-hand clause fails, and no amount of tactic work rescues it.
+Section 7.1 of the paper has been amended to state the step explicitly.
 
-## Proof Development Workflow
+**Sharpness of the quasi-triangle constant is not formalised.**
+`IST.qdist_quasi_triangle` proves the inequality with K = 2, which is true but
+not sharp. The sharp constant K\* ≈ 1.229307 is a numerical result, established
+in `../verification/`, and is stated as such in Appendix E of the paper.
 
-1. Open a file with `sorry` (recommended order below)
-2. Read the proof strategy comment above the `sorry`
-3. Replace `sorry` with tactic proof
-4. Verify: `lake env lean IST/FileName.lean`
+## Content removed relative to the previous version
 
-Recommended order:
-1. `Cascade/Stage1.lean`
-2. `Cascade/Stage2.lean`
-3. `Cascade/Stage3.lean`
-4. `Divergence/PropB0.lean` (hardest)
-5. `PhaseTransition.lean` (Theorem 1a)
-6. `ConcreteModels/ScalarModel.lean` (consistency proof)
+Two modules were deleted when the paper's Appendix G was revised.
 
-Count remaining sorries: `grep -r "sorry" IST/ --include="*.lean" | wc -l`
+`SEAHierarchy.lean` formalised the material of the former Section G.7. It
+declared four axioms, among them `sea_covers_arithmetic`, which asserted an
+isomorphism between the self-expanding automaton hierarchy and the arithmetic
+hierarchy that was never proved. The section and its conclusions have been
+withdrawn from the paper.
+
+The `wigner_theorem` axiom and the corollary depending on it were removed from
+`HilbertIncompatibility.lean`. Wigner's theorem characterises maps preserving
+transition probabilities and does not bear on the existence of nonlinear maps
+on a Hilbert space; the paper's Appendix G has been restated against linear
+unitary dynamics rather than against Hilbert space as such.
+
+The `concentration_of_measure` axiom in `CMO/Definition.lean` is retained for
+now but is not used by any result; the claim it encoded, that undirected
+self-modification has non-positive expected benefit in high dimensions, is
+false and has been corrected in the paper. It will be removed when Proposition
+8.2 is reformalised in its efficiency form.
+
+## Not yet formalised
+
+Lemma 7.1(ii); the exactly-two-fixed-points statement of Theorem 1(a′), which
+needs the unimodality hypothesis; Propositions B.0b and B.1b, the saturating
+growth regime; Proposition 8.3, the gauge trilemma; and Proposition 8.2 in its
+corrected efficiency form.

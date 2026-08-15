@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "On the Mathematical Structure of Intelligence Space: A Self-Acting Quasi-Metric Cone Framework"
+message: "If you use this material, please cite the paper."
+type: article
+authors:
+  - family-names: Yang
+    given-names: Yong
+    affiliation: "Department of Computer Science and Engineering, University of South Carolina"
+version: "4.6"
+date-released: "2026-08-15"
+repository-code: "https://github.com/StevenYY01/Intelligence_space"
+license: Apache-2.0
+keywords:
+  - intelligence space
+  - recursive self-improvement
+  - self-action operator
+  - quasi-metric cone
+  - phase transition
+  - alignment window
+  - formal verification
+  - Lean 4

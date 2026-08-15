@@ -1,0 +1,23 @@
+# Lean
+formal/.lake/
+formal/build/
+*.olean
+*.ilean
+*.trace
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.DS_Store
+*~
+.idea/
+.vscode/
+
+# Office temp files
+~$*
+
+# Node, if any tooling is ever added
+node_modules/
