@@ -18,9 +18,9 @@ import IST
 #print axioms IST.qdist_quasi_triangle
 #print axioms IST.qdist_asymmetric
 #print axioms IST.CMO.prop_8_1
-#print axioms IST.CMO.prop_8_2
-#print axioms IST.CMO.prop_8_5
-#print axioms IST.CMO.cor_8_1
+#print axioms IST.CMO.cmo_no_model_no_opt
+#print axioms IST.CMO.cmo_zero_model_subcritical
+#print axioms IST.CMO.max_lt_of_both_lt
 #print axioms IST.CMO.thm5_developmental_sequence
 #print axioms IST.unitary_incompatible_with_superlinear
 

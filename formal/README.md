@@ -51,11 +51,11 @@ axioms; a result depending only on these is kernel-checked.
 | — supercritical branch | `IST.thm1_undriven_supercritical` |
 | Theorem 3, finite alignment window | `IST.thm3_finite_alignment_window` |
 | Theorem 4, dimensional impossibility | `IST.thm4_dimensional_impossibility` |
-| Theorem 5, developmental sequence | `IST.CMO.thm5_developmental_sequence` |
+| Theorem 5, threshold form only | `IST.CMO.thm5_developmental_sequence` |
 | Proposition B.0, super-exponential divergence | `IST.Divergence.prop_B0` |
 | Proposition D.1, unconstrained degrees of freedom | `IST.prop_D1` |
 | Proposition 6.1, structural invisibility | `IST.prop_6_1` |
-| Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `prop_8_2`, `prop_8_5`, `cor_8_1` |
+| Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `cmo_no_model_no_opt`, `cmo_zero_model_subcritical`, `max_lt_of_both_lt` |
 | Quasi-metric: positive definiteness, quasi-triangle with K = 2, asymmetry | `IST.qdist_pos_def`, `IST.qdist_quasi_triangle`, `IST.qdist_asymmetric` |
 | Unitary evolution excludes superlinear amplification | `IST.unitary_incompatible_with_superlinear` |
 | Scalar model instance | `IST.ConcreteModels.scalarSAC` |
@@ -112,6 +112,52 @@ consistency of the axiom system.
 `MatrixModel.lean` declares three further axioms — `norm_trajectory`,
 `uhlmannFidelity` and `matrix_invisibility` — covering spectral-theory facts
 not developed here. No result in the table above depends on them.
+
+## Statements that do not correspond to the paper
+
+Three declarations carried names suggesting a correspondence that the
+statements do not support. They have been renamed, and they are not listed in
+the tables above.
+
+`cmo_no_model_no_opt`, formerly `cmo_no_model_no_opt`, states that a vanishing
+self-modelling norm forces a vanishing self-optimisation norm. Its proof is the
+projection of the `no_model_no_opt` field of `CMODecomposition`, so it records
+an assumption rather than deriving a conclusion — and that assumption is the
+vanishing condition the paper's Proposition 8.2 and Appendix F show to be
+false. Under selection, undirected self-modification has strictly positive
+expected gain at every dimension.
+
+`cmo_zero_model_subcritical`, formerly `cmo_zero_model_subcritical`, states that a vanishing
+self-modelling norm forces a subcritical spectral radius. It rests on the
+`kappa_zero_M` field, which encodes exactly the condition that
+`IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` shows to be incompatible
+with Axioms III.2 and I.1. **The development is inconsistent at that point**:
+one theorem assumes the condition, another proves it cannot hold alongside
+isotropy. The field is flagged in place and scheduled for removal; no result
+cited in the paper depends on it.
+
+`max_lt_of_both_lt`, formerly `max_lt_of_both_lt`, proves that the maximum of two reals
+below a third is itself below it. It is a fact about the order on the reals and
+has no content specific to this framework.
+
+`thm5_developmental_sequence` is likewise a projection of a structure field. It
+formalises the threshold form of the developmental sequence, not the efficiency
+form in which Theorem 5(iii') is stated in the paper.
+
+A declaration free of `sorry` is a complete proof of what it states, given the
+hypotheses it names. It is not evidence that those hypotheses hold, nor that the
+statement is the one the paper intends. These four are the cases where the two
+came apart.
+
+## What the formalisation corrected in the paper
+
+Two hypotheses were implicit in the paper and are stated explicitly in v4.6
+because the formal development requires them. Theorem 3 and Proposition 6.1
+both need the reverse comparability to be bounded along the orbit; without it
+the comparability functional need not decay even as the norm ratio diverges,
+since Axiom IV.2 constrains the ratio of the two directions rather than either
+alone. Theorem 4 needs the initial count of active dimensions to be at least
+two, because the combinatorial recurrence is stationary at a single dimension.
 
 ## Deliberate divergences from the paper
 
