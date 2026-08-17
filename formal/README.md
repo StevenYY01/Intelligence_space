@@ -55,7 +55,7 @@ axioms; a result depending only on these is kernel-checked.
 | Proposition B.0, super-exponential divergence | `IST.Divergence.prop_B0` |
 | Proposition D.1, unconstrained degrees of freedom | `IST.prop_D1` |
 | Proposition 6.1, structural invisibility | `IST.prop_6_1` |
-| Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `cmo_no_model_no_opt`, `cmo_zero_model_subcritical`, `max_lt_of_both_lt` |
+| Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `prop_8_2`, `prop_8_5`, `cor_8_1` |
 | Quasi-metric: positive definiteness, quasi-triangle with K = 2, asymmetry | `IST.qdist_pos_def`, `IST.qdist_quasi_triangle`, `IST.qdist_asymmetric` |
 | Unitary evolution excludes superlinear amplification | `IST.unitary_incompatible_with_superlinear` |
 | Scalar model instance | `IST.ConcreteModels.scalarSAC` |
@@ -119,7 +119,7 @@ Three declarations carried names suggesting a correspondence that the
 statements do not support. They have been renamed, and they are not listed in
 the tables above.
 
-`cmo_no_model_no_opt`, formerly `cmo_no_model_no_opt`, states that a vanishing
+`cmo_no_model_no_opt`, formerly `prop_8_2`, states that a vanishing
 self-modelling norm forces a vanishing self-optimisation norm. Its proof is the
 projection of the `no_model_no_opt` field of `CMODecomposition`, so it records
 an assumption rather than deriving a conclusion — and that assumption is the
@@ -127,7 +127,7 @@ vanishing condition the paper's Proposition 8.2 and Appendix F show to be
 false. Under selection, undirected self-modification has strictly positive
 expected gain at every dimension.
 
-`cmo_zero_model_subcritical`, formerly `cmo_zero_model_subcritical`, states that a vanishing
+`cmo_zero_model_subcritical`, formerly `prop_8_5`, states that a vanishing
 self-modelling norm forces a subcritical spectral radius. It rests on the
 `kappa_zero_M` field, which encodes exactly the condition that
 `IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` shows to be incompatible
@@ -136,7 +136,7 @@ one theorem assumes the condition, another proves it cannot hold alongside
 isotropy. The field is flagged in place and scheduled for removal; no result
 cited in the paper depends on it.
 
-`max_lt_of_both_lt`, formerly `max_lt_of_both_lt`, proves that the maximum of two reals
+`max_lt_of_both_lt`, formerly `cor_8_1`, proves that the maximum of two reals
 below a third is itself below it. It is a fact about the order on the reals and
 has no content specific to this framework.
 
@@ -158,6 +158,27 @@ the comparability functional need not decay even as the norm ratio diverges,
 since Axiom IV.2 constrains the ratio of the two directions rather than either
 alone. Theorem 4 needs the initial count of active dimensions to be at least
 two, because the combinatorial recurrence is stationary at a single dimension.
+
+## What the detectability results do and do not establish
+
+`IST.Detect` formalises two steps of Section 8.7 and no more. The containment
+step says that if the representable class is non-decreasing in the active
+dimension count and that count diverges, an evaluator representable at some
+finite level is eventually representable by the system. The threshold crossing
+says that a diverging compression norm eventually exceeds the larger of two
+given thresholds.
+
+Neither establishes deception. The first is a statement about capability, not
+behaviour: it does not say that any system uses the representation. The second
+takes the deception threshold as a given number and says nothing about its
+existence or location, which the paper records as an open problem. The
+information-theoretic indistinguishability argument of Appendix F is not
+formalised.
+
+`containment_needs_monotonicity` restates the containment step with the
+monotonicity hypothesis written out as an explicit inclusion rather than
+supplied by `Monotone`. It proves nothing new; it exists so that the
+load-bearing assumption is visible in the source.
 
 ## Deliberate divergences from the paper
 

@@ -52,6 +52,8 @@ import IST.BoundedSustainment
 import IST.GaugeTrilemma
 import IST.SaturatingRegime
 import IST.Unimodal
+import IST.IntelligenceExplosion
+import IST.Detectability
 
 /-!
   # IST.lean
@@ -123,6 +125,8 @@ import IST.Unimodal
   them. `MatrixModel` axiomatizes spectral-theory facts not developed here and
   is used by no result in the correspondence above.
 -/
+
+
 
 
 

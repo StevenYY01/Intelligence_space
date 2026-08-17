@@ -54,3 +54,17 @@ import IST
 #print axioms IST.Driven.unique_right
 #print axioms IST.Driven.at_most_two_fixed_points
 #print axioms IST.Driven.le_peak
+#print axioms IST.Explosion.orbitNorm_tendsto_atTop
+#print axioms IST.Explosion.exceeds_any_multiple
+#print axioms IST.Explosion.ratio_tendsto_atTop
+#print axioms IST.Explosion.outruns_every_geometric
+#print axioms IST.Detect.eventually_representable
+#print axioms IST.Detect.exists_stage_representable
+#print axioms IST.Detect.containment_needs_monotonicity
+#print axioms IST.Detect.eventually_exceeds_thresholds
+#print axioms IST.Detect.safety_window_closes
+#print axioms IST.Detect.eventually_representable
+#print axioms IST.Detect.exists_stage_representable
+#print axioms IST.Detect.containment_needs_monotonicity
+#print axioms IST.Detect.eventually_exceeds_thresholds
+#print axioms IST.Detect.safety_window_closes
