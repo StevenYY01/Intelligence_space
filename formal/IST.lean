@@ -59,6 +59,7 @@ import IST.Consistency
 import IST.NonTriviality
 import IST.Independence
 import IST.IndependenceII4
+import IST.MonotoneConvergence
 
 /-!
   # IST.lean
@@ -130,6 +131,7 @@ import IST.IndependenceII4
   them. `MatrixModel` axiomatizes spectral-theory facts not developed here and
   is used by no result in the correspondence above.
 -/
+
 
 
 

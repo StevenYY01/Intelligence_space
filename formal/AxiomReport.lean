@@ -297,3 +297,15 @@ info: 'IST.ConcreteModels.instHasDimensionGenerationMultiDimState' depends on ax
 /-- info: 'IST.Independence.stretch_identity_on_first_axis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms IST.Independence.stretch_identity_on_first_axis
+
+/-- info: 'IST.Driven.tendsto_of_monotone_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.tendsto_of_monotone_bounded
+
+/-- info: 'IST.Driven.limit_is_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.limit_is_fixed
+
+/-- info: 'IST.Driven.bounded_orbit_tendsto_fixed_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.bounded_orbit_tendsto_fixed_point

@@ -80,6 +80,9 @@ axioms; a result depending only on these is kernel-checked.
 | Driven map strictly increasing | `IST.Driven.drivenMap_lt_of_lt` |
 | Lemma 7.1(i), increasing and decreasing cases | `IST.Driven.drivenOrbit_strictMono`, `drivenOrbit_strictAnti` |
 | Lemma 7.1(iii), no two-cycle | `IST.Driven.no_two_cycle` |
+| Lemma 7.1(ii), bounded monotone orbits converge | `IST.Driven.tendsto_of_monotone_bounded` |
+| Lemma 7.1(ii), the limit is fixed when the map is continuous | `IST.Driven.limit_is_fixed` |
+| Lemma 7.1(ii), assembled | `IST.Driven.bounded_orbit_tendsto_fixed_point` |
 | Eq (28), sustainment function | `IST.Driven.psi` |
 | Fixed point iff ψ equals the drive | `IST.Driven.drivenMap_fixed_iff` |
 | ψ positive inside, vanishing at the critical capability | `IST.Driven.psi_pos`, `psi_at_crit` |
@@ -323,9 +326,13 @@ builds without it.
 
 ## Not yet formalised
 
-Lemma 7.1(ii); the finite bound of Proposition B.1b(i), of which only the
-per-step form is formalised; and Proposition 8.2 in its corrected efficiency
-form. The last of these involves
+The finite bound of Proposition B.1b(i), of which only the per-step form is
+formalised; and Proposition 8.2 in its corrected efficiency form. Lemma 7.1(ii)
+is now proved, in two parts: convergence of a bounded monotone orbit needs
+nothing beyond the order-theoretic content of parts (i) and (iii), while the
+limit being a fixed point requires continuity of the driven map there. The
+split is deliberate — it puts the boundary between the order-theoretic and the
+analytic content of the lemma into the signatures rather than into prose. The last of these involves
 expectations over the sphere, and the numerical verification already covers it
 to a hundred thousand dimensions; formalising it would cost far more than it
 would establish. The second clause of Proposition 8.3 is likewise left to the
