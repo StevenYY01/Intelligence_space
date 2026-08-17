@@ -90,6 +90,17 @@ axioms; a result depending only on these is kernel-checked.
 | Theorem 2, a stable level is exceeded to its right | `IST.Driven.exists_gt_right` |
 | Theorem 2(i), bounded sustainment | `IST.Driven.sustained_lt_maximiser` |
 | Corollary 7.2, ceiling in (1/e, 1) | `IST.Driven.powerLaw_ceiling_mem_Ioo` |
+| Theorem 6(a), the orbit diverges | `IST.Explosion.orbitNorm_tendsto_atTop` |
+| Theorem 6(b), any fixed multiple is exceeded | `IST.Explosion.exceeds_any_multiple` |
+| Theorem 6(c), the ratio to a fixed reference diverges | `IST.Explosion.ratio_tendsto_atTop` |
+| Theorem 6(d), outruns every geometric sequence | `IST.Explosion.outruns_every_geometric` |
+| Proposition 8.5, containment step | `IST.Detect.eventually_representable` |
+| Proposition 8.5, explicit stage form | `IST.Detect.exists_stage_representable` |
+| Proposition 8.5, monotonicity is load-bearing | `IST.Detect.containment_needs_monotonicity` |
+| Corollary 8.1, threshold crossing | `IST.Detect.eventually_exceeds_thresholds` |
+| Corollary 8.1, the window closes at a finite stage | `IST.Detect.safety_window_closes` |
+| Proposition B.1b, per-step form only | `IST.Driven.separation_increment_tendsto_zero` |
+| Proposition B.1b, restated on the separation | `IST.Driven.logSeparation_increment_tendsto_zero` |
 | Proposition 8.3, homogeneity step | `IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` |
 | Proposition 8.3, contrapositive form | `IST.Gauge.no_bound_of_pos_on_scaling_closed` |
 | Logarithmic increment equals the growth rate | `IST.Driven.log_increment_eq` |

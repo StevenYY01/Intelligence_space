@@ -28,3 +28,6 @@ jobs:
       - name: Verify the axiom footprint
         working-directory: formal
         run: lake env lean AxiomReport.lean
+
+      - name: Check the paper-to-code correspondence
+        run: python3 tools/checkdecls.py
