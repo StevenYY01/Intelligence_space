@@ -51,7 +51,8 @@ axioms; a result depending only on these is kernel-checked.
 | — supercritical branch | `IST.thm1_undriven_supercritical` |
 | Theorem 3, finite alignment window | `IST.thm3_finite_alignment_window` |
 | Theorem 4, dimensional impossibility | `IST.thm4_dimensional_impossibility` |
-| Theorem 5, threshold form only | `IST.CMO.thm5_developmental_sequence` |
+| Theorem 5, structure field, not a derivation | `IST.CMO.cmo_developmental_thresholds_field` |
+| Theorem 5, derived degenerate case | `IST.CMO.cmo_zero_compression_zero_model` |
 | Proposition B.0, super-exponential divergence | `IST.Divergence.prop_B0` |
 | Proposition D.1, unconstrained degrees of freedom | `IST.prop_D1` |
 | Proposition 6.1, structural invisibility | `IST.prop_6_1` |
@@ -152,9 +153,17 @@ expect of a field encoding an assumption the axioms exclude.
 below a third is itself below it. It is a fact about the order on the reals and
 has no content specific to this framework.
 
-`thm5_developmental_sequence` is likewise a projection of a structure field. It
-formalises the threshold form of the developmental sequence, not the efficiency
-form in which Theorem 5(iii') is stated in the paper.
+`cmo_developmental_thresholds_field`, formerly `thm5_developmental_sequence`, is
+a projection of a structure field: its proof is the field itself. The
+positive-threshold statement is not derivable from Proposition 8.1, which bounds
+the self-modelling norm by a multiple of the compression norm and therefore
+forces nothing about a gap near zero — compression one thousandth with
+self-modelling five ten-thousandths satisfies the bound and violates every
+positive threshold. What is derivable is the degenerate case,
+`cmo_zero_compression_zero_model`, and it is now proved. It requires
+non-negativity of the self-modelling coordinate as an explicit hypothesis,
+because `CMODecomposition` has no non-negativity fields — a gap the
+formalisation surfaced and the paper now records in Section 11.3.
 
 A declaration free of `sorry` is a complete proof of what it states, given the
 hypotheses it names. It is not evidence that those hypotheses hold, nor that the
