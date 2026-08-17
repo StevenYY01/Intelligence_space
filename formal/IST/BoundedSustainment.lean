@@ -1,6 +1,6 @@
 /-
   IST/BoundedSustainment.lean
-  Theorem 2 (Bounded Sustainment), paper v4.6, Section 7.1.
+  Theorem 2 (Bounded Sustainment), paper v4.7, Section 7.1.
 
   Stability is formulated as a two-sided order property rather than through a
   derivative: the sustainment function lies below the drive immediately to the

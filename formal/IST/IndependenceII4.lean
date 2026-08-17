@@ -1,6 +1,6 @@
 /-
   IST/IndependenceII4.lean
-  Independence of Axiom II.4 (spectral attainment), paper v4.6, Section 9.7.
+  Independence of Axiom II.4 (spectral attainment), paper v4.7, Section 9.7.
 
   Axiom II.4 asserts that the operator norm of the self-action is attained at
   the state itself, so that the spectral radius and the operator norm coincide

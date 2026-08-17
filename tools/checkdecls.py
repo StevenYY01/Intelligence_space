@@ -67,10 +67,11 @@ def docx_text(path):
     document most readers will see, so its correspondence table is the one that
     matters most."""
     import zipfile
-    try:
-        xml = zipfile.ZipFile(path).read("word/document.xml").decode("utf-8")
-    except Exception:
-        return ""
+    # Do not swallow failures here. A silently empty result drops the paper
+    # from the scan while every other line of output still reads normally,
+    # which is worse than no check at all: it was exactly this that let the
+    # correspondence appendix fall out of scope during a rename.
+    xml = zipfile.ZipFile(path).read("word/document.xml").decode("utf-8")
     return " ".join(re.findall(r"<w:t[^>]*>(.*?)</w:t>", xml, re.S))
 
 
@@ -80,7 +81,7 @@ def cited_names():
         os.path.join(FORMAL, "README.md"),
         os.path.join(REPO, "README.md"),
         os.path.join(FORMAL, "AxiomReport.lean"),
-        os.path.join(REPO, "paper", "intelligence_space_v4_6.docx"),
+        os.path.join(REPO, "paper", "intelligence_space_v4_7.docx"),
     ]
     # An identifier may not end in a dot or a quote: in AxiomReport the name is
     # wrapped in single quotes by the compiler's own output format.
@@ -108,6 +109,16 @@ def main():
         if name.split(".")[-1] in decls:
             continue
         missing[name] = where
+
+    # A sudden drop in the number of cited names means a document stopped
+    # being read, not that the documentation shrank.
+    FLOOR = 70
+    if len(cited) < FLOOR:
+        print("IST.* names cited in documents   : %d" % len(cited))
+        print("\nTOO FEW CITED NAMES (expected at least %d)." % FLOOR)
+        print("A source document is probably not being read. Check that every")
+        print("path in `targets` exists and that the paper filename is current.")
+        return 1
 
     print("declarations found in formal/IST : %d" % len(decls))
     print("IST.* names cited in documents   : %d" % len(cited))

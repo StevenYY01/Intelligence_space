@@ -1,6 +1,6 @@
 /-
   IST/GaugeTrilemma.lean
-  Proposition 8.3 (Gauge Trilemma), paper v4.6, Section 8.5.
+  Proposition 8.3 (Gauge Trilemma), paper v4.7, Section 8.5.
 
   The load-bearing half of the trilemma is an argument about positive
   homogeneity, formalised here. If the gauge is positively homogeneous and

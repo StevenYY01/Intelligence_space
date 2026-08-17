@@ -1,6 +1,6 @@
 /-
   IST/MonotoneDynamics.lean
-  Lemma 7.1 (Monotone Dynamics), paper v4.6, Section 7.1.
+  Lemma 7.1 (Monotone Dynamics), paper v4.7, Section 7.1.
 
   The driven map g(x) = rho x * x + eps is strictly increasing on the positive
   reals whenever rho is positive and strictly increasing there. Parts (i) and

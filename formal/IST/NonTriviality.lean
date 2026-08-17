@@ -1,6 +1,6 @@
 /-
   IST/NonTriviality.lean
-  Non-triviality of the phase structure, paper v4.6, Section 9.
+  Non-triviality of the phase structure, paper v4.7, Section 9.
 
   Consistency alone leaves open whether the principal results have content.
   A theorem whose hypothesis no model satisfies is vacuously true and says

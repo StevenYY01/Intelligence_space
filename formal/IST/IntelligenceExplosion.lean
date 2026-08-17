@@ -1,6 +1,6 @@
 /-
   IST/IntelligenceExplosion.lean
-  Theorem 6 (Conditional Intelligence Explosion), paper v4.6.
+  Theorem 6 (Conditional Intelligence Explosion), paper v4.7.
 
   The content is conditional and the condition is not removable. Proposition
   B.1b(iii) establishes that unbounded amplification of an initial advantage is

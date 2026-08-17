@@ -1,7 +1,7 @@
 /-
   IST/Detectability.lean
   The containment step of Proposition 8.5, and the threshold crossing behind
-  Corollary 8.1, paper v4.6, Section 8.7.
+  Corollary 8.1, paper v4.7, Section 8.7.
 
   Earlier versions derived the containment step from an assumption that the
   compression operator is universal, which is an empirical claim about a

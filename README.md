@@ -1,7 +1,7 @@
 # Intelligence Space
 
 Supporting material for *On the Mathematical Structure of Intelligence Space:
-A Self-Acting Quasi-Metric Cone Framework* (v4.6).
+A Self-Acting Quasi-Metric Cone Framework* (v4.7).
 
 Yong Yang, Department of Computer Science and Engineering,
 University of South Carolina.

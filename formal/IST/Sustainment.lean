@@ -1,6 +1,6 @@
 /-
   IST/Sustainment.lean
-  The sustainment function and the critical drive, paper v4.6, Eq (25a)-(25b),
+  The sustainment function and the critical drive, paper v4.7, Eq (25a)-(25b),
   together with the power-law ceiling of Corollary 7.2.
 -/
 import IST.MonotoneDynamics

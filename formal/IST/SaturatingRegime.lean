@@ -1,6 +1,6 @@
 /-
   IST/SaturatingRegime.lean
-  Proposition B.0b (Growth Under Saturation), paper v4.6, Appendix B.
+  Proposition B.0b (Growth Under Saturation), paper v4.7, Appendix B.
 
   Under Axiom III.3b the instantaneous growth rate tends to a finite limit.
   The logarithmic increment of an undriven orbit is exactly the logarithm of

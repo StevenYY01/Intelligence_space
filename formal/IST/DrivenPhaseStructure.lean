@@ -1,6 +1,6 @@
 /-
   IST/DrivenPhaseStructure.lean
-  Theorem 1 (Driven Phase Structure) and Corollary 7.1, paper v4.6, Section 7.1.
+  Theorem 1 (Driven Phase Structure) and Corollary 7.1, paper v4.7, Section 7.1.
 
   Fixed points of the driven map are the level set of the sustainment function
   at the drive (drivenMap_fixed_iff). Existence below the critical drive is the
