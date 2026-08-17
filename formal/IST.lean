@@ -55,6 +55,10 @@ import IST.Unimodal
 import IST.IntelligenceExplosion
 import IST.Detectability
 import IST.Separation
+import IST.Consistency
+import IST.NonTriviality
+import IST.Independence
+import IST.IndependenceII4
 
 /-!
   # IST.lean
@@ -126,6 +130,10 @@ import IST.Separation
   them. `MatrixModel` axiomatizes spectral-theory facts not developed here and
   is used by no result in the correspondence above.
 -/
+
+
+
+
 
 
 

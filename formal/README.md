@@ -58,6 +58,16 @@ axioms; a result depending only on these is kernel-checked.
 | Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `prop_8_2`, `prop_8_5`, `cor_8_1` |
 | Quasi-metric: positive definiteness, quasi-triangle with K = 2, asymmetry | `IST.qdist_pos_def`, `IST.qdist_quasi_triangle`, `IST.qdist_asymmetric` |
 | Unitary evolution excludes superlinear amplification | `IST.unitary_incompatible_with_superlinear` |
+| Proposition 9.1, consistency (scalar model) | `IST.Consistency.axioms_consistent` |
+| Proposition 9.1, consistency (isotropic model) | `IST.Consistency.axioms_consistent_isotropic` |
+| Proposition 9.2, subcritical witness | `IST.NonTrivial.subcritical_witness` |
+| Proposition 9.2, supercritical witness | `IST.NonTrivial.supercritical_witness` |
+| Proposition 9.2, realised phase structure | `IST.NonTrivial.phase_structure_nontrivial` |
+| Proposition 9.3, regime III.3a inhabited | `IST.Independence.regime_a_inhabited` |
+| Proposition 9.3, regime III.3b inhabited | `IST.Independence.regime_b_inhabited` |
+| Proposition 9.3, the regimes are exclusive | `IST.Independence.regimes_exclusive` |
+| Proposition 9.4, spectral attainment is not automatic | `IST.Independence.spectral_attainment_fails` |
+| Proposition 9.4, the failure is not one of monotonicity | `IST.Independence.stretch_identity_on_first_axis` |
 | Scalar model instance | `IST.ConcreteModels.scalarSAC` |
 | Isotropic multi-dimensional model instance | `IST.ConcreteModels.isoMultiDimSAC` |
 
@@ -119,13 +129,14 @@ Three declarations carried names suggesting a correspondence that the
 statements do not support. They have been renamed, and they are not listed in
 the tables above.
 
-`cmo_no_model_no_opt`, formerly `prop_8_2`, states that a vanishing
-self-modelling norm forces a vanishing self-optimisation norm. Its proof is the
-projection of the `no_model_no_opt` field of `CMODecomposition`, so it records
+`cmo_no_model_no_opt`, formerly `prop_8_2`, stated that a vanishing
+self-modelling norm forces a vanishing self-optimisation norm. Its proof was the
+projection of the `no_model_no_opt` field of `CMODecomposition`, so it recorded
 an assumption rather than deriving a conclusion — and that assumption is the
-vanishing condition the paper's Proposition 8.2 and Appendix F show to be
-false. Under selection, undirected self-modification has strictly positive
-expected gain at every dimension.
+vanishing condition the paper's Proposition 8.2 and Appendix F show to be false.
+Under selection, undirected self-modification has strictly positive expected
+gain at every dimension. **Both the field and the declaration have been
+removed**, as with `kappa_zero_M`, and the build is unaffected.
 
 `cmo_zero_model_subcritical`, formerly `prop_8_5`, stated that a vanishing
 self-modelling norm forces a subcritical spectral radius. It rested on the
@@ -149,6 +160,37 @@ A declaration free of `sorry` is a complete proof of what it states, given the
 hypotheses it names. It is not evidence that those hypotheses hold, nor that the
 statement is the one the paper intends. These four are the cases where the two
 came apart.
+
+## Validating the axiom system
+
+A formalisation of a new axiom system should answer three questions that the
+system cannot answer about itself, and `IST.Consistency`, `IST.NonTriviality`
+and `IST.Independence` answer two of them.
+
+**Consistency** is witnessed by typechecked instances. The isotropic
+multi-dimensional instance discharges every field without a declared axiom, so
+`axioms_consistent_isotropic` establishes satisfiability outright rather than
+relative to further assumptions; its axiom report is the standard three. The
+general multi-dimensional instance carries six declared axioms and is not used
+as a consistency witness.
+
+**Non-triviality** is witnessed by explicit states in the power-law model at
+exponent one half, where the critical drive is 2/27 and the ceiling is 4/9. The
+supercritical witness is the one that matters most: Theorem 6 is conditional on
+supercriticality, and a conditional theorem whose hypothesis no model satisfies
+asserts nothing.
+
+**Independence** is established for two axioms, by the model-theoretic route: a
+proof assistant cannot state that an axiom is unprovable from the others, but it
+can exhibit models. For Axiom III.3 both branches are inhabited and shown
+exclusive. For Axiom II.4 the result is weaker in form: `IndependenceII4`
+exhibits a self-map of the plane whose amplification supremum is not attained at
+a given state, showing that attainment is a genuine assumption rather than a
+consequence, but it does not exhibit an instance of the bundled `SelfActingCone`
+satisfying every axiom but II.4. The bundled form would require separating II.4
+from the rest of the typeclass, which has not been done. Independence of the
+remaining axioms is open; establishing it would mean constructing, for each, a
+model satisfying the rest in which that axiom fails.
 
 ## What the formalisation corrected in the paper
 
@@ -280,3 +322,20 @@ error — the variable is silently auto-bound and the theorem is stated about
 something other than what was intended. New modules here carry
 `set_option relaxedAutoImplicit false` so that an unbound identifier is
 reported as such rather than absorbed.
+
+## Axiom footprint as a regression test
+
+`AxiomReport.lean` no longer prints; it asserts. Each entry is a
+`#guard_msgs`-guarded `#print axioms`, so a declaration that acquires a new
+axiom dependency fails the build rather than changing a log nobody reads. This
+is how `kappa_zero_M` survived as long as it did, and the guard is there to
+prevent a recurrence.
+
+Two entries matter more than the rest: `multiDimSAC` and
+`instHasDimensionGenerationMultiDimState` are the only declarations in the
+development depending on axioms beyond Lean's three, and their footprints are
+pinned in full.
+
+Note that `AxiomReport.lean` is not imported by `IST.lean` and so is not built
+by `lake build`. Continuous integration runs both `lake build` and
+`lake env lean AxiomReport.lean`; neither alone is sufficient.

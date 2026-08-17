@@ -31,11 +31,7 @@ structure CMODecomposition (I : Type*) [SelfActingCone I] where
       self-projection. ||M_i|| ≤ ||C_i|| · ||π_self||.
       This is an operator-norm inequality from the factorization M = π_self ∘ C. -/
   normM_le_normC_pi : ∀ i : I, normM i ≤ normC i * pi_self_norm
-  /-- Eq (F.2): Proposition 8.2. No self-model implies no self-optimization.
-      If ||M_i|| = 0 then ||O_i|| = 0. The optimization operator requires a
-      self-model to have a target; without one, it degenerates to zero. -/
-  no_model_no_opt : ∀ i : I, normM i = 0 → normO i = 0
-  /-- Theorem 4: Developmental sequence thresholds. There exist positive
+    /-- Theorem 4: Developmental sequence thresholds. There exist positive
       thresholds c_M and m_O such that:
       (a) ||C_i|| < c_M implies ||M_i|| = 0 (compression must reach c_M before
           self-modeling activates), and
@@ -52,12 +48,6 @@ theorem prop_8_1 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : 
     cmo.normM i ≤ cmo.normC i * cmo.pi_self_norm :=
   cmo.normM_le_normC_pi i
 
-
-/-- Eq (F.2): Proposition 8.2. No self-model implies no self-optimization. -/
-theorem cmo_no_model_no_opt {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : I)
-    (h_no_model : cmo.normM i = 0) :
-    cmo.normO i = 0 :=
-  cmo.no_model_no_opt i h_no_model
 
 /-- Theorem 4: Developmental Sequence C → M → O. -/
 theorem thm5_developmental_sequence {I : Type*} [SelfActingCone I]
