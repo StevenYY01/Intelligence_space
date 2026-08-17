@@ -23,10 +23,7 @@ structure CMODecomposition (I : Type*) [SelfActingCone I] where
   /-- κ is monotone increasing in each argument. -/
   kappa_mono : ∀ c₁ c₂ m₁ m₂ o₁ o₂ : ℝ,
     c₁ ≤ c₂ → m₁ ≤ m₂ → o₁ ≤ o₂ → kappa c₁ m₁ o₁ ≤ kappa c₂ m₂ o₂
-  /-- kappa(c, 0, .) < 1: no self-model implies subcritical. Incompatible with
-      Axioms III.2 and I.1 by Proposition 8.3; see README. Scheduled for removal. -/
-  kappa_zero_M : ∀ c o : ℝ, kappa c 0 o < 1
-  /-- The self-projection norm. Eq (F.1) uses ||π_self||. -/
+    /-- The self-projection norm. Eq (F.1) uses ||π_self||. -/
   pi_self_norm : ℝ
   /-- Non-negativity of self-projection norm. -/
   pi_self_norm_nonneg : pi_self_norm ≥ 0
@@ -85,20 +82,6 @@ theorem prop_8_4 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I)
     (i : I) (h_no_perm : ¬ hasPermissions i) :
     cmo.normO i = 0 :=
   h_perm_required i h_no_perm
-
-/-- Proposition 8.5 (Observational Indistinguishability). When the self-modeling
-    norm is zero, the agent is observationally indistinguishable from a subcritical
-    (non-optimizing) system. Specifically, ||M_i|| = 0 implies:
-      (1) ||O_i|| = 0 (by Prop 8.2: no_model_no_opt), and
-      (2) ρ(T_i) = κ(||C_i||, 0, 0) < 1 (by spectralRadius_eq + kappa_zero_M).
-    Hence the spectral radius falls below 1, making the agent's dynamics
-    indistinguishable from a non-self-acting system to any external observer. -/
-theorem cmo_zero_model_subcritical {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : I)
-    (h_no_model : cmo.normM i = 0) :
-    AxiomGroupII.spectralRadius i < 1 := by
-  have h_no_opt : cmo.normO i = 0 := cmo.no_model_no_opt i h_no_model
-  rw [cmo.spectralRadius_eq i, h_no_model, h_no_opt]
-  exact cmo.kappa_zero_M (cmo.normC i) 0
 
 /-- Eqs (40)-(41): Corollary 8.1. max(c_D, c_M) < i_c. -/
 theorem max_lt_of_both_lt (cD cM ic : ℝ) (hcD : cD < ic) (hcM : cM < ic) :

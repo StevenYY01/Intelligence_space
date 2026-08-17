@@ -127,14 +127,15 @@ vanishing condition the paper's Proposition 8.2 and Appendix F show to be
 false. Under selection, undirected self-modification has strictly positive
 expected gain at every dimension.
 
-`cmo_zero_model_subcritical`, formerly `prop_8_5`, states that a vanishing
-self-modelling norm forces a subcritical spectral radius. It rests on the
-`kappa_zero_M` field, which encodes exactly the condition that
-`IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` shows to be incompatible
-with Axioms III.2 and I.1. **The development is inconsistent at that point**:
-one theorem assumes the condition, another proves it cannot hold alongside
-isotropy. The field is flagged in place and scheduled for removal; no result
-cited in the paper depends on it.
+`cmo_zero_model_subcritical`, formerly `prop_8_5`, stated that a vanishing
+self-modelling norm forces a subcritical spectral radius. It rested on the
+`kappa_zero_M` field of `CMODecomposition`, which encoded exactly the condition
+that `IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed` shows to be
+incompatible with Axioms III.2 and I.1: one declaration assumed the condition
+while another proved it cannot hold alongside isotropy. **Both the field and
+the declaration have been removed.** Nothing else in the development referred
+to either, and the build is unchanged at 2662 jobs — which is what one would
+expect of a field encoding an assumption the axioms exclude.
 
 `max_lt_of_both_lt`, formerly `cor_8_1`, proves that the maximum of two reals
 below a third is itself below it. It is a fact about the order on the reals and
@@ -179,6 +180,18 @@ formalised.
 monotonicity hypothesis written out as an explicit inclusion rather than
 supplied by `Monotone`. It proves nothing new; it exists so that the
 load-bearing assumption is visible in the source.
+
+## Where the formalisation stops short, and why
+
+`IST.Separation` proves that the increment of the logarithmic separation tends
+to zero under saturation. It does not prove Proposition B.1b(i), that the
+separation converges to a finite limit. The gap is not an oversight: vanishing
+increments do not imply convergence, and the paper's proof closes that gap with
+an integral comparison establishing summability of the derivative along the
+orbit. Formalising it means carrying an infinite product and its convergence
+criterion into Lean. Splitting the statement makes visible which half is
+elementary and which half carries the argument, which is more useful than
+either omitting the result or overstating it.
 
 ## Deliberate divergences from the paper
 
@@ -248,8 +261,9 @@ builds without it.
 
 ## Not yet formalised
 
-Lemma 7.1(ii); Proposition B.1b, the separation bound under saturation; and
-Proposition 8.2 in its corrected efficiency form. The last of these involves
+Lemma 7.1(ii); the finite bound of Proposition B.1b(i), of which only the
+per-step form is formalised; and Proposition 8.2 in its corrected efficiency
+form. The last of these involves
 expectations over the sphere, and the numerical verification already covers it
 to a hundred thousand dimensions; formalising it would cost far more than it
 would establish. The second clause of Proposition 8.3 is likewise left to the

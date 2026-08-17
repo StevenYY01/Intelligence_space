@@ -19,7 +19,6 @@ import IST
 #print axioms IST.qdist_asymmetric
 #print axioms IST.CMO.prop_8_1
 #print axioms IST.CMO.cmo_no_model_no_opt
-#print axioms IST.CMO.cmo_zero_model_subcritical
 #print axioms IST.CMO.max_lt_of_both_lt
 #print axioms IST.CMO.thm5_developmental_sequence
 #print axioms IST.unitary_incompatible_with_superlinear
@@ -68,3 +67,5 @@ import IST
 #print axioms IST.Detect.containment_needs_monotonicity
 #print axioms IST.Detect.eventually_exceeds_thresholds
 #print axioms IST.Detect.safety_window_closes
+#print axioms IST.Driven.separation_increment_tendsto_zero
+#print axioms IST.Driven.logSeparation_increment_tendsto_zero
