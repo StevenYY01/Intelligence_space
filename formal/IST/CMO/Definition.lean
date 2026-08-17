@@ -50,13 +50,33 @@ theorem prop_8_1 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : 
 
 
 /-- Theorem 4: Developmental Sequence C → M → O. -/
-theorem thm5_developmental_sequence {I : Type*} [SelfActingCone I]
+theorem cmo_developmental_thresholds_field {I : Type*} [SelfActingCone I]
     (cmo : CMODecomposition I) :
     ∃ cM : ℝ, cM > 0 ∧
     (∀ i : I, cmo.normC i < cM → cmo.normM i = 0) ∧
     (∃ mO : ℝ, mO > 0 ∧
       ∀ i : I, cmo.normM i < mO → cmo.normO i = 0) :=
   cmo.developmental_thresholds
+
+/-- **A genuine consequence of Proposition 8.1.** Where compression vanishes,
+self-modelling vanishes with it. This is the degenerate case of the
+developmental ordering, and unlike the threshold statement above it is derived
+rather than assumed: it follows from the bound of Proposition 8.1 together with
+non-negativity of the self-projection norm, with no appeal to the threshold
+field.
+
+The positive-threshold statement does not follow. Proposition 8.1 bounds the
+self-modelling norm by a multiple of the compression norm, which forces nothing
+about a gap near zero: a state with compression one thousandth and
+self-modelling five ten-thousandths satisfies the bound and violates every
+positive threshold. The thresholds are therefore a structural assumption of the
+CMO decomposition, not a consequence of the axioms. -/
+theorem cmo_zero_compression_zero_model {I : Type*} [SelfActingCone I]
+    (cmo : CMODecomposition I) (i : I) (hC : cmo.normC i = 0)
+    (hM : 0 ≤ cmo.normM i) : cmo.normM i = 0 := by
+  have hb := cmo.normM_le_normC_pi i
+  rw [hC, zero_mul] at hb
+  exact le_antisymm hb hM
 
 /-- Eq (38): Deception threshold definition. -/
 noncomputable def deceptionThreshold {I : Type*} [SelfActingCone I]

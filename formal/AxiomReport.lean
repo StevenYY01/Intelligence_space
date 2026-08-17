@@ -67,9 +67,9 @@ import IST
 #guard_msgs in
 #print axioms IST.CMO.max_lt_of_both_lt
 
-/-- info: 'IST.CMO.thm5_developmental_sequence' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'IST.CMO.cmo_developmental_thresholds_field' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms IST.CMO.thm5_developmental_sequence
+#print axioms IST.CMO.cmo_developmental_thresholds_field
 
 /-- info: 'IST.unitary_incompatible_with_superlinear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
