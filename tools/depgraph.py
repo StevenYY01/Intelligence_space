@@ -75,8 +75,9 @@ EXPECTED_ABSTRACT = {
     "IST.NonTrivial.supercritical_witness": "as above",
     "IST.NonTrivial.phase_structure_nontrivial": "as above",
     "IST.qdist_pos_def":
-        "property of the concrete formula of Appendix E, verified before it "
-        "instantiates Axiom I.2",
+        "a property of the concrete formula of Appendix E. Verifying that a model "
+        "satisfies an axiom cannot presuppose the axiom, so this necessarily lies "
+        "outside the system; being unreachable here is correct, not a gap",
     "IST.qdist_quasi_triangle": "as above",
     "IST.qdist_asymmetric": "as above",
     "IST.unitary_incompatible_with_superlinear":
