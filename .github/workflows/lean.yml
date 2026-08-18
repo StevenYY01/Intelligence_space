@@ -54,6 +54,10 @@ jobs:
         working-directory: formal
         run: lake env lean AxiomReport.lean
 
+      - name: Verify the statement signatures
+        working-directory: formal
+        run: lake env lean SignatureReport.lean
+
       - name: Check the paper-to-code correspondence
         run: python3 tools/checkdecls.py
 
