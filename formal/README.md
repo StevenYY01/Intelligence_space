@@ -93,6 +93,20 @@ axioms; a result depending only on these is kernel-checked.
 | Theorem 2, a stable level is exceeded to its right | `IST.Driven.exists_gt_right` |
 | Theorem 2(i), bounded sustainment | `IST.Driven.sustained_lt_maximiser` |
 | Corollary 7.2, ceiling in (1/e, 1) | `IST.Driven.powerLaw_ceiling_mem_Ioo` |
+| Equation (11), one step of the scalar reduction | `IST.orbitNorm_succ_eq_drivenMap` |
+| Equation (11), the orbit norm is the scalar orbit | `IST.orbitNorm_eq_drivenOrbit` |
+| Axiom III.2, isotropy in the form the reduction needs | `IST.IsotropicVia` |
+| Corollary 7.3, a uniform gap advances the state | `IST.Driven.step_advance_of_gap` |
+| Corollary 7.3, the orbit crosses in finitely many steps | `IST.Driven.crosses_in_finitely_many_steps` |
+| Lemma B.0.1, subcritical spectral radius positivity | `IST.Driven.rho_mem_Ioo_zero_one` |
+| Definition 8.1, the CMO decomposition | `IST.CMO.CMODecomposition` |
+| Corollary 7.3, a uniform gap advances the state | `IST.Driven.step_advance_of_gap` |
+| Corollary 7.3, the orbit crosses in finitely many steps | `IST.Driven.crosses_in_finitely_many_steps` |
+| Lemma B.0.1, subcritical spectral radius positivity | `IST.Driven.rho_mem_Ioo_zero_one` |
+| Proposition 8.4, environment-dependent self-optimisation | `IST.CMO.prop_8_4` |
+| Proposition B.2, comparability decay in the power-law model | `IST.Divergence.comparability_decay_powerlaw` |
+| Proposition B.2, the alignment window is finite | `IST.Divergence.alignment_window_bound_finite` |
+| Proposition E.1, quasi-triangle inequality with K = 2 | `IST.qdist_quasi_triangle` |
 | Theorem 6(a), the orbit diverges | `IST.Explosion.orbitNorm_tendsto_atTop` |
 | Theorem 6(b), any fixed multiple is exceeded | `IST.Explosion.exceeds_any_multiple` |
 | Theorem 6(c), the ratio to a fixed reference diverges | `IST.Explosion.ratio_tendsto_atTop` |
@@ -257,6 +271,59 @@ orbit. Formalising it means carrying an infinite product and its convergence
 criterion into Lean. Splitting the statement makes visible which half is
 elementary and which half carries the argument, which is more useful than
 either omitting the result or overstating it.
+
+## How results connect to the axiom system
+
+`DepGraph.lean` reads the dependency edges out of the elaborated proof terms
+and `tools/depgraph.py` asks, for every declaration the paper cites, whether it
+reaches Axiom Groups I to IV. Three answers are acceptable and a fourth is a
+failure.
+
+**Directly.** The statement quantifies over a self-acting cone and the proof
+uses the axiom fields.
+
+**Through Equation (11).** The driven dynamics are proved about a real
+recursion. `IST.orbitNorm_eq_drivenOrbit` states that under isotropy the orbit
+norm satisfies that recursion, so results about it transfer by rewriting. The
+audit exists because this reduction was missing: before it, no result in
+`IST.Driven` reached the axiom system at all, and the connection rested on the
+paper's correspondence appendix asserting it. Formalising the reduction also
+showed that isotropy is not among the encoded fields of `AxiomGroupIII`, so it
+is carried as the explicit hypothesis `IST.IsotropicVia`.
+
+**Deliberately abstract.** Independence witnesses must lie outside the system
+they witness; the gauge and containment results are stated for arbitrary
+structures and applied; the concrete quasi-metric is verified before it
+instantiates Axiom I.2. Each is listed in `EXPECTED_ABSTRACT` with its reason.
+
+**Anything else fails the audit.** Two entries are connected only through a
+parameter substitution that is not formalised — the comparability decay of
+Appendix B.2, from which the paper obtains Theorem 3 by identifying free
+parameters with quantities in the cone. That identification is prose, so the
+declaration is the real-valued skeleton of Theorem 3 rather than Theorem 3.
+
+## Coverage of the paper's numbered results
+
+The paper states thirty-three numbered results whose content is mathematical
+rather than definitional bookkeeping. Thirty have an entry in the table above.
+The three that do not are listed here, each with the reason:
+
+**Proposition 8.2, efficiency form.** An expectation over the unit sphere in
+high dimension. Mathlib lacks the sphere-concentration results this needs, and
+the statement would be dominated by integrability side conditions. Covered
+numerically from dimension ten to one hundred thousand.
+
+**Proposition C.1, existence of the direct limit.** A colimit in the category
+of quasi-metric spaces with non-expansive maps. Mathlib has no colimit
+construction for quasi-metric spaces; formalising this means building that
+categorical infrastructure first.
+
+**Proposition B.1, double-exponential separation.** A Lean declaration named
+`prop_B1` exists but proves an identity for real exponents — that the norm
+ratio at step n equals its predecessor raised to one plus the self-action
+exponent. That is the algebraic core of the claim but not a statement derived
+from the axiom system, so it is deliberately not listed as the formalisation of
+Proposition B.1.
 
 ## Deliberate divergences from the paper
 

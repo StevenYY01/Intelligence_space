@@ -82,4 +82,13 @@ theorem undriven_strict_decrease (h : SubcriticalOn rho ic)
     drivenMap rho 0 x < x :=
   drive_down_of_psi_gt (psi_pos h hx hxc)
 
+/-- **Lemma B.0.1 (Subcritical Spectral Radius Positivity).** On the open
+subcritical interval the spectral radius lies strictly between zero and one.
+Both bounds are fields of `SubcriticalOn`; the lemma names their conjunction,
+which is the form used in the convergence argument, where it excludes the
+degenerate case of a vanishing spectral radius. -/
+theorem rho_mem_Ioo_zero_one (h : SubcriticalOn rho ic) {x : ℝ}
+    (hx : 0 < x) (hxc : x < ic) : rho x ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨h.pos x hx, h.below x hx hxc⟩
+
 end IST.Driven

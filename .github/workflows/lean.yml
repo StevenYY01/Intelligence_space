@@ -59,3 +59,10 @@ jobs:
 
       - name: Check the bibliography and cross-references
         run: python3 tools/checkrefs.py
+
+      - name: Check that every cited result reaches the axiom system
+        working-directory: formal
+        run: lake env lean DepGraph.lean > /tmp/ist_edges.txt
+
+      - name: Audit the dependency graph
+        run: python3 tools/depgraph.py /tmp/ist_edges.txt
