@@ -90,7 +90,10 @@ EXPECTED_ABSTRACT = {
     "IST.Driven.powerLaw_ceiling_mem_Ioo":
         "a closed-form fact about the power-law model of Section 9.1, namely that its sustainment ceiling lies in (1/e, 1); it is about a concrete real expression, not about a general cone",
     "IST.Driven.rho_mem_Ioo_zero_one":
-        "the conjunction of two fields of SubcriticalOn, stated for a real function; Lemma B.0.1 applies it to the spectral radius along an orbit",
+        "the conjunction of two fields of SubcriticalOn, which is a structure on a "
+        "real function and carries no cone. This declaration is Lemma B.0.1 itself; "
+        "reading it as a statement about the spectral radius along an orbit depends "
+        "on the reduction of Equation (11), which this declaration does not invoke",
     "IST.Driven.tendsto_of_monotone_bounded":
         "monotone convergence on the reals; Lemma 7.1(ii) applies it to the orbit norm",
     "IST.Driven.at_most_two_fixed_points":
@@ -100,9 +103,13 @@ EXPECTED_ABSTRACT = {
     "IST.Driven.le_peak":
         "as above",
     "IST.Driven.log_increment_tendsto_lambda_max":
-        "about a real recursion x(n+1) = rho(x n) * x n and its logarithm; the paper applies it to the orbit norm through Equation (11), but the substitution for the logarithmic form is not itself formalised",
+        "about a general recursion x(n+1) = rho(x n) * x n and its logarithm. It "
+        "does not mention the driven orbit, so the bridge of Equation (11) does not "
+        "reach it; Proposition B.0b identifies that recursion with the orbit norm in "
+        "prose, and that identification is not formalised",
     "IST.Driven.separation_increment_tendsto_zero":
-        "as above",
+        "as for the logarithmic increment above: the per-step form of Proposition "
+        "B.1b, stated for two general recursions rather than for orbits in a cone",
     "IST.Driven.logSeparation_increment_tendsto_zero":
         "as above",
     "IST.Divergence.comparability_decay_powerlaw":
