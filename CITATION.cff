@@ -7,9 +7,22 @@ authors:
     given-names: Yong
     affiliation: "Department of Computer Science and Engineering, University of South Carolina"
 version: "4.71"
-date-released: "2026-08-15"
+date-released: "2026-08-18"
 repository-code: "https://github.com/StevenYY01/Intelligence_space"
 license: Apache-2.0
+abstract: >-
+  An axiomatic account of systems that modify themselves, developed on a
+  pointed cone with a quasi-metric and a self-action operator. Accompanied by
+  a Lean 4 development in which thirty of the paper's thirty-three numbered
+  mathematical results are machine-checked.
+references:
+  - type: software
+    title: "Lean 4"
+    version: "4.29.0-rc8"
+    repository-code: "https://github.com/leanprover/lean4"
+  - type: software
+    title: "Mathlib"
+    repository-code: "https://github.com/leanprover-community/mathlib4"
 keywords:
   - intelligence space
   - recursive self-improvement
