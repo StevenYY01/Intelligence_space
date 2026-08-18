@@ -23,7 +23,32 @@ jobs:
 
       - name: Build
         working-directory: formal
-        run: lake build
+        run: |
+          set -o pipefail   # otherwise the exit status comes from tee, not lake
+          # A build can "succeed" while compiling almost nothing: if the root
+          # module loses its imports, `lake build` reports success for a handful
+          # of jobs and every declaration silently disappears. That happened
+          # once and reached main. Require the job count to be plausible.
+          lake build 2>&1 | tee /tmp/build.log
+          JOBS=$(grep -oE 'Build completed successfully \(([0-9]+) jobs?\)' /tmp/build.log \
+                 | grep -oE '[0-9]+' | tail -1)
+          echo "jobs: ${JOBS:-none}"
+          if [ -z "$JOBS" ] || [ "$JOBS" -lt 2000 ]; then
+            echo "::error::Build reported ${JOBS:-no} jobs; expected at least 2000."
+            echo "The root module has probably lost imports. Check formal/IST.lean."
+            exit 1
+          fi
+
+      - name: Check that the root module imports every source file
+        working-directory: formal
+        run: |
+          ON_DISK=$(find IST -name '*.lean' | wc -l | tr -d ' ')
+          IMPORTED=$(grep -c '^import IST' IST.lean || true)
+          echo "modules on disk: $ON_DISK, imported by IST.lean: $IMPORTED"
+          if [ "$IMPORTED" -lt "$ON_DISK" ]; then
+            echo "::error::IST.lean imports $IMPORTED of $ON_DISK modules."
+            exit 1
+          fi
 
       - name: Verify the axiom footprint
         working-directory: formal
