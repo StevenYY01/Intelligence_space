@@ -99,6 +99,40 @@ def cited_names():
     return cited
 
 
+
+def check_tag_currency():
+    """Warn when the latest tag is behind the current commit.
+
+    Every other check here inspects the working tree. What is handed to a
+    reviewer is an archive of a tag. Those are different objects, and they
+    diverged once: a tag was cut before the scalar reduction, the dependency
+    audit and the signature report were written, so an archive of it would
+    have been missing the work the paper's Appendix H describes. Nothing
+    failed, because nothing was looking.
+    """
+    import subprocess
+
+    def git(*args):
+        try:
+            return subprocess.run(["git"] + list(args), cwd=REPO,
+                                  capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        except Exception:
+            return None
+
+    head = git("rev-parse", "HEAD")
+    if head is None:
+        return []
+    latest = git("describe", "--tags", "--abbrev=0")
+    if not latest:
+        return ["no tag exists; an archive for review would have no version to cut from"]
+    if git("rev-list", "-n", "1", latest) == head:
+        return []
+    behind = git("rev-list", "--count", "%s..HEAD" % latest)
+    return ["the latest tag %s is %s commit(s) behind HEAD; an archive cut from "
+            "it would not contain the current development" % (latest, behind)]
+
+
 def main():
     decls = collect_declarations()
     cited = cited_names()
@@ -130,6 +164,12 @@ def main():
         print("either it was renamed or removed without updating the document,")
         print("or the name is a typo.")
         return 1
+
+    tag_notes = check_tag_currency()
+    if tag_notes:
+        print("\nTAG CURRENCY:")
+        for n in tag_notes:
+            print("   ", n)
 
     print("\nAll cited declarations exist.")
 
