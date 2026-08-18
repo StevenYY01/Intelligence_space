@@ -56,3 +56,6 @@ jobs:
 
       - name: Check the paper-to-code correspondence
         run: python3 tools/checkdecls.py
+
+      - name: Check the bibliography and cross-references
+        run: python3 tools/checkrefs.py

@@ -1,0 +1,18 @@
+name: Documents
+
+# These checks need only Python and finish in seconds. They duplicate the last
+# two steps of the Lean workflow deliberately: that one takes minutes, and a
+# typo in a citation should not have to wait on a Mathlib build to be reported.
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paper-to-code correspondence
+        run: python3 tools/checkdecls.py
+      - name: Bibliography and cross-references
+        run: python3 tools/checkrefs.py
