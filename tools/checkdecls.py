@@ -81,7 +81,7 @@ def cited_names():
         os.path.join(FORMAL, "README.md"),
         os.path.join(REPO, "README.md"),
         os.path.join(FORMAL, "AxiomReport.lean"),
-        os.path.join(REPO, "paper", "intelligence_space_v4_7.docx"),
+        os.path.join(REPO, "paper", "intelligence_space_v4_71.docx"),
     ]
     # An identifier may not end in a dot or a quote: in AxiomReport the name is
     # wrapped in single quotes by the compiler's own output format.

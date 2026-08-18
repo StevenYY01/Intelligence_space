@@ -6,7 +6,7 @@ authors:
   - family-names: Yang
     given-names: Yong
     affiliation: "Department of Computer Science and Engineering, University of South Carolina"
-version: "4.7"
+version: "4.71"
 date-released: "2026-08-15"
 repository-code: "https://github.com/StevenYY01/Intelligence_space"
 license: Apache-2.0
