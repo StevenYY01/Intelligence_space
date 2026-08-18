@@ -106,9 +106,13 @@ EXPECTED_ABSTRACT = {
     "IST.Driven.logSeparation_increment_tendsto_zero":
         "as above",
     "IST.Divergence.comparability_decay_powerlaw":
-        "stated in the free parameters of the power-law model; the paper substitutes them from the cone in Section B.2 and that substitution is not formalised",
+        "the decay rate in the free parameters of the power-law model. Theorem 3 "
+        "does not pass through this: the existence of a finite window is proved "
+        "directly from supercriticality and Axiom Group IV. What this supplies is "
+        "the rate, instantiated in prose for the window lengths of Section 10.3",
     "IST.Divergence.alignment_window_bound_finite":
-        "as above",
+        "as above: a bound on the window length in the model's parameters, not the "
+        "existence result, which is Theorem 3 and is directly grounded",
 }
 
 
