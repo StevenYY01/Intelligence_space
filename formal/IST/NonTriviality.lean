@@ -27,9 +27,13 @@ open IST.Driven
 /-- The power-law self-action at exponent one half. -/
 noncomputable def rhoHalf (x : ℝ) : ℝ := Real.sqrt x
 
-/-- The critical drive at exponent one half: alpha (1 + alpha) ^ (-(1+alpha)/alpha)
-    = (1/2) * (3/2) ^ (-3) = 2/27. -/
-noncomputable def epsCritHalf : ℝ := 2/27
+/-- The critical drive at exponent one half:
+    alpha * (1 + alpha) ^ (-(1 + alpha) / alpha) = (1/2) * (3/2) ^ (-3) = 4/27,
+    which is 0.148148 to six places. An earlier version of this file gave 2/27,
+    which is half the correct value; the statements below remain true under
+    either, since the drive witnessed is 3/64 and is below both, but the
+    constant named here is the critical drive and must equal it. -/
+noncomputable def epsCritHalf : ℝ := 4/27
 
 /-- The sustainment ceiling at exponent one half: (1 + alpha) ^ (-1/alpha)
     = (3/2) ^ (-2) = 4/9. -/
