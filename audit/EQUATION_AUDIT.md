@@ -36,6 +36,8 @@ This audit therefore works at the level of equations.
 
 ---
 
+---
+
 ## Method
 
 Every numbered display equation is extracted from the document with the prose
@@ -59,21 +61,9 @@ kind can survive.
 
 ---
 
-## Position as of this pass
-
-| | count |
-|---|---|
-| numbered display equations | 92 |
-| definitions and axiom statements | 42 |
-| checked by some mechanism | 50 |
-| neither, and not a definition | 0 |
-
-The third row grew from 11 to 50 over four passes, at which point the inventory was exhausted. What follows records what
-was checked and how.
-
 ---
 
-## Checked in this pass
+## First pass: the arithmetic
 
 ### Arithmetic verified directly
 
@@ -108,6 +98,8 @@ publication; the equation is what settled which direction is right.
 | Equation | What was wrong |
 |---|---|
 | (B.9) | fraction inverted and a term moved across it; no value at the paper's own parameters; no dependence on the initial excess, which the tables of Section 10.3 vary. Replaced by the form derived from the paper's own intermediate step, which reproduces those tables. |
+
+---
 
 ---
 
@@ -162,6 +154,8 @@ Equation (D.2) writes the dimension ratio tending to zero. The Lean counterpart
 establishes that the difference diverges. With the observer's dimension count
 fixed the two are equivalent, but the equivalence is neither formalised nor
 stated. Left open.
+
+---
 
 ---
 
@@ -220,6 +214,8 @@ defined qualitatively, which the paper already flags in the remark on Corollary
 
 ---
 
+---
+
 ## Fourth pass: the remainder
 
 Fourteen equations. Two findings, one of them a claim that contradicts a
@@ -262,7 +258,114 @@ immediately below them. No discrepancy was found.
 
 ---
 
-## Position at the end of the audit
+---
+
+## Fifth pass: the prose proofs
+
+Forty-one proofs, two thousand seven hundred words. Six of them account for
+more than half of that, and those six were read first, step by step, each
+inference written out as a claim with its premises named so that a missing
+premise would show.
+
+Two findings.
+
+### Theorem 1, the exclusion of a bounded orbit above criticality
+
+The proof said a bounded increasing orbit would converge to a fixed point at
+which the spectral radius equals one, which is the critical capability, and
+that a sequence increasing from above cannot converge there.
+
+The spectral radius equals one at a fixed point of the *undriven* map. Under a
+drive, a fixed point satisfies `rho(L) = 1 - eps/L`, strictly below one. At
+drive five hundredths in the power-law model the fixed point sits at 0.0676
+with spectral radius 0.26.
+
+The conclusion holds: a spectral radius below one places the level below the
+critical capability, since the radius is increasing and reaches one there. The
+reason given held only for the undriven case, and the proof now gives the one
+that covers both.
+
+### Proposition 8.2, the role of the step-size restriction
+
+The proof said the restriction on the step size ensures the second-order term
+does not dominate over the accepted set. The first-order term falls off as the
+inverse square root of the dimension; the second-order term does not depend on
+the dimension. At a fixed step size the second-order share therefore rises with
+dimension.
+
+At the three dimensions the proposition tabulates it is four thousandths, four
+hundredths and two fifths. The last is not a small correction, and it is
+precisely what separates the tabulated value at one hundred thousand dimensions
+from the first-order prediction: 2.058 millionths against 2.523.
+
+The tabulated numbers are right. Simulation reproduces the first two to within
+two parts in a thousand, and the exact expectation of the absolute cosine
+accounts for all three. What was wrong was the sentence describing why the step
+size is restricted.
+
+### The remaining proofs
+
+Theorem 2, Proposition 8.3 and Proposition B.1b were read in full; the shorter
+proofs were read against the statements they establish. No further discrepancy
+was found. Theorem 2's proof already carries the correction made when the
+formal development exposed the missing right-neighbourhood step, and says so.
+
+---
+
+---
+
+## Sixth pass: the interpretive claims
+
+Sections 7.3, 10 and 11 read the framework against the world. None of that is
+derivable, and the audit could only ask whether each passage marks its own
+status. Section 7.3 marks its status at the head, in a paragraph that says
+plainly that what follows is not among the results. Section 10's predictions
+are individually labelled by how testable they are. Section 11.3 groups its
+items by what would take to discharge them.
+
+Two claims elsewhere were not marked, and both were stronger than the results
+they rested on.
+
+### The uniqueness claim, Section 8.5
+
+The text said the framework implies that maintaining the observer within the
+system's level is *the only* structurally stable safety strategy.
+
+That contradicts the standing note added after Theorem 4, which says a
+constraint mechanism expanding with the system is outside the theorem's scope
+and that constructing one is a research programme the theorem does not
+foreclose. Theorem 4 rules out fixed-dimensional constraints imposed after the
+fact; it does not enumerate the alternatives. The claim now says that one
+strategy is structurally stable and that the framework does not establish it is
+the only one.
+
+The contradiction was created by the note, in the sense that the note is what
+made it visible. Before it, the two passages were separated by twenty pages and
+nothing connected them.
+
+### The safety window comparison, a third time
+
+Section 8.7 said the actual safety window is shorter than the alignment window
+of Theorem 3. This is the error corrected at Equations (45) and (46) appearing
+in a third place: the windows are measured from different origins, so their
+order in time is not an order in duration. Corrected in the same terms.
+
+That the same mistaken inference occurred three times in one paper is worth
+recording. It is the kind of claim that reads as obvious and is not, and
+correcting it in one place does not find the others.
+
+--- Sections 7.3, 10 and 11 read the framework
+against the world: what the growth regimes would mean, what would count as
+measuring the parameter, what the results imply for how alignment work should
+be sequenced. None of that is derivable and none of it has been audited here.
+What can be done is to check that each such passage marks its own status, which
+Section 7.3 does explicitly and the others do less consistently.
+
+---
+
+---
+
+## Position
 
 | | count |
 |---|---|
@@ -270,8 +373,10 @@ immediately below them. No discrepancy was found.
 | definitions and axiom statements | 42 |
 | checked | 50 |
 | unchecked | 0 |
+| prose proofs read | 41 |
+| interpretive sections read | 7 |
 
-Six findings across four passes:
+Nine findings across six passes:
 
 | | where | what |
 |---|---|---|
@@ -282,60 +387,29 @@ Six findings across four passes:
 | 5 | (40) | the stated domains of the three components do not compose |
 | 6 | (33) | contradicts Theorem 1 and Theorem 2 of the same paper |
 | 7 | (16) | ratio said to be preserved when it is only bounded |
+| 8 | Theorem 1 proof | the undriven fixed-point condition used for the driven case |
+| 9 | Prop 8.2 proof | second-order term said to be controlled when it reaches two fifths |
 
-None of the seven was found by reading the paper through. Each came from
-computing something, or from placing a displayed equation beside the statement
-that was supposed to formalise it.
+None of the nine was found by reading the paper through. Each came from
+computing something, from placing a displayed equation beside the statement
+that was supposed to formalise it, or from writing an inference out with its
+premises named.
+
+---
 
 ## What this audit does not establish
 
-That the paper is now correct. It establishes that every numbered equation has
-been examined once, by someone looking for a specific kind of error, and that
-seven were found. The interpretive sections, the choice of axioms, and the
-question of whether the framework describes anything real are outside what any
-of this reaches.
+That the paper is now correct. It establishes that every numbered equation and
+every proof has been examined once, by someone looking for specific kinds of
+error, and that nine were found.
 
-## What would come next
+The remaining uncertainty is of a different kind. Whether the axioms describe
+anything is a question for measurement, not for checking, and Section 10 says
+what would settle it. Whether the framework is the right one is a question of
+judgement. Neither is reachable from here.
 
-The prose derivations. Each numbered result has a proof, and those proofs have
-steps that are not themselves numbered equations. Theorem 2's missing step was
-in that category and was found by reading. Nothing systematic has been done
-there.
-
----
-
-## Not yet checked
-
-Thirty-one equations remain. They fall into groups that need different
-treatment, and the groups are listed here so that the remaining work is
-visible rather than implied.
-
-**Statements whose content is a limit or a convergence claim.** (26), (27),
-(36), (37), (38), (B.1), (B.2), (D.2). Each has a plausible Lean counterpart;
-none of the correspondences has been read. This is the group that (B.9)
-belonged to, and it should be done first.
-
-**Definitions of structures used later.** (34), (40), (42), (43), (44). These
-introduce the CMO decomposition, the deception threshold and the observational
-gauge. What matters is consistency with their use, not arithmetic.
-
-**Interpretive statements.** (33), (39), (45), (46). These make claims about
-distributions of intelligence and about safe development that are not derived
-from the axioms and are marked in the text as such. They cannot be verified;
-they can be checked for internal consistency.
-
-**Remaining appendix material.** (C.1), (C.2), (F.1) to (F.5). Appendix C is
-the direct limit, which is deliberately not formalised; Appendix F is the CMO
-proofs.
-
----
-
-## Standing conclusion
-
-The paper's numbered results are covered better than its equations. Thirty of
-thirty-three results have a machine-checked counterpart; nineteen of ninety-two
-equations have been checked by any means. The gap is where (B.9) lived, and it
-is not yet closed.
-
-Anyone reading this document should take from it that the checks reported in
-Appendix H are real and that they are narrower than they look.
+What can be said is narrower and worth saying plainly: at the start of this
+audit the paper had passed a build with no incomplete proofs, a clean axiom
+report, a name-resolution check, a dependency audit and a set of pinned
+signatures, and it still contained nine errors of the kinds listed above. Every
+one of those checks was doing its job. None of them was looking at equations.
