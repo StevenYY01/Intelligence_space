@@ -112,12 +112,12 @@ EXPECTED_ABSTRACT = {
         "B.1b, stated for two general recursions rather than for orbits in a cone",
     "IST.Driven.logSeparation_increment_tendsto_zero":
         "as above",
-    "IST.Divergence.comparability_decay_powerlaw":
+    "IST.Divergence.comparability_lt_of_gt_windowBound":
         "the decay rate in the free parameters of the power-law model. Theorem 3 "
         "does not pass through this: the existence of a finite window is proved "
         "directly from supercriticality and Axiom Group IV. What this supplies is "
         "the rate, instantiated in prose for the window lengths of Section 10.3",
-    "IST.Divergence.alignment_window_bound_finite":
+    "IST.Divergence.alignment_window_finite":
         "as above: a bound on the window length in the model's parameters, not the "
         "existence result, which is Theorem 3 and is directly grounded",
 }

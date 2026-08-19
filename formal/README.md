@@ -104,8 +104,8 @@ axioms; a result depending only on these is kernel-checked.
 | Corollary 7.3, the orbit crosses in finitely many steps | `IST.Driven.crosses_in_finitely_many_steps` |
 | Lemma B.0.1, subcritical spectral radius positivity | `IST.Driven.rho_mem_Ioo_zero_one` |
 | Proposition 8.4, environment-dependent self-optimisation | `IST.CMO.prop_8_4` |
-| Proposition B.2, comparability decay in the power-law model | `IST.Divergence.comparability_decay_powerlaw` |
-| Proposition B.2, the alignment window is finite | `IST.Divergence.alignment_window_bound_finite` |
+| Equation (B.9), comparability falls below the threshold past the bound | `IST.Divergence.comparability_lt_of_gt_windowBound` |
+| Proposition B.2, the alignment window is finite | `IST.Divergence.alignment_window_finite` |
 | Proposition E.1, quasi-triangle inequality with K = 2 | `IST.qdist_quasi_triangle` |
 | Theorem 6(a), the orbit diverges | `IST.Explosion.orbitNorm_tendsto_atTop` |
 | Theorem 6(b), any fixed multiple is exceeded | `IST.Explosion.exceeds_any_multiple` |
