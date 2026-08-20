@@ -1,4 +1,6 @@
-"""Completes B1: the alignment window when the human observer is itself a
+"""REPORT ONLY. This script prints and does not assert. It cannot fail and its exit status carries no information. Do not use it as a check.
+
+Completes B1: the alignment window when the human observer is itself a
 driven subcritical system sustained at x_-(eps), rather than held at 0.9."""
 import numpy as np
 

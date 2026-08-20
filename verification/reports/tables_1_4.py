@@ -1,4 +1,6 @@
 """
+REPORT ONLY. This script prints and does not assert. It cannot fail and its exit status carries no information. Do not use it as a check.
+
 Stage 1.4: regeneration of the Section 10.3 tables.
 
 Baseline reproduction first. v4.53 Eq (26) is, in the power-law model with

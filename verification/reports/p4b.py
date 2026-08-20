@@ -1,4 +1,6 @@
-"""Is the quasi-triangle blow-up on the CMO gauge real, or a clipping artefact?
+"""REPORT ONLY. This script prints and does not assert. It cannot fail and its exit status carries no information. Do not use it as a check.
+
+Is the quasi-triangle blow-up on the CMO gauge real, or a clipping artefact?
 An explicit family, all points strictly inside the positive orthant."""
 import numpy as np
 

@@ -24,6 +24,17 @@ than an independent assertion. Four properties are checked:
      norm, still satisfies a finite quasi-triangle inequality.
 """
 
+import sys
+import os
+
+# Restarts per optimisation. The full search takes about seventeen
+# minutes, which puts this check outside every loop it belongs in. The
+# conclusions do not depend on that many: the supremum grows by twenty
+# orders of magnitude across the regions searched, which is not a
+# marginal signal. Set IST_THOROUGH=1 for the original counts.
+THOROUGH = os.environ.get('IST_THOROUGH') == '1'
+RESTARTS_A = 1500 if THOROUGH else 120
+RESTARTS_B = 400 if THOROUGH else 60
 import numpy as np
 from scipy.optimize import minimize
 
@@ -157,7 +168,7 @@ print(f"{'eta':>7} {'sup ratio found':>18} {'1+eta':>9} {'scalar K* = 1.2293':>2
 rs = np.random.default_rng(19)
 for eta in [0.1, 0.5, 1.0, 2.0]:
     best = 1.0
-    for _ in range(1500):
+    for _ in range(RESTARTS_A):
         p0 = rs.uniform(-4, 4, 9)
         r = minimize(neg_ratio, p0, args=(eta,), method="Nelder-Mead",
                      options={"xatol": 1e-11, "fatol": 1e-13, "maxiter": 6000})
@@ -178,7 +189,7 @@ prev = None
 grew = True
 for rng_ in [3.0, 6.0, 12.0, 24.0, 48.0]:
     best = 1.0
-    for _ in range(400):
+    for _ in range(RESTARTS_B):
         p0 = rs.uniform(-rng_, rng_, 9)
         r = minimize(neg_ratio, p0, args=(1.0, rng_), method="Nelder-Mead",
                      options={"xatol": 1e-11, "fatol": 1e-13, "maxiter": 6000})
@@ -198,5 +209,11 @@ if failures:
     print(f"{len(set(failures))} check(s) FAILED:")
     for f in sorted(set(failures)):
         print(f"  - {f}")
+    # Exit non-zero. Without this the script prints the word FAILED and returns
+    # success, so nothing downstream can act on it: a negative control found
+    # that breaking the gauge left this script reporting a failure and exiting
+    # zero, which is the same as not checking.
+    sys.exit(1)
 else:
     print("All checks passed.")
+    sys.exit(0)

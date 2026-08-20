@@ -41,6 +41,13 @@ wrong is in the paper and is invisible to everything below.
 - [ ] the informal statement read against the formal one
 - [ ] Layer F4 still run: `\uses` records belief, the extracted graph records fact
 
+## Negative controls
+- [ ] a control for each of: sorry, unsafe, axioms, signatures, names, reader, grounding, lint
+- [ ] each mutation edits an existing declaration, never appends one
+- [ ] mutations target leaf modules, so a rebuild is seconds not minutes
+- [ ] restoration verified by hash
+- [ ] a control that fails to catch investigated as a possible fault in the control
+
 ## Where the paper checklist still applies
 - [ ] Layer 0: the formalisation makes consistency and independence checkable as code, not optional
 - [ ] Layer 5: a formal development does not exempt the numerical scripts from being re-run

@@ -15,6 +15,7 @@ Two claims are tested.
      global maximiser is the first hump and a stable level exists to its right.
 """
 
+import sys
 import numpy as np
 from functools import partial
 
@@ -212,5 +213,10 @@ if failures:
     print(f"{len(failures)} check(s) FAILED:")
     for f in failures:
         print(f"  - {f}")
+    # Exit non-zero. Without this the script prints the word FAILED and returns
+    # success, so nothing downstream can act on it. A negative control found
+    # this pattern in six scripts at once.
+    sys.exit(1)
 else:
     print("All checks passed.")
+    sys.exit(0)

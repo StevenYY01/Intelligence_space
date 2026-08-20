@@ -42,11 +42,18 @@ were applied and every kind found something no other kind found.
 - [ ] every claim about a source checked against the source
 - [ ] withdrawals and corrections checked
 
-## Layer 5 — the scripts
+## Layer 5 — the scripts, and whether they can fail
 - [ ] every script re-run as a set
 - [ ] any that fails investigated before it is archived
-- [ ] each assertion checked against what the paper claims
-- [ ] no two sections of one script assert incompatible things
+- [ ] for each: can it exit non-zero at all, determined from its syntax tree
+- [ ] every script named `verify_*` shown to be able to fail
+- [ ] every script that only prints says so in its first docstring line
+- [ ] checks, reports and process evidence in separate directories
+- [ ] a negative control for each check: break the property, require failure
+- [ ] each mutation falsifies the property rather than perturbing a parameter
+- [ ] each mutation edits existing code rather than appending new code
+- [ ] restoration verified by hash, never by eye
+- [ ] a check with no control counted as unverified, not as passing
 
 ## Layer 6 — the interpretive passages
 - [ ] every passage that is not derivable marked as what it is

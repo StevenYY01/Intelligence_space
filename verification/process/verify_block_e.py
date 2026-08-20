@@ -9,6 +9,7 @@ Model under test: x_{n+1} = g(x) = rho(x) * x + eps, with rho continuous,
 strictly increasing, rho(x) < 1 for x < i_c and rho(x) > 1 for x > i_c.
 """
 
+import sys
 import numpy as np
 
 TOL = 1e-9
@@ -310,5 +311,10 @@ if failures:
     print(f"{len(failures)} check(s) FAILED:")
     for f in failures:
         print(f"  - {f}")
+    # Exit non-zero. Without this the script prints the word FAILED and returns
+    # success, so nothing downstream can act on it. A negative control found
+    # this pattern in six scripts at once.
+    sys.exit(1)
 else:
     print("All checks passed.")
+    sys.exit(0)

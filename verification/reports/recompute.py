@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """
+REPORT ONLY. This script prints and does not assert. It cannot fail and its exit status carries no information. Do not use it as a check.
+
 Recompute the companion figures against the definitions of the current paper.
 
 The earlier scripts were written against an older version. Two changes matter.

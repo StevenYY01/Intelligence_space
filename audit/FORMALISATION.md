@@ -288,6 +288,35 @@ case of Layer F4 is invisible to both.
 
 ---
 
+## Negative controls on the formal checks
+
+The layers above are checks, and the same question applies to them: shown to
+run, or shown to work? The controls that apply here:
+
+| control | what it breaks | what must fail |
+|---|---|---|
+| replace an existing proof with `sorry` | completeness | the environment check, under `lake test` |
+| alter a pinned footprint | the axiom record | `AxiomReport.lean` |
+| add a binder to a pinned statement | the signature record | `SignatureReport.lean` |
+| mark a declaration `unsafe` | kernel hygiene | the environment check |
+| give a theorem an unused hypothesis | linting | `lake lint` |
+| rename a declaration the paper cites | correspondence | the name check |
+| make the paper unreadable | the reader's floor | the name check |
+| remove the bridge from the audit's configuration | grounding | the dependency audit |
+| drop an entry from the curated abstractions | grounding | the dependency audit |
+
+Two of these were written wrongly the first time and reported working checks as
+broken. A control is code and needs the same scepticism as anything else: when
+one reports a failure to catch, the first question is whether the mutation
+actually falsified the property.
+
+**Prefer mutating leaf modules.** Editing a module that everything imports
+forces a serial rebuild of the whole development, and no amount of parallelism
+helps. A leaf rebuilds in seconds. Order the search for a mutation target by
+how many modules import the candidate.
+
+---
+
 ## Files
 
 | file | layer | generic? |

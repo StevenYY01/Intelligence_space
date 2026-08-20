@@ -492,6 +492,25 @@ def save(fig, outdir, stem, ext, dpi):
     print("  wrote %s" % path)
 
 
+def check_constants():
+    """The constants the figures rest on, asserted rather than printed.
+
+    Printing a constant and asserting it are different: a printed constant that
+    changes is noticed only if somebody reads the output, and nobody reads the
+    output of a script that always succeeds."""
+    expected = [("critical capability", IC, 1.0),
+                ("critical drive", EPS_C, 4.0 / 27.0),
+                ("sustainment ceiling", CEILING, 4.0 / 9.0)]
+    bad = [(n, v, e) for n, v, e in expected if abs(v - e) > 1e-12]
+    for n, v, e in expected:
+        print("  %-24s %.6f%s" % (n, v, "" if abs(v - e) <= 1e-12
+                                  else "   expected %.6f" % e))
+    if bad:
+        raise SystemExit(
+            "the model no longer gives the constants the paper reports: %s"
+            % ", ".join(n for n, _, _ in bad))
+
+
 def report_constants():
     print("Constants of the power-law model at alpha = %.2f" % ALPHA)
     print("  critical capability      %.6f" % IC)
@@ -516,6 +535,7 @@ def main():
 
     os.makedirs(args.outdir, exist_ok=True)
     set_style()
+    check_constants()
     report_constants()
     print("Figures:")
     for fn in (figure_1, figure_2, figure_3, figure_4, figure_5, figure_6):

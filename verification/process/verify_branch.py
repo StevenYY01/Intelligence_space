@@ -19,6 +19,7 @@ Branch 2 model: lambda(x) = lambda_max * (1 - 2/(1 + x^beta)), so lambda(1) = 0
 (hence i_c = 1 and Axiom III.1 holds), lambda increases, and lambda -> lambda_max.
 """
 
+import sys
 import numpy as np
 
 failures = []
@@ -206,5 +207,10 @@ if failures:
     print(f"{len(failures)} check(s) FAILED:")
     for f in failures:
         print(f"  - {f}")
+    # Exit non-zero. Without this the script prints the word FAILED and returns
+    # success, so nothing downstream can act on it. A negative control found
+    # this pattern in six scripts at once.
+    sys.exit(1)
 else:
     print("All checks passed.")
+    sys.exit(0)

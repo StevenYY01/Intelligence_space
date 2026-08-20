@@ -304,38 +304,80 @@ sits unpublished for a year.*
 
 ---
 
-## Layer 5 — The scripts
+## Layer 5 — The scripts, and whether they can fail
 
-Re-run every verification or analysis script as a set, and read what each
-asserts.
+Re-run every verification or analysis script as a set, and then ask of each the
+question that matters: **can it fail?**
 
-Scripts accumulate across revisions and are rarely run together. In the case
-study fifteen of sixteen ran; one had been crashing on every run since it was
-written, and sat in the directory looking like a guarantee.
+Running them is the easy half and it is where a first pass stops. In the case
+study fifteen of sixteen ran, one had been crashing since it was written, and
+that looked like the whole finding. It was not.
 
-The crash hid two further problems. **Its assertion pointed the wrong way** — it
-tested for the negation of what the paper proves, so the large values it found
-were evidence for the paper's result rather than against it. And **two sections
-of the same script contradicted each other**, one asserting a property the other
-verified to be false, both passing in the parts that ran.
+### The question that found the rest
 
-Three rules.
+A script that collects failures, prints the word FAILED, and returns success
+has been running all along and checking nothing. Nothing downstream can act on
+it: a caller keying on its exit status is keying on a constant.
 
-**A script that does not run is worse than no script.** It occupies the place
-where a guarantee would be.
+Six scripts in the case study did exactly this. Between them they were
+reporting **seventeen failures that no caller could see**, and had been since
+they were written. Every one of them was named `verify_something`.
 
-**Investigate a crash before archiving the script.** The crash may hide what the
-script was built to find. Archiving looks like tidying and is sometimes
-concealment. In the case study, archiving would have discarded the first
-numerical evidence for one of the paper's propositions.
+The failures turned out to concern superseded definitions rather than the
+current paper — expected values copied from an earlier model, limits asserted
+against finite approximations, a branch of the axiom system that was not taken.
+That is a relief and not an exoneration. Had one of the seventeen been real,
+nothing in the project would have surfaced it, and the noise of the other
+sixteen would have buried it if anything had.
 
-**Check each assertion against what the paper claims**, not against what seems
-plausible. An assertion nobody has read is a comment.
+### Negative controls
 
-*Cost: an hour to run, longer if something fails. Frequency: before submission,
+The only way to know a check works is to break the property it guards and
+require the check to fail. Software calls this mutation testing; the discipline
+is the same whatever it is called.
+
+Four rules, each learned by getting it wrong:
+
+**The mutation must falsify the property, not perturb a parameter.** A first
+attempt changed the drive in a set of arithmetic checks from one hundredth to
+one fiftieth and concluded the checks were broken. Identities hold at every
+parameter. What falsifies a closed form is changing its exponent.
+
+**The mutation must edit existing code, not append new code.** A first attempt
+appended a theorem with an incomplete proof, and appended it past the file's
+`end`, so it carried no namespace prefix and the check — which filtered on the
+prefix — could not see it. That miss was itself a finding about the filter, but
+as a control it proved nothing.
+
+**Restoration must be verified by hash, not by eye.** A hand-run `sed` in one
+of these experiments left a threshold at a changed value, and four rounds were
+then spent investigating a discrepancy that the experiment had created.
+
+**A check with no control is unverified, not passing.** Report it as such and
+let it affect the exit status, or the suite will quietly shrink to the checks
+that were easy to break.
+
+### What the audit of a script directory should produce
+
+Three kinds of file, in three places, each saying which it is:
+
+**Checks.** They assert, they exit non-zero, and each has a control showing it
+does.
+
+**Reports.** They print. That is a legitimate thing to be — a table regenerated
+for a reader to compare against the paper is useful — but the first line of the
+docstring must say the script cannot fail, and the name must not claim
+verification.
+
+**Process evidence.** Scripts pinned to definitions that have since changed.
+Keep them, because they are the record of what was tried; move them out of the
+way, because in the main directory they look like guarantees. Their failures
+should be left visible rather than silenced: silencing them makes them look
+like passing checks on current work, which is the original mistake in a new
+form.
+
+*Cost: an hour to run, a day to audit properly. Frequency: before submission,
 and after any change to a definition.*
-
----
 
 ## Layer 6 — The interpretive passages
 

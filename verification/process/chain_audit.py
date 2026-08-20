@@ -18,6 +18,7 @@ Layers:
   L7  independence checks for each added hypothesis
 """
 
+import sys
 import numpy as np
 
 FAIL = []
@@ -421,5 +422,10 @@ if FAIL:
     print(f"{len(FAIL)} check(s) failed:")
     for f in FAIL:
         print("  -", f)
+    # Exit non-zero. Without this the script prints the word FAILED and returns
+    # success, so nothing downstream can act on it. A negative control found
+    # this pattern in six scripts at once.
+    sys.exit(1)
 else:
     print("All checks passed.")
+    sys.exit(0)

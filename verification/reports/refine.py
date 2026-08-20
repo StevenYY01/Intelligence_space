@@ -1,4 +1,6 @@
-"""Extract the maximising triple for the quasi-triangle ratio and produce a
+"""REPORT ONLY. This script prints and does not assert. It cannot fail and its exit status carries no information. Do not use it as a check.
+
+Extract the maximising triple for the quasi-triangle ratio and produce a
 valid counterexample to K = 1 + eta, to replace the one printed in Appendix E."""
 import numpy as np
 from scipy.optimize import minimize
