@@ -1,7 +1,11 @@
 # Notes on this directory
 
-`README.md` is the runbook, `CHECKLIST.md` the tick list, `EQUATION_AUDIT.md`
-the record of what was checked in this paper.
+`INDEX.md` says what is here and which document to read first.
+`VERIFYING_A_PAPER.md` is the protocol, `FORMALISATION.md` the extension for a
+Lean development, and `EQUATION_AUDIT.md` the record of what was checked in
+this paper. An earlier `README.md` and `CHECKLIST.md` held both protocols in
+one file and were split, since most of what the protocol finds has nothing to
+do with formalisation and a combined document suggested otherwise.
 
 `tools/` and `lean/` hold the parts that transfer to another project.
 `tools/extract_equations.py` supersedes an earlier `extract.py` that was

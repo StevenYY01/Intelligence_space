@@ -1,0 +1,41 @@
+# Checklist: auditing a formalisation against its paper
+
+An extension. Run the layers of `CHECKLIST_PAPER.md` as well; most of what goes
+wrong is in the paper and is invisible to everything below.
+
+## Layer F1 — the artifact
+- [ ] project builds with no incomplete proofs
+- [ ] compilation-unit count recorded, floor asserted in CI
+- [ ] root module imports every source file, checked by counting
+
+## Layer F2 — the correspondence
+- [ ] every declaration name in the paper resolves
+- [ ] every name in the documentation resolves
+- [ ] the two compared in both directions, asymmetry encoded
+- [ ] floor on the number of names seen, so a check that stops looking fails
+- [ ] no exception handler swallows a failure to read the paper
+
+## Layer F3 — the declarations
+- [ ] axiom footprints pinned with guarded assertions
+- [ ] signatures pinned in full, including instance binders
+- [ ] unused-hypothesis linting enabled
+- [ ] proof terms read for every declaration named after a numbered result
+
+## Layer F4 — grounding
+- [ ] dependency edges read from elaborated terms, not annotations
+- [ ] each cited declaration classified: direct, bridged, or deliberately abstract
+- [ ] bridges tested by shared object, not by reachability
+- [ ] the curated abstract list reviewed entry by entry, not only written
+
+## Layer F5 — the blueprint, if there is one
+- [ ] every `\lean{}` target resolves
+- [ ] every `\leanok` matches a declaration actually free of incomplete proofs
+- [ ] coverage both ways: every numbered result has a node, every node has a result
+- [ ] `\uses` annotations compared against the edges read from proof terms
+- [ ] an annotation that understates a real dependency treated as a failure
+- [ ] the informal statement read against the formal one
+- [ ] Layer F4 still run: `\uses` records belief, the extracted graph records fact
+
+## Where the paper checklist still applies
+- [ ] Layer 0: the formalisation makes consistency and independence checkable as code, not optional
+- [ ] Layer 5: a formal development does not exempt the numerical scripts from being re-run

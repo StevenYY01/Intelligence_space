@@ -1,0 +1,51 @@
+# Checklist: verifying a mathematical paper
+
+Tick in order. A layer that seems redundant with one already run is the one to
+run, not the one to skip: in the case this came from, twelve kinds of check
+were applied and every kind found something no other kind found.
+
+## Layer 0 — the axioms
+- [ ] a model exhibited, so the system is known consistent rather than untroubled
+- [ ] witnesses exhibited for each regime the paper discusses, not only a degenerate model
+- [ ] a counter-model for each axiom, so independence is shown rather than assumed
+- [ ] every axiom used by something, checked in the source as well as in any
+      dependency graph: the graph alone gives false positives
+- [ ] every headline result checked against the axioms it uses, in case it restates one
+- [ ] the map of which axioms carry which results, written down
+- [ ] combinations never assumed together tried, in case they exclude each other
+- [ ] what the axioms do not establish, stated
+
+## Layer 1 — the equations
+- [ ] every numbered equation extracted with its context
+- [ ] everything recomputable recomputed, as a script that exits non-zero
+- [ ] every hand-derived equation read against what it is derived from
+- [ ] every equation read against its neighbours, not only against itself
+
+## Layer 2 — the proofs
+- [ ] every proof read with inferences written out and premises named
+- [ ] longest proofs first
+- [ ] each conclusion checked against the reason given, not only against truth
+
+## Layer 3 — the numbers
+- [ ] every numerical claim recomputed from the definitions, not by rerunning the original
+- [ ] asymptotic claims checked at the parameters actually tabulated
+- [ ] agreement to more places than the method supports treated as a warning
+
+## Layer 4 — the references
+- [ ] every entry checked element by element against the primary record
+- [ ] every claim about a source checked against the source
+- [ ] withdrawals and corrections checked
+
+## Layer 5 — the scripts
+- [ ] every script re-run as a set
+- [ ] any that fails investigated before it is archived
+- [ ] each assertion checked against what the paper claims
+- [ ] no two sections of one script assert incompatible things
+
+## Layer 6 — the interpretive passages
+- [ ] every passage that is not derivable marked as what it is
+- [ ] passes that found nothing recorded as passes that found nothing
+
+## The record
+- [ ] what was checked, by what means, and what was found, written down
+- [ ] what the audit does not establish, written down
