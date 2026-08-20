@@ -15,6 +15,13 @@ shown to fail by breaking the property it guards.
 | `make_figures.py` | the constants the figures rest on, and the figures themselves | changing the self-action exponent |
 | `verify_cmo_gauge.py` | homogeneity, definiteness, the compensation law, and the growth of the quasi-triangle ratio | it was already failing; the exit status was the thing that had to be fixed |
 
+Each runs in under two minutes. That is a requirement rather than a
+coincidence: a check that takes longer will not run before a commit, and one
+that does not run before a commit is a check in name only. `verify_cmo_gauge.py`
+took seventeen minutes until its search was shortened from fifteen hundred
+restarts to a hundred and twenty, which left every figure it reports agreeing to
+five significant figures. Set `IST_THOROUGH=1` for the original counts.
+
 Run them all:
 
     for f in verification/*.py; do python3 "$f" >/dev/null || echo "FAILED: $f"; done

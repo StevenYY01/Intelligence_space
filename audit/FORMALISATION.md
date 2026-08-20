@@ -310,6 +310,12 @@ broken. A control is code and needs the same scepticism as anything else: when
 one reports a failure to catch, the first question is whether the mutation
 actually falsified the property.
 
+**Time the controls as well as the checks.** A control that rebuilds the whole
+development is a control nobody runs, and the suite then shrinks to whatever is
+cheap. In the case study the fast controls run in seconds and the Lean ones in
+minutes once they target the right modules, which is the difference between a
+suite that is run and one that is described.
+
 **Prefer mutating leaf modules.** Editing a module that everything imports
 forces a serial rebuild of the whole development, and no amount of parallelism
 helps. A leaf rebuilds in seconds. Order the search for a mutation target by

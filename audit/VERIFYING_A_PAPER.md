@@ -357,6 +357,28 @@ then spent investigating a discrepancy that the experiment had created.
 let it affect the exit status, or the suite will quietly shrink to the checks
 that were easy to break.
 
+### Running time is a property of a check
+
+A check that takes seventeen minutes will not run before a commit, will not run
+in continuous integration, and will not run at the moment somebody doubts a
+result. It sits in the directory, and the difference between that and not
+existing is small.
+
+This is the other face of the rule about scripts that crash. One occupies the
+place where a guarantee would be; the other is a guarantee nobody collects.
+
+**When shortening a check, the test is that the conclusion does not change.** In
+the case study a search over a parameter region used fifteen hundred restarts
+per optimisation and took seventeen minutes. Reduced to a hundred and twenty it
+takes under two, and the five numbers it reports agree to five significant
+figures — the supremum still grows through twenty orders of magnitude across
+the regions searched, which was never a marginal signal.
+
+Had the conclusion changed, the honest response would have been to restore the
+original count and record the check as one that runs on demand rather than
+routinely, not to pretend it is fast. Keep the thorough setting reachable
+behind a flag either way.
+
 ### What the audit of a script directory should produce
 
 Three kinds of file, in three places, each saying which it is:

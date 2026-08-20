@@ -54,6 +54,9 @@ were applied and every kind found something no other kind found.
 - [ ] each mutation edits existing code rather than appending new code
 - [ ] restoration verified by hash, never by eye
 - [ ] a check with no control counted as unverified, not as passing
+- [ ] each check timed, and any that will not run before a commit shortened
+- [ ] shortening judged by whether the conclusion changes, not by the clock alone
+- [ ] the thorough setting kept reachable behind a flag
 
 ## Layer 6 — the interpretive passages
 - [ ] every passage that is not derivable marked as what it is

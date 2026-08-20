@@ -46,6 +46,7 @@ wrong is in the paper and is invisible to everything below.
 - [ ] each mutation edits an existing declaration, never appends one
 - [ ] mutations target leaf modules, so a rebuild is seconds not minutes
 - [ ] restoration verified by hash
+- [ ] controls timed; the cheap ones run first so failures surface early
 - [ ] a control that fails to catch investigated as a possible fault in the control
 
 ## Where the paper checklist still applies
