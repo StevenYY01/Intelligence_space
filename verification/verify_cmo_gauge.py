@@ -85,9 +85,13 @@ print(f"{'||M||':>12} {'nu at ||C||=1e3, ||O||=1':>26}")
 for m in [1e-1, 1e-3, 1e-6, 1e-12, 0.0]:
     val = nu(np.array([1e3, m, 1.0])) if m > 0 else 0.0
     print(f"{m:>12.0e} {val:>26.6e}")
-check("nu -> 0 as any coordinate -> 0, regardless of the others",
-      nu(np.array([1e12, 1e-12, 1.0])) < 1.0,
-      f"nu(1e12, 1e-12, 1) = {nu(np.array([1e12, 1e-12, 1.0])):.6e}")
+# The test point must keep the other coordinates bounded, since the gauge is a
+# geometric mean and a coordinate growing without limit can offset one shrinking
+# to zero. That offsetting is the compensation law verified in P3 below, so a
+# test point with an unbounded coordinate would contradict it.
+check("nu -> 0 as any coordinate -> 0 with the others bounded",
+      nu(np.array([1e3, 1e-12, 1.0])) < 1e-2,
+      f"nu(1e3, 1e-12, 1) = {nu(np.array([1e3, 1e-12, 1.0])):.6e}")
 
 print()
 print("Consequence for Section 8.1: a system with ||M|| = 0 has gauge zero, so")
@@ -124,13 +128,21 @@ section("P4. Quasi-triangle inequality on the CMO realisation")
 # ---------------------------------------------------------------------------
 
 def d_cmo(x, y, eta):
-    """Eq (4) with gauge nu and l2 ambient norm on R^3."""
+    """Eq (4) with gauge nu and l2 ambient norm on R^3.
+
+    Defined for states of positive gauge, which is what Axiom I.2 concerns.
+    The search below is confined to that region rather than guarded here."""
     nx, ny = float(nu(x)), float(nu(y))
     return nx * float(np.linalg.norm(x - y)) / (nx + ny) + eta * max(0.0, ny - nx)
 
 
-def neg_ratio(p, eta):
-    q = np.exp(p.reshape(3, 3))
+def neg_ratio(p, eta, lim=8.0):
+    # Confine the search to coordinates between e^-lim and e^lim. Some bound is
+    # needed or the gauge under- or overflows and the optimiser wanders into
+    # NaN. The bound is a parameter because the test below asks whether the
+    # supremum grows with the region, and a fixed bound would make every region
+    # search the same box.
+    q = np.exp(np.clip(p.reshape(3, 3), -lim, lim))
     i, j, k = q
     s = d_cmo(i, j, eta) + d_cmo(j, k, eta)
     if s <= 1e-15:
@@ -151,8 +163,32 @@ for eta in [0.1, 0.5, 1.0, 2.0]:
                      options={"xatol": 1e-11, "fatol": 1e-13, "maxiter": 6000})
         best = max(best, -r.fun)
     print(f"{eta:>7.2f} {best:>18.6f} {1.0 + eta:>9.2f} {1.2293:>20.4f}")
-    check(f"  eta={eta}: quasi-triangle constant is finite and < 3",
-          best < 3.0, f"sup = {best:.6f}")
+
+# Proposition 8.3 says that under isotropy and CMO criticality the distance of
+# Equation (4) does not satisfy the quasi-triangle inequality with a finite
+# constant on the CMO cone. The search above is evidence for that rather than
+# against it, and the scalar constant of 1.2293 in the last column belongs to
+# the scalar realisation of Appendix E, not to this one. The decisive test is
+# whether the supremum grows with the region searched: a finite constant would
+# stop growing.
+print()
+print("Does the supremum grow with the region searched? A finite constant would not.")
+print(f"{'log-range':>11} {'sup ratio found':>18}")
+prev = None
+grew = True
+for rng_ in [3.0, 6.0, 12.0, 24.0, 48.0]:
+    best = 1.0
+    for _ in range(400):
+        p0 = rs.uniform(-rng_, rng_, 9)
+        r = minimize(neg_ratio, p0, args=(1.0, rng_), method="Nelder-Mead",
+                     options={"xatol": 1e-11, "fatol": 1e-13, "maxiter": 6000})
+        best = max(best, -r.fun)
+    print(f"{rng_:>11.1f} {best:>18.6f}")
+    if prev is not None and best <= prev * 1.05:
+        grew = False
+    prev = best
+check("the supremum grows with the region, as Proposition 8.3 predicts", grew,
+      "a constant that stopped growing would contradict the trilemma")
 
 # ---------------------------------------------------------------------------
 section("SUMMARY")

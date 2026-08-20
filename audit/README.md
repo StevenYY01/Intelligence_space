@@ -213,6 +213,36 @@ a distribution claim contradicting a theorem two pages earlier.
 
 ---
 
+## Layer 5b — The verification scripts themselves
+
+Re-run every script in the verification directory as a set. They are written
+across revisions and are rarely run together.
+
+In the case study, fifteen of sixteen ran and one had been crashing on every
+run since it was written. It sat in the directory looking like a guarantee and
+providing none. Investigating the crash rather than archiving the script
+produced the tenth finding of the audit: the script was asserting the negation
+of what the paper proves, and its large values were evidence *for* the
+proposition it appeared to contradict.
+
+Two rules follow.
+
+**A script that does not run is worse than no script.** It occupies the place
+where a guarantee would be.
+
+**Investigate a crash before archiving the script.** The crash may be hiding
+what the script was built to find. Archiving it looks like tidying and is
+sometimes concealment.
+
+Check also that no two sections of the same script assert incompatible things:
+in the case study one section asserted a property that another section of the
+same file verified to be false, and both had been passing in the parts that ran.
+
+*Cost: minutes to run, hours if something fails. Frequency: before submission,
+and after any change to the paper's definitions.*
+
+---
+
 ## Layer 6 — The prose inferences
 
 Every proof, with each inference written out as a claim and its premises named,

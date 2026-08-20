@@ -35,6 +35,12 @@ check were applied and every kind found something no other kind found.
 - [ ] quantifiers, hypotheses and conclusions compared, not names
 - [ ] the rest read against their own surroundings
 
+## Layer 5b — the verification scripts
+- [ ] every script in the verification directory re-run as a set
+- [ ] any that fails investigated before it is archived
+- [ ] no two sections of one script assert incompatible things
+- [ ] each script's assertion checked against what the paper claims, not against what seems plausible
+
 ## Layer 6 — the prose
 - [ ] every proof read with inferences written out and premises named
 - [ ] longest proofs first

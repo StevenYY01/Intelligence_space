@@ -365,6 +365,55 @@ Section 7.3 does explicitly and the others do less consistently.
 
 ---
 
+## Seventh pass: the verification scripts themselves
+
+Sixteen scripts sit in `verification/`. They were written across several
+revisions and none had been re-run as a set. Running them was the seventh
+channel, and it produced the tenth finding.
+
+Fifteen ran. One, `verify_cmo_gauge.py`, crashed on a division by zero and had
+been crashing on every run since it was written. It sat in the directory
+looking like a guarantee and providing none.
+
+The crash hid two further problems.
+
+**Its assertion pointed the wrong way.** Section P4 searched for the
+quasi-triangle constant of the CMO realisation and asserted that the constant is
+finite and below three. Proposition 8.3, the gauge trilemma, says that under
+isotropy and CMO criticality the distance of Equation (4) does *not* satisfy the
+quasi-triangle inequality with a finite constant on that cone. The script was
+checking for the negation of what the paper proves, and the large values it
+found were evidence for the proposition rather than against it.
+
+Rewritten as the test the proposition calls for, whether the supremum grows with
+the region searched, it now reports:
+
+| log-range | supremum found |
+|---|---|
+| 3 | 3.43 |
+| 6 | 64.2 |
+| 12 | 2.58 × 10^4 |
+| 24 | 4.20 × 10^9 |
+| 48 | 1.11 × 10^20 |
+
+No finite constant. This is the first numerical evidence for Proposition 8.3,
+and it exists only because the crash was investigated rather than the script
+archived.
+
+**Its table put two realisations side by side.** The last column carried the
+constant 1.2293, which is the sharp constant of the scalar realisation verified
+in Appendix E. That realisation and the CMO one are different objects, and
+printing them in one table invited the reading that they are comparable.
+
+A third, smaller problem: a check in Section P2 asserted that the gauge tends to
+zero as any coordinate does, *regardless of the others*. The gauge is a
+geometric mean, so a coordinate growing without bound offsets one shrinking to
+zero — which is exactly the compensation law that Section P3 of the same script
+verifies and reports as passing. The two sections contradicted each other. The
+assertion now says "with the others bounded", which is what holds.
+
+---
+
 ## Position
 
 | | count |
@@ -375,8 +424,9 @@ Section 7.3 does explicitly and the others do less consistently.
 | unchecked | 0 |
 | prose proofs read | 41 |
 | interpretive sections read | 7 |
+| verification scripts re-run | 16 |
 
-Nine findings across six passes:
+Ten findings across seven passes:
 
 | | where | what |
 |---|---|---|
@@ -389,8 +439,9 @@ Nine findings across six passes:
 | 7 | (16) | ratio said to be preserved when it is only bounded |
 | 8 | Theorem 1 proof | the undriven fixed-point condition used for the driven case |
 | 9 | Prop 8.2 proof | second-order term said to be controlled when it reaches two fifths |
+| 10 | `verify_cmo_gauge.py` | crashed on every run; asserted the negation of Proposition 8.3; two sections of it contradicted each other |
 
-None of the nine was found by reading the paper through. Each came from
+None of the ten was found by reading the paper through. Each came from
 computing something, from placing a displayed equation beside the statement
 that was supposed to formalise it, or from writing an inference out with its
 premises named.
