@@ -47,8 +47,39 @@ floor in CI, and treat a drop as a failure rather than as noise.
 **Import completeness.** Count the source files; count the imports in the root
 module; compare.
 
-**No incomplete proofs.** `grep -rn "sorry" --include='*.lean'`, and be aware
-that this catches only the literal token.
+**No incomplete proofs, asked of the environment rather than the source.**
+Searching the source for the word is worse than useless: it counts the comments
+that say a file has none, so a file annotated more carefully scores worse. In
+the case study that search returned twenty-five hits and the true number was
+zero. Ask the compiler:
+
+```lean
+#eval show CommandElabM Unit from do
+  let env ← getEnv
+  let mut bad : Array Name := #[]
+  for (n, ci) in env.constants.toList do
+    if (`YourNamespace).isPrefixOf n && !n.isInternalDetail then
+      if let some v := ci.value? then
+        if v.hasSorry then bad := bad.push n
+  unless bad.isEmpty do throwError "declarations containing sorry: {bad}"
+```
+
+**No escape hatches.** `native_decide` delegates to compiled code and bypasses
+the kernel; `partial def` produces no equation lemmas, so nothing defined that
+way can be reasoned about inductively; `@[implemented_by]` separates compiled
+behaviour from kernel semantics. Check for `ci.isUnsafe` the same way, and
+grep for the three attributes.
+
+**The standard linter suite.** If the project depends on Batteries or Mathlib,
+set `lintDriver = "batteries/runLinter"` in the lakefile and run `lake lint`.
+This is the cheapest layer in the whole protocol and in the case study it was
+the most productive per minute: run for the first time near the end of the
+audit, it reported ten theorems with unused hypotheses within minutes, three of
+them principal results, after six passes of manual auditing had found none of
+them.
+
+Set `testDriver` as well, so that the pinned reports run under `lake test`
+rather than through hand-written CI invocations.
 
 *Cost: one build. Frequency: every commit.*
 
@@ -118,8 +149,22 @@ proof terms; and when a paper's axioms are encoded as a typeclass, the instance
 strong the bundled hypothesis is.
 
 **Unused-hypothesis linting.** A declaration with seven hypotheses of which
-five are never used is the shape the case-study failure had. Mathlib's linters
-flag it.
+five are never used is the shape the case-study failure had. The standard
+linter flags it, and what it flags is worth following rather than silencing.
+
+**An unused hypothesis is often a symptom of an axiom stated too widely.** In
+the case study the linter reported that the paper's headline theorem did not
+use its supercriticality hypothesis. The reason was not that the theorem is
+stronger than claimed but that the axiom it appeals to had been written without
+a criticality condition, which made the hypothesis decorative. Following that
+thread showed that the axiom was supplied by one model, that the model supplied
+it by declaring an axiom rather than proving anything, and that the axiom's own
+doc comment contained the three-line induction that proves it. One command,
+four findings, ending with a declared axiom becoming a theorem.
+
+When the linter reports an unused hypothesis, ask first whether an axiom was
+written more widely than the paper needs. Deleting the hypothesis is the last
+resort, not the first.
 
 **What is not mechanical.** A declaration whose proof is a projection of a
 structure field compiles, contains no incomplete proof, and restates an

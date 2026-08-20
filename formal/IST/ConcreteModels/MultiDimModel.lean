@@ -428,16 +428,57 @@ axiom multiDim_dim_strict_increase :
     f.support.card ≥ 2 →
     (multiDimSelfApp f).support.card > f.support.card
 
-/-- AXIOM: Unbounded dimension growth under iterated tensor-product self-action.
+/-- Every iterate stays at two or more active dimensions, so the strict
+increase applies at every step. -/
+theorem multiDim_dim_ge_two (f : MultiDimState) (hf : f.support.card ≥ 2) :
+    ∀ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card ≥ 2 := by
+  intro n
+  induction n with
+  | zero => simpa using hf
+  | succ k ih =>
+      have hstep := multiDim_dim_strict_increase
+        (IST.selfIterate multiDimSelfApp k f) ih
+      have hsucc : IST.selfIterate multiDimSelfApp (k + 1) f
+          = multiDimSelfApp (IST.selfIterate multiDimSelfApp k f) :=
+        Function.iterate_succ_apply' multiDimSelfApp k f
+      rw [hsucc]
+      omega
 
-    With the tensor-product model, d_n satisfies the recurrence
-    d_{n+1} = d_n + C(d_n, 2) = d_n(d_n+1)/2, giving super-exponential
-    growth. Since dim_strict_increase gives d_{n+1} > d_n >= 2,
-    the dimension count d_n >= n + 2 diverges to infinity. -/
-axiom multiDim_dim_growth_unbounded :
+/-- The dimension count after `n` steps is at least `n + 2`.
+
+This is the argument the axiom it replaces stated in prose: strict increase at
+every step, from a count of at least two, forces the count to grow by at least
+one per step. -/
+theorem multiDim_dim_ge_add_two (f : MultiDimState) (hf : f.support.card ≥ 2) :
+    ∀ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card ≥ n + 2 := by
+  intro n
+  induction n with
+  | zero => simpa using hf
+  | succ k ih =>
+      have hk := multiDim_dim_ge_two f hf k
+      have hstep := multiDim_dim_strict_increase
+        (IST.selfIterate multiDimSelfApp k f) hk
+      have hsucc : IST.selfIterate multiDimSelfApp (k + 1) f
+          = multiDimSelfApp (IST.selfIterate multiDimSelfApp k f) :=
+        Function.iterate_succ_apply' multiDimSelfApp k f
+      rw [hsucc]
+      omega
+
+/-- Unbounded dimension growth under iterated tensor-product self-action.
+
+Was an axiom. Its doc comment carried the derivation, and the derivation is
+three lines: strict increase from a count of at least two gives at least one
+new dimension per step, so the count passes any bound. Stating it as an axiom
+put the load-bearing premise of Theorem 4 outside what the development
+proves. -/
+theorem multiDim_dim_growth_unbounded :
     ∀ M : ℕ, ∀ f : MultiDimState,
     f.support.card ≥ 2 →
-    ∃ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card > M
+    ∃ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card > M := by
+  intro M f hf
+  refine ⟨M + 1, ?_⟩
+  have := multiDim_dim_ge_add_two f hf (M + 1)
+  omega
 
 /-- The multi-dimensional model exhibits dimension generation.
     Properties reference explicit axioms for the tensor-product structure. -/

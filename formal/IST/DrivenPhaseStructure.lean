@@ -51,8 +51,12 @@ theorem exists_fixed_point_Icc (h : SubcriticalOn rho ic) {a eps : ℝ}
 
 /-- **Theorem 1(b).** If the drive exceeds the sustainment function throughout
 the subcritical interval, the driven map strictly exceeds the identity there,
-so no fixed point exists and every orbit escapes. -/
-theorem no_fixed_point_of_drive_large (h : SubcriticalOn rho ic)
+so no fixed point exists and every orbit escapes.
+
+The subcritical structure is carried in the signature for uniformity with the
+rest of this section and is not used: the conclusion follows from the
+inequality alone. -/
+theorem no_fixed_point_of_drive_large (_h : SubcriticalOn rho ic)
     {eps : ℝ} (hbig : ∀ x, 0 < x → x < ic → psi rho x < eps) :
     ∀ x, 0 < x → x < ic → x < drivenMap rho eps x := by
   intro x hx hxc

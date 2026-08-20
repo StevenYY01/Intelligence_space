@@ -4,7 +4,11 @@ An extension. Run the layers of `CHECKLIST_PAPER.md` as well; most of what goes
 wrong is in the paper and is invisible to everything below.
 
 ## Layer F1 — the artifact
-- [ ] project builds with no incomplete proofs
+- [ ] project builds
+- [ ] no incomplete proofs, asked of the environment not the source
+- [ ] no `native_decide`, `partial def`, `@[implemented_by]`, or unsafe declarations
+- [ ] `lake lint` configured and run, and every finding followed or explained
+- [ ] `lake test` configured, with the pinned reports as tests
 - [ ] compilation-unit count recorded, floor asserted in CI
 - [ ] root module imports every source file, checked by counting
 
@@ -19,6 +23,7 @@ wrong is in the paper and is invisible to everything below.
 - [ ] axiom footprints pinned with guarded assertions
 - [ ] signatures pinned in full, including instance binders
 - [ ] unused-hypothesis linting enabled
+- [ ] each unused hypothesis traced: is an axiom stated more widely than needed?
 - [ ] proof terms read for every declaration named after a numbered result
 
 ## Layer F4 — grounding

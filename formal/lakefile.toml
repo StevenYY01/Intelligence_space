@@ -2,6 +2,11 @@ name = "IST"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["IST"]
+# The standard linter suite from Batteries. It catches classes of
+# problem the checks in tools/ do not: unused hypotheses, simp-normal-form
+# violations, instances that can never fire, duplicated namespaces.
+lintDriver = "batteries/runLinter"
+testDriver = "ISTTest"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -13,3 +18,7 @@ scope = "leanprover-community"
 
 [[lean_lib]]
 name = "IST"
+
+[[lean_lib]]
+name = "ISTTest"
+globs = ["ISTTest.+"]

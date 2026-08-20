@@ -279,7 +279,6 @@ info: 'IST.ConcreteModels.instHasDimensionGenerationMultiDimState' depends on ax
  Classical.choice,
  Quot.sound,
  IST.ConcreteModels.multiDim_comp_compat,
- IST.ConcreteModels.multiDim_dim_growth_unbounded,
  IST.ConcreteModels.multiDim_dim_strict_increase,
  IST.ConcreteModels.multiDim_growthRate_strictMono,
  IST.ConcreteModels.multiDim_opNorm_strictMono,

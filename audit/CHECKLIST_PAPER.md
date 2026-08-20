@@ -15,6 +15,12 @@ were applied and every kind found something no other kind found.
 - [ ] combinations never assumed together tried, in case they exclude each other
 - [ ] what the axioms do not establish, stated
 
+## Layer 0b — what the document says about itself
+- [ ] no check takes a comment as evidence
+- [ ] every checkable claim a comment makes, checked against the artifact
+- [ ] cross-references in comments checked against current numbering
+- [ ] doc comments read against the declarations they precede
+
 ## Layer 1 — the equations
 - [ ] every numbered equation extracted with its context
 - [ ] everything recomputable recomputed, as a script that exits non-zero

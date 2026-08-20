@@ -144,6 +144,41 @@ early, and again whenever an axiom changes.*
 
 ---
 
+## Layer 0b — What the document says about itself
+
+Comments, docstrings and section notes are assertions that nothing maintains.
+Change the code and the compiler objects; change the comment and nothing
+happens. They drift, and they drift in the direction of describing an earlier
+version.
+
+Three instances from the case study, all found by asking the environment rather
+than reading:
+
+**A file-level comment claimed a property of the file.** Twenty-five source
+files carried a line saying the file contains no incomplete proofs. The claim
+was true. But a check that searched the source for the word counted those very
+comments, so the more carefully a file was annotated the worse it scored, and
+the search reported twenty-five problems where there were none.
+
+**A doc comment described a theorem the declaration did not state.** It spoke
+of doubly exponential growth of a norm ratio; the declaration was an algebraic
+rewriting of an identity, mentioning neither norms nor growth. The
+correspondence appendix had already been corrected on this point by hand; the
+comment had not.
+
+**A doc comment carried a stale cross-reference.** It named the result as
+Theorem 3 of Section 7.2; in the paper it is Theorem 4 of Section 8.4.
+
+The rule that follows is not that comments should be removed. It is that no
+check may take a comment as evidence, and no reading may take a comment as a
+statement of what the code does. Where a comment makes a checkable claim, check
+it against the artifact; where it makes an uncheckable one, treat it as
+commentary.
+
+*Cost: hours. Frequency: once, and whenever a numbering changes.*
+
+---
+
 ## Layer 1 — The equations
 
 Every numbered display equation, classified and checked.
