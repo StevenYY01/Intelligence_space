@@ -21,3 +21,7 @@ __pycache__/
 
 # Node, if any tooling is ever added
 node_modules/
+
+# Vector figures generated for a particular submission; regenerate with
+#   python3 verification/make_figures.py --outdir <dir> --format pdf
+figures_jair/
