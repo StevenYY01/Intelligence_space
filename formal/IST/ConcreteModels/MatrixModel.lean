@@ -52,10 +52,13 @@ namespace IST.ConcreteModels
 
 /-- Matrix model parameters. -/
 structure MatrixParams where
+  /-- The dimension of the matrices. -/
   d : ℕ
   hd : d ≥ 1
+  /-- The self-action exponent. -/
   α : ℝ
   hα : α > 0
+  /-- The comparability exponent. -/
   β : ℝ
   hβ_pos : β > 0
   hβ_lt : β < 1
@@ -148,6 +151,9 @@ theorem congruenceAction_val {n : ℕ} (A B : PosDef n) (α : ℝ) :
                   = A^{alpha/2} * (A * A^{alpha/2})     (rpow_one)
                   = A^{alpha/2} * A * A^{alpha/2}       (mul_assoc)
     Requires IsUnit A.val which follows from PosDef. -/
+-- Carried in the signature, not used: definitional; the positivity is not needed. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem selfApp_eq {n : ℕ} (A : PosDef n) (α : ℝ) (_hα : α > 0) :
     congruenceAction A A α = matrixPower A (1 + α) := by
   apply Subtype.ext
@@ -225,6 +231,9 @@ axiom norm_trajectory {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (hα : α >
 
 /-- Eq (58): Operator norm. ||T_A||_op = mu_max(A)^alpha.
     Definitionally true since congruenceOpNorm is defined as mu_max(A)^alpha. -/
+-- Carried in the signature, not used: definitional; the positivity is not needed. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem opNorm_eq {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (_hα : α > 0) :
     congruenceOpNorm A α = maxEigenvalue A ^ α := by
   rfl

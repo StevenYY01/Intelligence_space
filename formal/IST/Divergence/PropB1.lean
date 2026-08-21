@@ -23,6 +23,12 @@ namespace IST.Divergence
 
     This is double-exponential growth in n: the exponent itself
     grows exponentially. -/
+-- The positivity of the exponent is not used, because this states an
+-- algebraic identity rather than a growth property: both sides are the
+-- same expression rewritten. The correspondence appendix says so, and the
+-- declaration is no longer offered as the formal counterpart of the
+-- divergence it was once listed against.
+@[nolint unusedArguments]
 theorem prop_B1 (α ε : ℝ) (hα : α > 0) (hε : ε > 0) (n : ℕ) (hn : n ≥ 1) :
     (1 + ε) ^ ((1 + α) ^ n) =
     ((1 + ε) ^ ((1 + α) ^ (n - 1))) ^ (1 + α) := by
@@ -33,6 +39,8 @@ theorem prop_B1 (α ε : ℝ) (hα : α > 0) (hε : ε > 0) (n : ℕ) (hn : n �
   rw [Real.rpow_mul (by linarith : (0 : ℝ) ≤ 1 + ε)]
 
 /-- Eq (B.7): Induction step. R_{n+1} = R_n^{1+α}. -/
+-- As for prop_B1: an identity, not a rate.
+@[nolint unusedArguments]
 theorem ratio_induction_step (α ε : ℝ) (hα : α > 0) (hε : ε > 0) (n : ℕ) :
     (1 + ε) ^ ((1 + α) ^ (n + 1)) =
     ((1 + ε) ^ ((1 + α) ^ n)) ^ (1 + α) := by

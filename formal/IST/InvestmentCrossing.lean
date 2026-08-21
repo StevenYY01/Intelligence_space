@@ -21,6 +21,9 @@ everywhere on the subcritical interval, each step advances the state by at
 least `gap`. The subcritical structure and the positivity of `gap` are carried
 in the signature for uniformity with the corollary below; neither is used here,
 since the inequality alone gives the advance. -/
+-- Carried in the signature, not used: the subcritical structure is carried for uniformity; see the doc comment. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem step_advance_of_gap (_h : SubcriticalOn rho ic)
     {eps gap : ℝ} (_hgap : 0 < gap)
     (hbig : ∀ x, 0 < x → x < ic → psi rho x + gap ≤ eps) :

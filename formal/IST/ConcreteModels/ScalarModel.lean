@@ -21,10 +21,13 @@ def PosReal := {x : ℝ // x > 0}
 
 /-- Scalar model parameters. -/
 structure ScalarParams where
+  /-- The self-action exponent. -/
   α : ℝ
   hα : α > 0
+  /-- The drive supplied from outside. -/
   η : ℝ
   hη : η > 0
+  /-- The comparability exponent. -/
   β : ℝ
   hβ_pos : β > 0
   hβ_lt : β < 1

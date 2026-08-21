@@ -63,6 +63,12 @@ private theorem dim_orbit_nondecreasing {I : Type*} [SelfActingCone I] [HasDimen
     (3) Apply `Monotone.tendsto_atTop_atTop`.
     **Key Mathlib4 API**: `monotone_nat_of_le_succ`,
     `Monotone.tendsto_atTop_atTop`. -/
+-- The supercriticality hypothesis is not used. The dimension-generation
+-- axiom requires only two initial active dimensions and says nothing about
+-- criticality, so the conclusion holds more widely than the statement
+-- claims. The hypothesis is kept because it states the case the paper is
+-- about. Recorded in Section 8.4 under "Which of the two the proof uses".
+@[nolint unusedArguments]
 theorem prop_D1 {I : Type*} [SelfActingCone I] [HasDimensionGeneration I]
     (iAGI : I) (iH : I) (h_sup : isSupercritical iAGI)
     (h_dim : HasDimensionGeneration.activeDimCount iAGI ≥ 2) :
@@ -96,6 +102,9 @@ theorem prop_D1 {I : Type*} [SelfActingCone I] [HasDimensionGeneration I]
     obtain `N` with `dim(orbit N) > M + dim(i_H)`.
     **Key Mathlib4 API**: `HasDimensionGeneration.dim_growth_unbounded`,
     `omega`. -/
+-- As for prop_D1: supercriticality is not used, and the extra reach comes
+-- from the axiom rather than from the argument. Section 8.4 records this.
+@[nolint unusedArguments]
 theorem thm4_dimensional_impossibility {I : Type*} [SelfActingCone I] [HasDimensionGeneration I]
     (iAGI : I) (iH : I) (h_sup : isSupercritical iAGI)
     (h_dim : HasDimensionGeneration.activeDimCount iAGI ≥ 2) :

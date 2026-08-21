@@ -96,6 +96,9 @@ theorem rho_n_tendsto_atTop {I : Type*} [SelfActingCone I] (i : I)
     Strict inequality follows from strict monotonicity of `rho_n`
     (Stage 2): for `n > N`, `rho_n > rho_{n-1} >= c`.
     **Key Mathlib4 API**: `Filter.tendsto_atTop_atTop`. -/
+-- Carried in the signature, not used: the constant is carried for uniformity with the rest of the cascade. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem rho_n_eventually_exceeds {I : Type*} [SelfActingCone I] (i : I)
     (h_sup : isSupercritical i) (c : ℝ) (_hc : c > 1) :
     ∃ N : ℕ, ∀ n : ℕ, n > N → rho_n i n > c := by

@@ -29,15 +29,19 @@ namespace IST.ConcreteModels
 
 /-- Multi-dimensional model state: a finitely-supported positive function. Eq (46). -/
 structure MultiDimState where
+  /-- The value at each coordinate, zero off the support. -/
   val : ℕ → ℝ
+  /-- The finite set of coordinates where the value is positive. -/
   support : Finset ℕ
   pos_on_support : ∀ k, k ∈ support → val k > 0
   zero_off_support : ∀ k, k ∉ support → val k = 0
 
 /-- Multi-dim model parameters. -/
 structure MultiDimParams where
+  /-- The self-action exponent. -/
   α : ℝ
   hα : α > 0
+  /-- The initial count of active dimensions, at least two. -/
   d₀ : ℕ
   hd₀ : d₀ ≥ 2
 
@@ -49,6 +53,9 @@ def dimRecurrence (d₀ : ℕ) : ℕ → ℕ
     d + d * (d - 1) / 2
 
 /-- Eq (50): Growth rate for isotropic state (uses `gr` not `λ` since λ is a keyword). -/
+-- Carried in the signature, not used: positivity holds by construction here. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem isotropic_growth_rate (p : MultiDimParams) (a : ℝ) (_ha : a > 0) :
     let gr := p.α * Real.log a + (1/2) * Real.log ((p.d₀ + 1 : ℝ) / 2)
     gr = gr := by
@@ -134,6 +141,9 @@ noncomputable def multiDimSpectralRadius (f : MultiDimState) : ℝ :=
     This asymmetric definition satisfies the controlled asymmetry axiom
     comp(f,g) = comp(g,f) * phi(||f||/||g||) with phi(r) = r, since:
       comp(g,f) * phi(||f||/||g||) = ||g|| * (||f||/||g||) = ||f|| = comp(f,g). -/
+-- Carried in the signature, not used: the second state does not enter this comparability. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 noncomputable def multiDimComp (f _g : MultiDimState) : ℝ :=
   Real.sqrt (f.support.sum (fun k => f.val k ^ 2))
 
@@ -142,6 +152,9 @@ noncomputable def multiDimPhi (r : ℝ) : ℝ := r
 
 /-- Compatibility function for the multi-dim model.
     compatFn(c, a, b) = c^2 / a when a > 0, else 0. -/
+-- Carried in the signature, not used: the bound does not enter this function. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 noncomputable def multiDimCompatFn (c a _b : ℝ) : ℝ :=
   if a > 0 then c ^ 2 / a else 0
 
@@ -512,7 +525,9 @@ preserves dimension.
 /-- Isotropic multi-dimensional state: all active components share a common
     value `val > 0` across `dim >= 1` dimensions. -/
 structure IsotropicMultiDimState where
+  /-- The common value shared by every active component. -/
   val : ℝ
+  /-- The number of active dimensions. -/
   dim : ℕ
   val_pos : val > 0
   dim_pos : dim ≥ 1
@@ -562,6 +577,9 @@ noncomputable def isoQDist (f g : IsotropicMultiDimState) : ℝ :=
   |f.val - g.val| + max 0 (g.val - f.val) + |(↑f.dim : ℝ) - (↑g.dim : ℝ)|
 
 /-- Comparability functional: comp(f,g) = norm(f). -/
+-- Carried in the signature, not used: the second state does not enter this comparability. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 noncomputable def isoComp (f _g : IsotropicMultiDimState) : ℝ :=
   isoNorm f
 
@@ -571,6 +589,9 @@ noncomputable def isoPhi (r : ℝ) : ℝ := r
 /-- Compatibility function: compatFn(c, a, b) = c * a.
     Satisfies comp(selfApp f, selfApp g) = norm(selfApp f) = norm(f)^2
     = norm(f) * norm(f) = comp(f,g) * norm(f) = compatFn(comp(f,g), norm(f), norm(g)). -/
+-- Carried in the signature, not used: the bound does not enter this function. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 noncomputable def isoCompatFn (c a _b : ℝ) : ℝ := c * a
 
 /-- Helper: dim cast to ℝ is positive. -/

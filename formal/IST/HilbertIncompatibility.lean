@@ -75,6 +75,9 @@ theorem const_not_superexp (a : ℝ) : ¬ HasSuperlinearAmplification (fun _ => 
 /-- Corollary: Unitary evolution is incompatible with superlinear amplification.
     The iterate sequence is constant (= ‖ψ₀‖), and no constant sequence
     is super-exponential. -/
+-- Carried in the signature, not used: the contradiction does not use the norm being positive. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem unitary_incompatible_with_superlinear {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (U : H →L[ℝ] H) (hU : IsUnitary U) (ψ₀ : H) (_hψ : ‖ψ₀‖ > 0) :

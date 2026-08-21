@@ -59,6 +59,16 @@ theorem selfApp_in_next_level {I : Type*} [SelfActingCone I] (base : Set I) (n :
     not as separate spaces with connecting maps. The design choice to
     use Set I (subsets of ambient I) rather than separate types per
     level makes isometry hold by construction. -/
+-- Two linters fire here and both are right. The membership hypotheses are
+-- carried for uniformity and not used. And the two sides of the conclusion
+-- are the same expression, which is what the doc comment above explains:
+-- the hierarchy is built as nested subsets of one ambient space, so the
+-- inclusion is the identity and the quasi-distance is preserved by
+-- definition. This is not the colimit construction of Proposition C.1,
+-- which is not formalised and is listed as such in the correspondence
+-- appendix. Attributes must be adjacent to what they modify, so both go
+-- on one line with the commentary above them.
+@[nolint unusedArguments synTaut]
 theorem hierarchy_isometric_inclusion {I : Type*} [SelfActingCone I]
     (base : Set I) (n : ℕ) (i j : I)
     (_hi : i ∈ hierarchyLevel base n)

@@ -157,6 +157,9 @@ theorem prop_6_1 {I : Type*} [SelfActingCone I] (i : I) (j_seq : ℕ → I)
     Thus `comp(j,i) > 0` as a product of two positive terms.
     **Key Mathlib4 API**: `AxiomGroupIV.phi_strictMono`,
     `AxiomGroupIV.phi_one`, `one_lt_div`. -/
+-- Carried in the signature, not used: positivity of the second state is not used. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem reverse_comparability_bounded {I : Type*} [SelfActingCone I] (i j : I)
     (hi : PointedCone.norm i > 0) (_hj : PointedCone.norm j > 0)
     (h_above : PointedCone.norm j > PointedCone.norm i)

@@ -56,6 +56,9 @@ so no fixed point exists and every orbit escapes.
 The subcritical structure is carried in the signature for uniformity with the
 rest of this section and is not used: the conclusion follows from the
 inequality alone. -/
+-- Carried in the signature, not used: the conclusion follows from the inequality alone; see the doc comment. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem no_fixed_point_of_drive_large (_h : SubcriticalOn rho ic)
     {eps : ℝ} (hbig : ∀ x, 0 < x → x < ic → psi rho x < eps) :
     ∀ x, 0 < x → x < ic → x < drivenMap rho eps x := by

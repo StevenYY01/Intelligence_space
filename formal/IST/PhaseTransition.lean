@@ -287,6 +287,9 @@ theorem thm1_undriven_supercritical {I : Type*} [SelfActingCone I] (i₀ : I) (h
     `||i^n|| -> 0`, or (b) `||i_0|| > i_c` implies super-exponential growth.
     No intermediate behavior exists -- this is a sharp phase transition.
     **Key Mathlib4 API**: `And.intro`. -/
+-- Carried in the signature, not used: the two branches are proved separately; neither needs the disequality. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem thm1_undriven_phase_transition {I : Type*} [SelfActingCone I] (i₀ : I)
     (_h_ne : PointedCone.norm i₀ ≠ (AxiomGroupIII.critThreshold (I := I))) :
     (isSubcritical i₀ → Filter.Tendsto (orbitNorm i₀) Filter.atTop (nhds 0)) ∧

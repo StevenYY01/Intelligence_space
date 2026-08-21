@@ -38,6 +38,9 @@ theorem orbitNorm_tendsto_atTop (i : I) (h : isSupercritical i) :
 multiple of any fixed reference state, after finitely many steps. The positivity
 hypothesis on `j` is not needed here; it is kept so that the signature matches
 `ratio_tendsto_atTop`, where it is required. -/
+-- Carried in the signature, not used: positivity of the second state is not used. Exempted one declaration
+-- at a time so that a future unused hypothesis is still reported.
+@[nolint unusedArguments]
 theorem exceeds_any_multiple (i j : I) (h : isSupercritical i)
     (_hj : PointedCone.norm j > 0) :
     ∀ M : ℝ, ∃ N : ℕ, ∀ n > N, orbitNorm i n > M * PointedCone.norm j := by
