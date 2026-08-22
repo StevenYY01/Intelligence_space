@@ -9,6 +9,13 @@ authors:
 version: "4.74"
 date-released: "2026-08-22"
 repository-code: "https://github.com/StevenYY01/Intelligence_space"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.22052362
+    description: "Concept DOI; resolves to the most recent version"
+  - type: doi
+    value: 10.5281/zenodo.22052363
+    description: "The archived v4.74 release"
 license:
   - CC-BY-4.0   # the paper and figures
   - Apache-2.0  # the Lean development, the scripts, the audit
