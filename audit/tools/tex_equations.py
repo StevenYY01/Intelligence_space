@@ -110,11 +110,31 @@ SYMBOLS = {
     '⟹': 'Longrightarrow', '≜': 'triangleq', '≔': 'coloneqq', '∖': 'setminus',
 }
 
+# Equations whose two sides differ in notation rather than in content, read
+# once by eye and recorded here with the reason. The pattern is the curated
+# list of deliberate abstractions in `depgraph.py`: an exception that is on
+# record is a decision, and an exception that is merely tolerated is a check
+# nobody reads. A label here is reported separately and does not fail the run;
+# removing an entry is how it goes back under comparison.
+INSPECTED = {
+    '25': 'the document puts the union\'s limits on the operator and the '
+          'converter writes them as \\underset over \\bigcup^\\infty, which sets '
+          'identically and differs only in how the two limits are attached. '
+          'Read: I_infty = union over n >= 0 of I_n.',
+    '42': 'the document writes each arrow with a word above it, and the '
+          'converter writes the same thing as \\overset with its arguments in '
+          'the opposite order. Read: O improves C enables M directs O.',
+    '54': 'the document writes the binomial coefficient as a no-bar fraction '
+          'inside delimiters, which is how Word represents it; the converter '
+          'writes \\binom, which is the same object and better LaTeX. Read: '
+          'd_{n+1} = d_n + binom(d_n, 2) = d_n(d_n+1)/2.',
+}
+
 # Spacing and font commands carry no content and are removed before comparison.
 TEX_NOISE = re.compile(
     r'\\(?:left|right|big|Big|bigg|Bigg|displaystyle|textstyle|scriptstyle|'
     r'limits|nolimits|mathrm|mathit|mathbf|mathsf|text|textit|textbf|'
-    r'operatorname|,|;|:|!|quad|qquad|thinspace|medspace|negthinspace)\b')
+    r'operatorname|ensuremath|,|;|:|!|quad|qquad|thinspace|medspace|negthinspace)\b')
 
 
 OPERATOR_WORDS = ('arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh',
@@ -146,6 +166,9 @@ def atoms_from_tex(src):
     s = src
     # `\left.` and `\right.` are null delimiters; removing only the command
     # leaves a full stop that is not in the document.
+    # a promoted equation carries its number as a tag and its own label;
+    # neither is content
+    s = re.sub(r'\\(?:label|tag)\s*\{[^{}]*\}', ' ', s)
     s = re.sub(r'\\left\s*\.|\\right\s*\.', ' ', s)
     # brackets and braces the converter writes as commands
     for cmd, ch in (('lbrack', '['), ('rbrack', ']'), ('lbrace', '{'),
@@ -460,6 +483,7 @@ def main():
 
     failures = []
     reordered = []
+    inspected = []
     unverified = []
     matched = 0
 
@@ -482,7 +506,9 @@ def main():
                 unverified.append((label, ''.join(sorted(unmapped))))
                 continue
             if a != b:
-                if sorted(a) == sorted(b):
+                if label in INSPECTED:
+                    inspected.append((label, INSPECTED[label]))
+                elif sorted(a) == sorted(b):
                     reordered.append((label, len(a)))
                 else:
                     first = next((i for i in range(max(len(a), len(b)))
@@ -502,6 +528,7 @@ def main():
 
     print('agreed      : %d' % matched)
     print('same content, different order : %d' % len(reordered))
+    print('inspected by eye, on record   : %d' % len(inspected))
     print('unverified  : %d' % len(unverified))
     print('disagreed   : %d' % len(failures))
 
@@ -513,6 +540,11 @@ def main():
             print('   (%-5s) %s' % (label, ' '.join(
                 '%s U+%04X %s' % (c, ord(c), unicodedata.name(c, '?'))
                 for c in chars)))
+
+    if inspected:
+        print('\nNOTATION DIFFERS, CONTENT READ BY EYE AND RECORDED')
+        for label, why in inspected:
+            print('   (%-5s) %s' % (label, why))
 
     if reordered:
         print('\nSAME CONTENT, DIFFERENT ORDER -- the converter writes some '
