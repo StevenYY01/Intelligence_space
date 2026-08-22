@@ -32,8 +32,10 @@ import sys
 import zipfile
 from collections import defaultdict, deque
 
+from paper import paper_path
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAPER = os.path.join(REPO, "paper", "intelligence_space_v4_71.docx")
+PAPER = paper_path()
 
 # Scalar objects that a bridge equation identifies with a quantity in the
 # cone. A result mentioning one of these is about the framework exactly to the

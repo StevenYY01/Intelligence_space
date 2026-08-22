@@ -24,8 +24,10 @@ import sys
 import zipfile
 from collections import Counter
 
+from paper import paper_path
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = os.path.join(REPO, "paper", "intelligence_space_v4_71.docx")
+DEFAULT = paper_path()
 
 # Structures the text refers to. A reference outside these ranges is a typo or
 # a leftover from a renumbering.
@@ -46,7 +48,12 @@ def paragraphs(path):
 
 
 def split_at_references(paras):
-    """Body paragraphs and the two reference lists."""
+    """Body paragraphs and the reference list.
+
+    Two headings are recognised because the Appendix G entries were carried in
+    a second list until v4.74, when they were merged into the main one as
+    [37]-[43]. A paper that still separates them is read correctly, and one
+    that does not needs no change here."""
     heads = [i for i, t in enumerate(paras)
              if t in ("References", "References for Appendix G")]
     if not heads:

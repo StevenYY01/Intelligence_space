@@ -1,6 +1,6 @@
 /-
   IST/InvestmentCrossing.lean
-  Corollary 7.3 (Investment-Driven Crossing), paper v4.71, Section 7.1.
+  Corollary 7.3 (Investment-Driven Crossing), paper v4.74, Section 7.1.
 
   A drive strictly above the critical drive leaves the sustainment function
   below it everywhere on the subcritical interval, so the driven map exceeds

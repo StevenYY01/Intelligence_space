@@ -1,0 +1,32 @@
+{
+  "upload_type": "software",
+  "title": "Intelligence_space: a Lean 4 development and audit apparatus for An Axiomatic Geometry of Self-Improvement",
+  "creators": [
+    {
+      "name": "Yang, Yong",
+      "affiliation": "Department of Computer Science and Engineering, University of South Carolina"
+    }
+  ],
+  "description": "<p>Material supporting the paper <em>An Axiomatic Geometry of Self-Improvement: Phase Structure, Sustainment Ceilings, and the Dimensional Failure of Post-Hoc Alignment</em>.</p><p>Three components. A Lean 4 development of the axiom system and the principal results, built against a pinned Mathlib revision, free of incomplete proofs, with the axiom footprint and the elaborated signature of each load-bearing result pinned by guarded assertions. Python scripts reproducing every numerical quantity the paper reports. And the audit apparatus: checks that every declaration the paper names resolves, that every cited result reaches the axiom system or is recorded as deliberately abstract, that the recomputed equations agree, and a suite of negative controls that breaks each guarded property on purpose and confirms the corresponding check fails for the right reason.</p><p>Licensing is split: the paper and figures under CC BY 4.0, the Lean development, the analysis scripts and the audit tools under Apache 2.0.</p>",
+  "license": "apache-2.0",
+  "access_right": "open",
+  "keywords": [
+    "recursive self-improvement",
+    "quasi-metric cone",
+    "self-action operator",
+    "phase transition",
+    "alignment window",
+    "formal verification",
+    "Lean 4",
+    "Mathlib",
+    "reproducibility",
+    "negative controls"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/StevenYY01/Intelligence_space",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

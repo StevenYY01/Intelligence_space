@@ -17,6 +17,11 @@ and grey marks whatever the framework is being contrasted against.
 
 import argparse
 import os
+import sys
+
+sys.path.insert(0, os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+from paper import paper_version   # the caption states which paper this is of
 
 import numpy as np
 import matplotlib
@@ -476,7 +481,8 @@ def figure_6(outdir, ext, dpi):
 
     ax.text(6.0, 6.75, "How each cited result reaches the axiom system",
             fontsize=10.2, ha="center", color=INK)
-    ax.text(6.0, 6.28, "read from elaborated proof terms at tag v4.71",
+    ax.text(6.0, 6.28,
+            "read from elaborated proof terms at tag %s" % paper_version(),
             fontsize=8.0, ha="center", color=SLATE)
 
     plt.tight_layout()

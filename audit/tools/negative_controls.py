@@ -34,11 +34,13 @@ Usage:
 
 import argparse
 import hashlib
+import io
 import os
 import re
 import subprocess
 import sys
 import time
+import zipfile
 
 CONTROLS = []
 
@@ -56,6 +58,7 @@ CHECKS = {
     'window': 'window.py, the tables of Section 10.3',
     'gauge': 'verify_cmo_gauge.py, the gauge properties',
     'lint': 'lake lint, the standard linter suite',
+    'paperversion': 'paper.py, that filename, running head and tag agree',
 }
 
 
@@ -267,6 +270,46 @@ def c_reader(repo):
         return None, None, None
     p = os.path.join(d, cands[0])
     return p, open(p, 'rb').read(), b'not a document'
+
+
+@control('paper-version-drift', 'paperversion', 'python3 tools/paper.py',
+         'put a stale version in the running head and confirm the check '
+         'reports the document disagreeing with its own filename',
+         expect=r'''HEADER DISAGREES''')
+def c_paperversion(repo):
+    """The running head is the version a reader of a printed copy sees.
+
+    This is not hypothetical: the arXiv export of v4.72 carried `v4.71` in its
+    head, and the repository's own paper file was named `v4_71` for thirteen
+    commits after its contents stopped being v4.71. Both went unnoticed because
+    nothing compared the version to itself."""
+    import glob as _glob
+    found = sorted(_glob.glob(os.path.join(repo, 'paper',
+                                           'intelligence_space_v4_*.docx')))
+    if len(found) != 1:
+        return None, None, None
+    p = found[0]
+    old = open(p, 'rb').read()
+    with zipfile.ZipFile(io.BytesIO(old)) as z:
+        names = z.namelist()
+        heads = [n for n in names if re.fullmatch(r'word/header\d*\.xml', n)]
+        if not heads:
+            return None, None, None
+        data = {n: z.read(n) for n in names}
+    changed = False
+    for n in heads:
+        text = data[n].decode('utf-8')
+        new_text = re.sub(r'v(\d+)\.(\d+)', 'v0.0', text, count=1)
+        if new_text != text:
+            data[n] = new_text.encode('utf-8')
+            changed = True
+    if not changed:
+        return None, None, None
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        for n in names:
+            z.writestr(n, data[n])
+    return p, old, buf.getvalue()
 
 
 @control('broken-bridge', 'grounding',
