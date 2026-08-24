@@ -30,6 +30,7 @@ apparatus that checks whether the checking works.
 | `tools/` | The checks that read the paper: names, references, grounding, version |
 | `audit/` | The audit protocol, its record for this paper, and the negative controls |
 | `figures/` | Output of `verification/make_figures.py`; the script is the source |
+| `latex/` | The paper converted to LaTeX for JAIR, and the checks on the conversion |
 
 ## Claims and where they are checked
 
@@ -95,6 +96,13 @@ python3 audit/tools/negative_controls.py
 Fourteen controls cover twelve checks. It takes about fifteen minutes and
 should not be interrupted: an interrupted run leaves a mutation behind, which
 is one of the things the suite found.
+
+The same principle covers the LaTeX conversion, which is where an equation can
+be silently altered: `audit/tools/tex_equations.py` compares every numbered
+equation in the converted source against the Word document it came from, and
+`audit/tools/tex_bibliography.py` does the same for the reference list and the
+citations. Both need only Python. `latex/IST_LATEX_CONVERSION.md` says what
+each catches and what it does not.
 
 `audit/EQUATION_AUDIT.md` records what an equation-level and proof-level audit
 of this paper found -- ten errors that the machine checking did not reach,

@@ -26,7 +26,7 @@ node_modules/
 #   python3 verification/make_figures.py --outdir <dir> --format pdf
 figures_jair/
 
-# Build products of the LaTeX conversion. `body.tex` itself is committed:
+# Build products of the LaTeX conversion. `IST_body_v4_74.tex` is committed:
 # it is generated, but checking it needs only Python, while regenerating it
 # needs pandoc and a TeX installation. A conversion nobody can audit without
 # the toolchain that produced it is not an audited conversion.
