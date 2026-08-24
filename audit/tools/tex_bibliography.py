@@ -65,7 +65,12 @@ def normalise(s):
     The converter writes en and em dashes as hyphen runs, curly quotes as
     commands, and a non-breaking space as a tilde. None of that is a difference
     in the reference; all of it would defeat a string comparison."""
-    s = s.replace('\\textquotesingle', "'").replace('\\textquotedbl', '"')
+    # A control word swallows the space that ends it: the converter writes
+    # `\\textquotesingle s` for an apostrophe followed by a letter, and LaTeX
+    # sets that as `'s`. Removing the command without the space leaves `' s`,
+    # which is not what either the document or the printed page says.
+    s = re.sub(r"\\textquotesingle\s*", "'", s)
+    s = re.sub(r'\\textquotedbl\s*', '"', s)
     s = s.replace('\\&', '&').replace('\\%', '%').replace('\\_', '_')
     s = s.replace('\\#', '#').replace('\\$', '$').replace('\\{', '{')
     s = s.replace('\\}', '}').replace('\\textasciitilde', '~')
@@ -74,6 +79,9 @@ def normalise(s):
     s = re.sub(r'\\url\{([^}]*)\}', r'\1', s)
     s = re.sub(r'\\emph\{([^}]*)\}', r'\1', s)
     s = s.replace('~', ' ')
+    # an empty group is how the converter ends a command before a letter,
+    # as in `\\textquotesingle{}s`; it is not a space and not a character
+    s = s.replace('{}', '')
     s = s.replace('---', '\u2014').replace('--', '\u2013')
     s = s.replace('\u2019', "'").replace('\u2018', "'")
     s = s.replace('\u201c', '"').replace('\u201d', '"')
