@@ -21,34 +21,35 @@ jobs:
         working-directory: formal
         run: lake exe cache get
 
-      - name: Build
-        working-directory: formal
-        run: |
-          set -o pipefail   # otherwise the exit status comes from tee, not lake
-          # A build can "succeed" while compiling almost nothing: if the root
-          # module loses its imports, `lake build` reports success for a handful
-          # of jobs and every declaration silently disappears. That happened
-          # once and reached main. Require the job count to be plausible.
-          lake build 2>&1 | tee /tmp/build.log
-          JOBS=$(grep -oE 'Build completed successfully \(([0-9]+) jobs?\)' /tmp/build.log \
-                 | grep -oE '[0-9]+' | tail -1)
-          echo "jobs: ${JOBS:-none}"
-          if [ -z "$JOBS" ] || [ "$JOBS" -lt 2000 ]; then
-            echo "::error::Build reported ${JOBS:-no} jobs; expected at least 2000."
-            echo "The root module has probably lost imports. Check formal/IST.lean."
-            exit 1
-          fi
+      - name: Build, with a floor on the job count, import completeness and import tracking
+        # A build can "succeed" while compiling almost nothing: if the root
+        # module loses its imports, `lake build` reports success for a handful
+        # of jobs and every declaration silently disappears. That happened
+        # once and reached main. The script asserts a floor on the job count
+        # and that the root module imports every source file; its negative
+        # controls run the same code (audit/tools/negative_controls.py).
+        run: python3 tools/check_build.py
 
-      - name: Check that the root module imports every source file
+      - name: Check the compiled environment (sorry, unsafe, declared axioms, axiom closure, statement freeze)
+        # Every constant of the development, internal ones included, is read
+        # for sorry; every axiom reachable from it must be Lean's three or one
+        # of the three allowed; each principal theorem must prove its frozen
+        # statement in IST/Statements.lean, whose printed text is pinned.
         working-directory: formal
-        run: |
-          ON_DISK=$(find IST -name '*.lean' | wc -l | tr -d ' ')
-          IMPORTED=$(grep -c '^import IST' IST.lean || true)
-          echo "modules on disk: $ON_DISK, imported by IST.lean: $IMPORTED"
-          if [ "$IMPORTED" -lt "$ON_DISK" ]; then
-            echo "::error::IST.lean imports $IMPORTED of $ON_DISK modules."
-            exit 1
-          fi
+        run: lake test
+
+      - name: Replay every module through the kernel
+        # leanchecker re-adds each declaration from the compiled files. It is
+        # the only check that sees a declaration added without the kernel
+        # (debug.skipKernelTC), which every environment query accepts.
+        run: python3 tools/replay_kernel.py --project formal --root IST --floor 40
+
+      - name: Check the escape-hatch record
+        run: python3 tools/scan_source.py --project formal --table audit/ESCAPES.md --floor 40
+
+      - name: Run the standard linter suite
+        working-directory: formal
+        run: lake lint
 
       - name: Verify the axiom footprint
         working-directory: formal
@@ -64,9 +65,45 @@ jobs:
       - name: Check the bibliography and cross-references
         run: python3 tools/checkrefs.py
 
+      - name: Check the equation record, one row per displayed equation
+        run: python3 audit/tools/equation_coverage.py
+
       - name: Check that every cited result reaches the axiom system
         working-directory: formal
         run: lake env lean DepGraph.lean > /tmp/ist_edges.txt
 
       - name: Audit the dependency graph
         run: python3 tools/depgraph.py /tmp/ist_edges.txt
+
+      - name: Check junk values, necessity of hypotheses and definitions in statements
+        run: >-
+          python3 tools/check_rigour.py --project formal --root IST
+          --table audit/RIGOUR.md --project-root IST --principal
+          IST.Driven.exists_fixed_point_Icc IST.Driven.no_fixed_point_of_drive_large
+          IST.thm1_undriven_phase_transition IST.Driven.sustained_lt_maximiser
+          IST.Explosion.orbitNorm_tendsto_atTop IST.Explosion.exceeds_any_multiple
+          IST.Explosion.ratio_tendsto_atTop IST.Explosion.outruns_every_geometric
+          IST.thm3_finite_alignment_window IST.thm4_dimensional_impossibility
+          IST.prop_6_1 IST.Divergence.prop_B0 IST.prop_B0b IST.prop_D1
+
+      - name: Check the attempts log and find dead declarations
+        run: >-
+          python3 tools/check_reasoning.py --project formal --root IST
+          --attempts audit/ATTEMPTS.md --project-root IST --name-prefix IST
+          --cites formal/README.md audit/EQUATION_AUDIT.md audit/RIGOUR.md
+          audit/ATTEMPTS.md formal/AxiomReport.lean formal/SignatureReport.lean
+          formal/ISTTest/StatementFreeze.lean --floor 300
+
+      - name: Install the Python dependencies of the numerical checks
+        run: python3 -m pip install -r verification/requirements.txt
+
+      - name: Run the numerical checks
+        run: |
+          for f in verification/*.py; do
+            python3 "$f" > /dev/null || { echo "::error::$f failed"; exit 1; }
+          done
+
+      - name: Run the negative controls that need no Lean rebuild
+        # The full suite, including the controls that rebuild the development,
+        # runs before each version: python3 audit/tools/negative_controls.py
+        run: python3 audit/tools/negative_controls.py --fast
