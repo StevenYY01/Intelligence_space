@@ -1,5 +1,154 @@
 # Roadmap after v4.74
 
+## What v4.75 changed
+
+A check that a result *applies*, not only that it is proved. Recorded as Layer
+F6 of `FORMALISATION.md` and as a Layer 0 question in `VERIFYING_A_PAPER.md`.
+
+- The multi-dimensional model's seven declared axioms are gone. Two are refuted
+  by theorems; the model is replaced by a generative one in which every axiom is
+  proved. Three declared axioms remain in the development, all in the matrix
+  model and used by no cited result, and the environment check holds them to an
+  allowlist.
+- Axiom II.2 is a field of the encoding, with a default proof.
+- The drive is part of the encoding (`IST/DrivenCone.lean`). The scalar
+  reduction is proved at every non-negative drive, not only at zero, and the
+  dependency audit accepts only the named bridge equations as bridges.
+- `IST/NonVacuity.lean` instantiates isotropy in three models, exhibits the
+  hypotheses of Theorem 3, Theorem 4 and Propositions 6.1 and D.1 together, and
+  proves that Theorem 3's hypothesis fails in the isotropic and scalar models.
+- Proposition 9.5 (numbered 9.2 until v4.75) stated the critical drive as two
+  twenty-sevenths; it is four.
+- The isotropic sector of the model of Section 9.3, formalised exactly as the
+  paper defines it, violates Axiom III.2 across dimension counts for every
+  exponent in (0, 1). Proposition 9.3 is corrected; the fixed-dimension
+  instance that had stood as its witness is identified as a different model.
+- In the scalar model the alignment window does not close; Section 10.3 now
+  says its finite windows assume Theorem 3's hypothesis.
+- Two proposition numbers each named two results, and Appendix F restated a
+  superseded Proposition 8.2 that the proof of Theorem 5 relied on. A
+  numbering check in `tools/checkrefs.py` found all three.
+- The Word readers matched tab and table elements as text, and joined runs
+  across the whole document; both are fixed, and four cited names that had been
+  split across runs are now read.
+- Figure 6 is rendered in Times New Roman, the paper's typeface.
+- The control for unsafe declarations marked a definition that others use, so
+  the build failed before the check ran, and its pattern accepted "invalid" and
+  counted the compile error as a catch. It now marks a definition nothing else
+  mentions and requires the check's own message. Two grounding controls had a
+  pattern that every run prints; they now require the unexplained-result
+  message.
+- Figure 6's counts are read from the audit, and a disagreement fails.
+- CI runs `lake test`, `lake lint`, the numerical scripts and the fast negative
+  controls, and the build floor and import count are one script.
+
+The second part of v4.75 did the three items planned below, and they found more.
+
+- **The equation record is a table**, one row per displayed equation (87), each
+  with its class and evidence, and `audit/tools/equation_coverage.py` checks it
+  against the paper, its own classes and the compiled development.
+- **(D.2) is machine-checked**: `IST.dimension_ratio_tendsto_zero`, derived from
+  Proposition D.1 itself.
+- **The proof of (B.9) states its conditions**: β > 0, an entry norm above one,
+  and a numerator that is positive or else an empty window.
+- **Display (F.1) numbered only the end-of-proof mark**; the bound it should
+  show stood inline above it. Found by the record's rule that a displayed
+  number must hold an equation.
+- **The Lean documentation used the numbering of v4.7.** One equation number
+  named Axiom III.1 in one module and Axiom II.5 in another; Theorems 3 and 4
+  were documented as Theorems 2 and 3; a header claimed three equations
+  verified in a module with no declarations; sections cited for the cascade and
+  for Theorem 1 no longer existed. `tools/checkrefs.py` now checks every
+  section, statement, axiom and equation reference in the Lean sources against
+  the paper, with title and section; the equation record requires every
+  equation a docstring cites to be listed against that declaration;
+  `tools/checkdecls.py` requires a Table H.1 docstring not to name a different
+  statement. The structures that exist are read from the paper, replacing the
+  constants `MAX_SECTION`, `MAX_THEOREM`, `MAX_EQUATION` and the appendix set.
+- **Axiom III.3a was a field of the axiom class**, so every result was
+  machine-checked in the unbounded regime only, including Theorems 1 to 4 and
+  Theorem 6(a) to (c), which Section 11.1.1 states in both; Theorem 6(a) was
+  also proved through Proposition B.0. III.3a is now the class
+  `UnboundedRegime`; Theorem 6(a) is proved from the cascade's geometric bound;
+  the results that need the regime carry it in their pinned signatures.
+- **`tools/checkdecls.py` resolved names by suffix**, so a wrong namespace in
+  the paper passed. Names now resolve in the compiled environment, exactly.
+- **Thirteen footprints and fifty-five signatures of Table H.1 results were not
+  pinned**, which is how the regime assumption, carried by an instance
+  argument, stayed invisible. Both pins are now required for every result the
+  table cites.
+- **A control went stale when its check improved.** Once the name check read the
+  compiled environment, the control that renamed a declaration and ran the
+  check without a build passed silently; the full run reported it not caught.
+  The runner now builds before every check that reads the environment.
+- The tool tables of `INDEX.md` list every tool; Appendix D's display (D.2)
+  follows the sentence that introduces it.
+
+A trial of the method on a second development (Tao's explanation of the
+invariant subspace counterexample, December 2026) found three faults in the
+checks themselves, and each was looked for here.
+
+- **The `sorry` control had never tested the `sorry` check.** It wrote
+  `:= by sorry` on the header line and left the tactic block below; Lean
+  rejected the next line, so the module never compiled, and the pattern also
+  accepted the compiler's warning `declaration uses sorry`. The parse error
+  counted as a catch. The control now replaces the whole block and requires the
+  check's own message; it catches.
+- **The `sorry` check would go blind on a toolchain upgrade.** In Lean
+  v4.34.1, unlike v4.29.0-rc8, `ConstantInfo.value?` returns nothing for a theorem unless
+  `allowOpaque := true` is passed. `ISTTest/Reports.lean` and `DepGraph.lean`
+  now pass it; on v4.29 nothing changes.
+- **`lake test` checks only what Lake tracks.** A library glob that excludes the
+  root module leaves the test library's import of it untracked, and the tests
+  then read a stale build. Not the case here; `tools/check_build.py` now checks
+  it on every push, with a control.
+- The window control's pattern also accepted `Section 10.3`, which a passing run
+  prints; it now requires the failure line.
+
+Thirty-five negative controls over twenty-four checks: all thirty-five caught,
+for the right reason, in one run on 16 December 2026. The window control's
+pattern was tightened after that run and the control rerun alone; it catches.
+
+The item left open by this part is closed. No self-acting cone in the
+development satisfied Axiom III.3b, so the results proved for both regimes were
+applied in the unbounded one only, and the paper's claim after Proposition 9.6
+that the saturating results are not vacuous rested on a self-action on the reals.
+`IST.SaturatingRegime` is now the class for III.3b, `IST.regimes_exclusive_cone`
+excludes both at once, and `IST/ConcreteModels/SaturatingModel.lean` builds a cone
+in the regime. In it Theorem 6(a) and Proposition B.0b hold and the conclusion of
+Proposition B.0 fails (`IST.prop_B0_fails_saturating`), which shows B.0's regime
+hypothesis is necessary. Proposition 9.6 is restated for cones; Table H.1 gained
+seven rows; Figure 6 counts forty-two results that reach the axioms directly.
+
+The third part of v4.75 adds what the trial on Tao's paper showed the checks
+lacked, and a referee's reading of the principal statements:
+
+- **Soundness.** Three probes passed every check the trial's folder had at
+  first: a lemma proved by `native_decide` (on this toolchain too the axiom it
+  adds has an internal name), a lemma resting on `Lean.trustCompiler`, and a
+  proof of `False` added by a metaprogram with the kernel check off.
+  `ISTTest/Reports.lean` now reads every constant, internal ones included, and
+  requires every axiom reachable from the development to be standard or allowed,
+  with a chain to any other; `tools/replay_kernel.py` replays all 50 modules
+  through the kernel; `tools/scan_source.py` holds the sources to
+  `audit/ESCAPES.md`.
+- **The statement freeze.** Seven principal statements are written again in
+  `IST/Statements.lean` in the vocabulary of the axiom modules;
+  `ISTTest/StatementFreeze.lean` requires each theorem to prove its statement
+  and pins the printed text.
+- **The rigour record.** `audit/RIGOUR.md`, checked by `tools/check_rigour.py`:
+  three guarded partial operations; of 32 hypotheses of 14 principal results,
+  14 necessary, 5 unnecessary and 13 open; 9 characterised definitions.
+  `IST/Necessity.lean` proves ten of the counterexamples: each states a result
+  without one hypothesis and refutes it in a model.
+- **The reasoning record.** `audit/ATTEMPTS.md`, checked by
+  `tools/check_reasoning.py`: 13 attempts and 11 declarations kept on purpose;
+  every one of the 529 declarations is reached from a cited name.
+
+Forty-eight negative controls over thirty-five checks.
+
+---
+
 Supersedes `V4_74_PLAN.md`, whose five phases are folded in below. Phase 1 of
 that plan shipped as v4.74; the rest is re-cut against versions rather than
 phases, because a phase is not a thing anyone can check and a tag is.
@@ -20,8 +169,8 @@ removed or reworded. The inventory of numbered equations is unchanged.
 The version is stated in one place and checked in three. `tools/paper.py` finds
 the single paper in `paper/` and asserts that the filename, the running head and
 the tag on a tagged commit agree; `checkdecls`, `checkrefs`, `depgraph` and
-`make_figures` ask it rather than naming a file. `paper-version-drift` is the
-fifteenth negative control and confirms the check fires.
+`make_figures` ask it rather than naming a file. `paper-version-drift` is one
+of the fourteen negative controls and confirms the check fires.
 
 Submission copies are generated, not maintained. `make_submission.py` derives
 each venue copy by a named delta that states how many paragraphs it expects to
@@ -58,6 +207,8 @@ for recording that a tag's blob is its predecessor's.
 ---
 
 ## v4.75 — the record made checkable, and the two open items
+
+*Done; recorded above under "What v4.75 changed". The plan is kept as written.*
 
 Two to three days. The paper changes, so the version moves.
 

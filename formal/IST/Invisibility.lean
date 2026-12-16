@@ -2,8 +2,8 @@
   # IST/Invisibility.lean
   ## Proposition 6.1: Structural Invisibility Across Levels
 
-  **Paper reference**: Section 6.1, Proposition 6.1.
-  **Equations verified**: Eq (23) (invisibility inequality), Eq (24)
+  **Paper reference**: Section 6.3, Proposition 6.1.
+  **Equations verified**: Eq (26) (invisibility inequality), Eq (27)
   (comparability decay to zero).
   **Summary**: Proves that when `||j|| / ||i|| -> infinity`, the
   comparability `comp(i, j) -> 0`. This formalizes the structural
@@ -23,9 +23,9 @@ import IST.Divergence.PropB0
 
 namespace IST
 
-/-- Eq (23): The invisibility factorization.
+/-- Eq (26): The invisibility factorization.
 
-    **Paper reference**: Eq (23), `comp(i,j) = comp(j,i) * phi(||i||/||j||)`.
+    **Paper reference**: Eq (26), `comp(i,j) = comp(j,i) * phi(||i||/||j||)`.
     **Proof strategy**: Direct instantiation of Axiom IV.2
     (`comp_asymmetry`) with `i1 = i`, `i2 = j`.
     **Key Mathlib4 API**: `AxiomGroupIV.comp_asymmetry`. -/
@@ -80,7 +80,7 @@ theorem phi_nonneg_of_pos {I : Type*} [SelfActingCone I] (r : ℝ) (hr : r > 0) 
 
 /-- **Proposition 6.1**: Structural invisibility across intelligence levels.
 
-    **Paper reference**: Section 6.1, Proposition 6.1; Eq (24).
+    **Paper reference**: Section 6.3, Proposition 6.1; Eq (27).
     **Statement**: If `||j_k|| -> infinity` and `comp(j_k, i)` is bounded,
     then `comp(i, j_k) -> 0` as `k -> infinity`.
     **Proof strategy**:

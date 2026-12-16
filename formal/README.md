@@ -55,22 +55,27 @@ axioms; a result depending only on these is kernel-checked.
 | Theorem 5, derived degenerate case | `IST.CMO.cmo_zero_compression_zero_model` |
 | Proposition B.0, super-exponential divergence | `IST.Divergence.prop_B0` |
 | Proposition D.1, unconstrained degrees of freedom | `IST.prop_D1` |
+| Equation (D.2), the dimension ratio tends to zero | `IST.dimension_ratio_tendsto_zero` |
 | Proposition 6.1, structural invisibility | `IST.prop_6_1` |
-| Propositions 8.1, 8.2, 8.5, Corollary 8.1 | `IST.CMO.prop_8_1`, `prop_8_2`, `prop_8_5`, `cor_8_1` |
+| Proposition 8.1 | `IST.CMO.prop_8_1` |
 | Quasi-metric: positive definiteness, quasi-triangle with K = 2, asymmetry | `IST.qdist_pos_def`, `IST.qdist_quasi_triangle`, `IST.qdist_asymmetric` |
 | Unitary evolution excludes superlinear amplification | `IST.unitary_incompatible_with_superlinear` |
-| Proposition 9.1, consistency (scalar model) | `IST.Consistency.axioms_consistent` |
-| Proposition 9.1, consistency (isotropic model) | `IST.Consistency.axioms_consistent_isotropic` |
-| Proposition 9.2, subcritical witness | `IST.NonTrivial.subcritical_witness` |
-| Proposition 9.2, supercritical witness | `IST.NonTrivial.supercritical_witness` |
-| Proposition 9.2, realised phase structure | `IST.NonTrivial.phase_structure_nontrivial` |
-| Proposition 9.3, regime III.3a inhabited | `IST.Independence.regime_a_inhabited` |
-| Proposition 9.3, regime III.3b inhabited | `IST.Independence.regime_b_inhabited` |
-| Proposition 9.3, the regimes are exclusive | `IST.Independence.regimes_exclusive` |
-| Proposition 9.4, spectral attainment is not automatic | `IST.Independence.spectral_attainment_fails` |
-| Proposition 9.4, the failure is not one of monotonicity | `IST.Independence.stretch_identity_on_first_axis` |
+| Proposition 9.4, consistency (scalar model) | `IST.Consistency.axioms_consistent` |
+| Proposition 9.4, consistency (fixed-dimension isotropic model) | `IST.Consistency.axioms_consistent_isotropic` |
+| Proposition 9.5, subcritical witness | `IST.NonTrivial.subcritical_witness` |
+| Proposition 9.5, supercritical witness | `IST.NonTrivial.supercritical_witness` |
+| Proposition 9.5, realised phase structure | `IST.NonTrivial.phase_structure_nontrivial` |
+| Proposition 9.6, regime III.3a inhabited | `IST.Independence.regime_a_inhabited` |
+| Proposition 9.6, regime III.3b inhabited | `IST.Independence.regime_b_inhabited` |
+| Proposition 9.6, the regimes are exclusive | `IST.Independence.regimes_exclusive` |
+| Proposition 9.6, regime III.3a inhabited by a self-acting cone | `IST.ConcreteModels.scalar_unboundedRegime` |
+| Proposition 9.6, regime III.3b inhabited by a self-acting cone | `IST.ConcreteModels.satRegime` |
+| Proposition 9.6, the regimes are exclusive for every cone | `IST.regimes_exclusive_cone` |
+| Proposition 9.7, spectral attainment is not automatic | `IST.Independence.spectral_attainment_fails` |
+| Proposition 9.7, the failure is not one of monotonicity | `IST.Independence.stretch_identity_on_first_axis` |
 | Scalar model instance | `IST.ConcreteModels.scalarSAC` |
 | Isotropic multi-dimensional model instance | `IST.ConcreteModels.isoMultiDimSAC` |
+| Generative multi-dimensional instance, with dimension generation | `IST.ConcreteModels.genSAC`, `IST.ConcreteModels.genDimGen` |
 
 ### v4.6 driven dynamics — standard axioms only
 
@@ -96,13 +101,12 @@ axioms; a result depending only on these is kernel-checked.
 | Equation (11), one step of the scalar reduction | `IST.orbitNorm_succ_eq_drivenMap` |
 | Equation (11), the orbit norm is the scalar orbit | `IST.orbitNorm_eq_drivenOrbit` |
 | Axiom III.2, isotropy in the form the reduction needs | `IST.IsotropicVia` |
+| Axiom III.3a, the unbounded regime, a class of its own | `IST.UnboundedRegime` |
+| Axiom III.3b, the saturating regime, a class of its own | `IST.SaturatingRegime` |
 | Corollary 7.3, a uniform gap advances the state | `IST.Driven.step_advance_of_gap` |
 | Corollary 7.3, the orbit crosses in finitely many steps | `IST.Driven.crosses_in_finitely_many_steps` |
 | Lemma B.0.1, subcritical spectral radius positivity | `IST.Driven.rho_mem_Ioo_zero_one` |
 | Definition 8.1, the CMO decomposition | `IST.CMO.CMODecomposition` |
-| Corollary 7.3, a uniform gap advances the state | `IST.Driven.step_advance_of_gap` |
-| Corollary 7.3, the orbit crosses in finitely many steps | `IST.Driven.crosses_in_finitely_many_steps` |
-| Lemma B.0.1, subcritical spectral radius positivity | `IST.Driven.rho_mem_Ioo_zero_one` |
 | Proposition 8.4, environment-dependent self-optimisation | `IST.CMO.prop_8_4` |
 | Equation (B.9), comparability falls below the threshold past the bound | `IST.Divergence.comparability_lt_of_gt_windowBound` |
 | Proposition B.2, the alignment window is finite | `IST.Divergence.alignment_window_finite` |
@@ -122,31 +126,109 @@ axioms; a result depending only on these is kernel-checked.
 | Proposition 8.3, contrapositive form | `IST.Gauge.no_bound_of_pos_on_scaling_closed` |
 | Logarithmic increment equals the growth rate | `IST.Driven.log_increment_eq` |
 | Proposition B.0b, exponential growth under saturation | `IST.Driven.log_increment_tendsto_lambda_max` |
+| Proposition B.0b, for every cone in the saturating regime | `IST.prop_B0b` |
+| Proposition B.0 fails under Axiom III.3b | `IST.prop_B0_fails_saturating` |
+| Theorem 6(a) in the saturating regime | `IST.ConcreteModels.sat_orbitNorm_tendsto_atTop` |
 | — quantitative form | `IST.Driven.eventually_log_increment_lt` |
 | Theorem 1(a′), uniqueness on the rising side | `IST.Driven.unique_left` |
 | Theorem 1(a′), uniqueness on the falling side | `IST.Driven.unique_right` |
 | Theorem 1(a′), at most two fixed points | `IST.Driven.at_most_two_fixed_points` |
 | Eq (29), the peak is the critical drive | `IST.Driven.le_peak` |
 
-### Instantiated layer — additional declared axioms
+### The drive on the cone — standard axioms only
 
-The general multi-dimensional model does not discharge every field of its
-instance. `IST.ConcreteModels.multiDimSAC` additionally depends on:
+| Result | Lean name |
+|---|---|
+| Definition 3.1 and Axiom II.5, in norm form | `IST.DrivenCone` |
+| Definition 3.2, the driven orbit in the cone | `IST.coneDrivenOrbit` |
+| Equation (11), one step, at any non-negative drive | `IST.coneDrivenOrbit_norm_succ` |
+| Equation (11) at a constant drive: the orbit norm is the scalar driven orbit | `IST.coneDrivenOrbit_norm_eq_drivenOrbit` |
+| Zero drive recovers the undriven orbit | `IST.coneDrivenOrbit_zero_eq_orbit` |
+| Axiom II.2 as an equation, i ⊛ i = T_i(i) | field `selfApp_eq` of `IST.AxiomGroupII` |
+| Scalar model with a drive | `IST.ConcreteModels.scalarDriven` |
+| Generative model with a drive | `IST.ConcreteModels.genDriven` |
 
-```
-multiDim_comp_compat          multiDim_qdist_eq_zero_iff
-multiDim_growthRate_strictMono multiDim_spectral_attainment
-multiDim_opNorm_strictMono     multiDim_supercritical
-```
+### Non-vacuity — standard axioms only
 
-and `IST.ConcreteModels.instHasDimensionGenerationMultiDimState` additionally
-on `multiDim_dim_strict_increase` and `multiDim_dim_growth_unbounded`.
+A kernel-checked theorem guarantees that its conclusion follows from its
+hypotheses, not that the hypotheses can hold together. `NonVacuity.lean`
+exhibits, in models that declare no axiom, states satisfying each hypothesis
+set of the principal results, and applies the theorems there.
 
-This matters for reading the table above. Theorem 4 is kernel-checked at the
-abstract layer, but instantiating it in the general multi-dimensional model
-pulls in the two dimension-generation axioms. The isotropic model instance
-`isoMultiDimSAC` is free of all of them, and is the appropriate witness for
-consistency of the axiom system.
+| Result | Lean name |
+|---|---|
+| Isotropy hypothesis of the bridge, in all three axiom-free models | `IST.NonVacuity.isotropicVia_scalar`, `isotropicVia_iso`, `isotropicVia_gen` |
+| Theorem 3, hypotheses jointly satisfiable | `IST.NonVacuity.thm3_hypotheses_satisfiable` |
+| Theorem 3, applied in the generative model | `IST.NonVacuity.thm3_nonvacuous` |
+| Proposition 6.1, applied in the generative model | `IST.NonVacuity.prop_6_1_nonvacuous` |
+| Theorem 3, the fixed-dimension isotropic model cannot witness it | `IST.NonVacuity.thm3_hypothesis_fails_isotropic` |
+| Theorem 3, the scalar model cannot witness it | `IST.NonVacuity.thm3_hypothesis_fails_scalar` |
+| Section 10.3, the window does not close in the scalar model | `IST.NonVacuity.scalar_forward_comparability_unbounded` |
+| Theorem 4, hypotheses jointly satisfiable | `IST.NonVacuity.thm4_hypotheses_satisfiable` |
+| Theorem 4, applied in the generative model | `IST.NonVacuity.thm4_nonvacuous` |
+| Proposition D.1, applied in the generative model | `IST.NonVacuity.prop_D1_nonvacuous` |
+| Theorem 1(a) at positive drive, realised in the cone | `IST.NonVacuity.cone_sustained_level` |
+
+### Necessity of hypotheses — standard axioms only
+
+`Necessity.lean` states, for ten hypotheses of the principal results, that
+the result with that hypothesis removed is false, and proves it in a model that
+declares no axiom. `audit/RIGOUR.md` cites each as the counterexample for a
+hypothesis it records as necessary.
+
+| Hypothesis | Lean name |
+|---|---|
+| Theorem 6(a), supercriticality | `IST.Necessity.orbitNorm_tendsto_needs_supercritical` |
+| Theorem 6(b), supercriticality | `IST.Necessity.exceeds_any_multiple_needs_supercritical` |
+| Theorem 6(c), supercriticality | `IST.Necessity.ratio_tendsto_needs_supercritical` |
+| Theorem 6(d), supercriticality | `IST.Necessity.outruns_every_geometric_needs_supercritical` |
+| Proposition B.0, supercriticality | `IST.Necessity.superExponential_needs_supercritical` |
+| Proposition B.0b, supercriticality | `IST.Necessity.logIncrement_needs_supercritical` |
+| Theorem 3, a positive threshold | `IST.Necessity.thm3_needs_positive_threshold` |
+| Proposition 6.1, bounded reverse comparability | `IST.Necessity.prop_6_1_needs_bounded_reverse` |
+| Theorem 4, two active dimensions | `IST.Necessity.thm4_needs_two_dimensions` |
+| Proposition D.1, two active dimensions | `IST.Necessity.prop_D1_needs_two_dimensions` |
+
+### The isotropic sector of Section 9.3 — standard axioms only
+
+`MultiDimModel.lean` formalises the isotropic sector of the model of Section 9.3
+exactly as the paper defines it: states with the value `a` on `d` active
+dimensions, the l2 norm, and self-application by Equations (53) and (54). Axiom
+II.4 forces its spectral radius to be the amplification ratio, which is strictly
+increasing in the norm within one dimension count and is not a function of the
+norm across dimension counts. The sector violates Axiom III.2 for every
+self-action exponent in (0, 1), so it is not a model of the axiom system; the
+fixed-dimension isotropic instance `isoMultiDimSAC` is a different construction.
+
+| Result | Lean name |
+|---|---|
+| Proposition 9.3, the isotropic sector violates Axiom III.2 | `IST.ConcreteModels.section93_violates_axiom_III2` |
+| Proposition 9.3, the spectral radius of the isotropic sector | `IST.ConcreteModels.sector93Amp_eq` |
+| Proposition 9.3, increasing in the norm within one dimension count | `IST.ConcreteModels.sector93Amp_strictMono_fixed_dim` |
+| Proposition 9.3, dimension generation with strict inclusion | `IST.ConcreteModels.sector93_dim_strict_increase` |
+| Equation (54), the dimension counts of Section 9.3 | `IST.ConcreteModels.section93_dimension_counts` |
+| Equation (55), the growth rate of an isotropic state | `IST.ConcreteModels.isotropic_growth_rate` |
+| Section 9.3, the critical value at three dimensions | `IST.ConcreteModels.section93_critical_value` |
+
+### Declared axioms
+
+The development declares three axioms beyond Lean's three, all in
+`MatrixModel.lean`, and no cited result depends on them. The set of declared
+axioms is checked against an allowed list under `lake test`, so an axiom added
+anywhere, used or not, fails the build.
+
+An earlier version declared seven further axioms for the general
+multi-dimensional model and built a `SelfActingCone` instance and a
+`HasDimensionGeneration` instance from them. The axioms were quantified over
+every state while holding only on the isotropic sub-cone, and two contradicted
+the model's own definitions: componentwise self-application preserves the
+support, so it cannot raise the dimension count, and the quasi-distance
+depends only on norms, so it cannot separate distinct states of equal norm.
+The axioms, the two instances and the three theorems derived from the
+dimension axiom have been removed, and the two contradictions are now proved:
+`IST.ConcreteModels.multiDim_dim_strict_increase_false` and
+`IST.ConcreteModels.multiDim_qdist_eq_zero_iff_false`. Dimension generation
+is witnessed by the generative model, which declares nothing.
 
 `MatrixModel.lean` declares three further axioms — `norm_trajectory`,
 `uhlmannFidelity` and `matrix_invisibility` — covering spectral-theory facts
@@ -204,15 +286,17 @@ A formalisation of a new axiom system should answer three questions that the
 system cannot answer about itself, and `IST.Consistency`, `IST.NonTriviality`
 and `IST.Independence` answer two of them.
 
-**Consistency** is witnessed by typechecked instances. The isotropic
-multi-dimensional instance discharges every field without a declared axiom, so
+**Consistency** is witnessed by typechecked instances. The fixed-dimension
+isotropic instance discharges every field without a declared axiom, so
 `axioms_consistent_isotropic` establishes satisfiability outright rather than
 relative to further assumptions; its axiom report is the standard three. The
-general multi-dimensional instance carries six declared axioms and is not used
-as a consistency witness.
+generative instance `genSAC` is a third witness, and the only one that also
+satisfies dimension generation; its axiom report is the standard three too.
+The isotropic sector of the paper's Section 9.3 is not a witness: it violates
+Axiom III.2 across dimension counts (`section93_violates_axiom_III2`).
 
 **Non-triviality** is witnessed by explicit states in the power-law model at
-exponent one half, where the critical drive is 2/27 and the ceiling is 4/9. The
+exponent one half, where the critical drive is 4/27 and the ceiling is 4/9. The
 supercritical witness is the one that matters most: Theorem 6 is conditional on
 supercriticality, and a conditional theorem whose hypothesis no model satisfies
 asserts nothing.
@@ -272,6 +356,38 @@ criterion into Lean. Splitting the statement makes visible which half is
 elementary and which half carries the argument, which is more useful than
 either omitting the result or overstating it.
 
+## The growth-rate regime
+
+Axiom III.3 is a dichotomy: the instantaneous growth rate either diverges
+(III.3a) or increases to a finite limit (III.3b), and the paper labels each
+result with the regime it needs. Until v4.75 the unbounded branch was a field of
+`AxiomGroupIII`, so every result stated for a `SelfActingCone` assumed it,
+including Theorems 1 to 4 and parts (a) to (c) of Theorem 6, which Section
+11.1.1 of the paper states in both regimes. Part (a) of Theorem 6 was also
+proved through Proposition B.0, which needs the unbounded regime.
+
+The unbounded branch is now the class `IST.UnboundedRegime`. A result stated for
+a `SelfActingCone` alone holds in both regimes; the results that need the
+unbounded one (`IST.Divergence.prop_B0`, Stage 3 of the cascade,
+`IST.Explosion.outruns_every_geometric` and `IST.thm1_undriven_supercritical`)
+carry `[UnboundedRegime I]`, and `SignatureReport.lean` pins it in their
+statements. Theorem 6(a) is proved from the geometric lower bound of
+`IST.Cascade.orbitNorm_tendsto_atTop`, which does not use the regime. The
+scalar, generative and fixed-dimension isotropic models are in the unbounded
+regime and supply the class separately.
+
+The saturating branch is the class `IST.SaturatingRegime`, which carries the
+saturation value `lambdaMax`, and `IST.regimes_exclusive_cone` shows no cone
+satisfies both. `IST/ConcreteModels/SaturatingModel.lean` builds a cone in that
+regime: the scalar model's cone, quasi-metric and comparability with the
+self-action `exp(lam (x - 1)/(x + 1))`. In it Theorem 6(a) holds
+(`sat_orbitNorm_tendsto_atTop`), Proposition B.0b holds with rate `lam`
+(`IST.prop_B0b`, `sat_prop_B0b`), and the conclusion of Proposition B.0 fails
+(`IST.prop_B0_fails_saturating`, `sat_not_superExponential`), so B.0's regime
+hypothesis cannot be dropped. Until this model existed, Proposition 9.6 showed
+the saturating regime inhabited for a growth rate on the reals, not for a cone,
+and the results proved in both regimes were applied in the unbounded one only.
+
 ## How results connect to the axiom system
 
 `DepGraph.lean` reads the dependency edges out of the elaborated proof terms
@@ -290,6 +406,18 @@ audit exists because this reduction was missing: before it, no result in
 paper's correspondence appendix asserting it. Formalising the reduction also
 showed that isotropy is not among the encoded fields of `AxiomGroupIII`, so it
 is carried as the explicit hypothesis `IST.IsotropicVia`.
+
+That reduction was proved at drive zero only, while most of the results it was
+said to ground are stated at a positive drive. `IST.DrivenCone` now encodes
+Definition 3.1 and Axiom II.5 in norm form, and
+`IST.coneDrivenOrbit_norm_eq_drivenOrbit` proves Equation (11) at every
+non-negative drive. `tools/depgraph.py` accepts only the bridges listed in
+`BRIDGE_EQUATIONS`, which are the general-drive ones: a shared-object test
+cannot see what drive a result uses, and an earlier version derived bridges
+from shared objects alone, which let any declaration mentioning `drivenMap`
+serve as one. The bridges' generality is pinned in `SignatureReport.lean`, and
+`IST.NonVacuity.cone_sustained_level` applies the bridge at a positive drive, so
+restricting it to drive zero would also break the build.
 
 **Deliberately abstract.** Independence witnesses must lie outside the system
 they witness; the gauge and containment results are stated for arbitrary
@@ -317,12 +445,9 @@ notation. The symbols the paper introduces in passing are named here instead.
 | the orbit and its norm, Eq (6) | `IST.orbit`, `IST.orbitNorm` |
 | the spectral radius along an orbit | `IST.rho_n` |
 
-The dimension-generation instance for the anisotropic multi-dimensional model,
-`IST.ConcreteModels.instHasDimensionGenerationMultiDimState`, is generated by
-the elaborator rather than written, and is not listed in the appendix either.
-It is one of the two declarations in the development depending on axioms beyond
-Lean's three, and its footprint is pinned in `AxiomReport.lean` and disclosed in
-the paper.
+The dimension-generation instance of the generative model is named
+`IST.ConcreteModels.genDimGen` rather than left to the elaborator, so that it
+can be cited and its footprint pinned.
 
 ## Coverage of the paper's numbered results
 
@@ -447,11 +572,10 @@ axiom dependency fails the build rather than changing a log nobody reads. This
 is how `kappa_zero_M` survived as long as it did, and the guard is there to
 prevent a recurrence.
 
-Two entries matter more than the rest: `multiDimSAC` and
-`instHasDimensionGenerationMultiDimState` are the only declarations in the
-development depending on axioms beyond Lean's three, and their footprints are
-pinned in full.
+Every pinned declaration now depends on Lean's three axioms only. The two
+declarations that depended on the withdrawn multi-dimensional axioms have been
+removed; what replaced them is pinned with the rest.
 
 Note that `AxiomReport.lean` is not imported by `IST.lean` and so is not built
-by `lake build`. Continuous integration runs both `lake build` and
-`lake env lean AxiomReport.lean`; neither alone is sufficient.
+by `lake build`. Continuous integration runs `lake build`, `lake test`,
+`lake lint` and `lake env lean AxiomReport.lean`; none alone is sufficient.

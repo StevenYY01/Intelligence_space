@@ -39,6 +39,10 @@ import IST
 #guard_msgs in
 #print axioms IST.prop_D1
 
+/-- info: 'IST.dimension_ratio_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.dimension_ratio_tendsto_zero
+
 /-- info: 'IST.Divergence.prop_B0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms IST.Divergence.prop_B0
@@ -255,39 +259,101 @@ import IST
 #guard_msgs in
 #print axioms IST.Independence.regimes_exclusive
 
-/- The two declarations below are the only ones in the development that depend
-   on axioms beyond Lean's three. They are the anisotropic multi-dimensional
-   model instance and its dimension-generation instance; the isotropic instance
-   used as the consistency witness in Proposition 9.1 is free of them. -/
+/- No declaration in the development outside `MatrixModel.lean` depends on an
+   axiom beyond Lean's three, and no cited result uses the matrix model. The
+   general multi-dimensional instance and its dimension-generation instance
+   depended on seven declared axioms; those axioms were false for general states
+   and were removed with the instances (the refutations are pinned below). The
+   generative model replaces them as the witness for dimension generation, and
+   the non-vacuity results apply the principal theorems in a model. -/
 
-/--
-info: 'IST.ConcreteModels.multiDimSAC' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- IST.ConcreteModels.multiDim_comp_compat,
- IST.ConcreteModels.multiDim_growthRate_strictMono,
- IST.ConcreteModels.multiDim_opNorm_strictMono,
- IST.ConcreteModels.multiDim_qdist_eq_zero_iff,
- IST.ConcreteModels.multiDim_spectral_attainment,
- IST.ConcreteModels.multiDim_supercritical]
--/
+/-- info: 'IST.ConcreteModels.genSAC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms IST.ConcreteModels.multiDimSAC
+#print axioms IST.ConcreteModels.genSAC
 
-/--
-info: 'IST.ConcreteModels.instHasDimensionGenerationMultiDimState' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- IST.ConcreteModels.multiDim_comp_compat,
- IST.ConcreteModels.multiDim_dim_strict_increase,
- IST.ConcreteModels.multiDim_growthRate_strictMono,
- IST.ConcreteModels.multiDim_opNorm_strictMono,
- IST.ConcreteModels.multiDim_qdist_eq_zero_iff,
- IST.ConcreteModels.multiDim_spectral_attainment,
- IST.ConcreteModels.multiDim_supercritical]
--/
+/-- info: 'IST.ConcreteModels.genDimGen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms IST.ConcreteModels.instHasDimensionGenerationMultiDimState
+#print axioms IST.ConcreteModels.genDimGen
+
+/-- info: 'IST.ConcreteModels.genDriven' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.genDriven
+
+/-- info: 'IST.ConcreteModels.scalarDriven' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.scalarDriven
+
+/-- info: 'IST.ConcreteModels.multiDim_dim_strict_increase_false' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.multiDim_dim_strict_increase_false
+
+/-- info: 'IST.ConcreteModels.multiDim_qdist_eq_zero_iff_false' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.multiDim_qdist_eq_zero_iff_false
+
+/-- info: 'IST.coneDrivenOrbit_norm_succ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.coneDrivenOrbit_norm_succ
+
+/-- info: 'IST.coneDrivenOrbit_norm_eq_drivenOrbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.coneDrivenOrbit_norm_eq_drivenOrbit
+
+/-- info: 'IST.coneDrivenOrbit_zero_eq_orbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.coneDrivenOrbit_zero_eq_orbit
+
+/-- info: 'IST.NonVacuity.isotropicVia_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.isotropicVia_scalar
+
+/-- info: 'IST.NonVacuity.isotropicVia_iso' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.isotropicVia_iso
+
+/-- info: 'IST.NonVacuity.isotropicVia_gen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.isotropicVia_gen
+
+/-- info: 'IST.NonVacuity.thm3_hypotheses_satisfiable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm3_hypotheses_satisfiable
+
+/-- info: 'IST.NonVacuity.thm3_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm3_nonvacuous
+
+/-- info: 'IST.NonVacuity.prop_6_1_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.prop_6_1_nonvacuous
+
+/-- info: 'IST.NonVacuity.thm3_hypothesis_fails_isotropic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm3_hypothesis_fails_isotropic
+
+/-- info: 'IST.NonVacuity.thm3_hypothesis_fails_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm3_hypothesis_fails_scalar
+
+/-- info: 'IST.NonVacuity.thm4_hypotheses_satisfiable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm4_hypotheses_satisfiable
+
+/-- info: 'IST.NonVacuity.thm4_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm4_nonvacuous
+
+/-- info: 'IST.NonVacuity.prop_D1_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.prop_D1_nonvacuous
+
+/-- info: 'IST.NonVacuity.cone_sustained_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.cone_sustained_level
+
+/-- info: 'IST.NonVacuity.cone_sustained_level_drive_admissible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.cone_sustained_level_drive_admissible
 
 /-- info: 'IST.Independence.spectral_attainment_fails' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -308,3 +374,219 @@ info: 'IST.ConcreteModels.instHasDimensionGenerationMultiDimState' depends on ax
 /-- info: 'IST.Driven.bounded_orbit_tendsto_fixed_point' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms IST.Driven.bounded_orbit_tendsto_fixed_point
+
+-- The isotropic sector of Section 9.3, formalised exactly, and the scalar-model window.
+
+/-- info: 'IST.ConcreteModels.section93_dimension_counts' does not depend on any axioms -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.section93_dimension_counts
+
+/-- info: 'IST.ConcreteModels.dimRecurrence_one_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.dimRecurrence_one_ge
+
+/-- info: 'IST.ConcreteModels.dimRecurrence_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.dimRecurrence_one_gt
+
+/-- info: 'IST.ConcreteModels.two_mul_dimRecurrence_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.two_mul_dimRecurrence_one
+
+/-- info: 'IST.ConcreteModels.sector93_dim_strict_increase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sector93_dim_strict_increase
+
+/-- info: 'IST.ConcreteModels.sector93Amp_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sector93Amp_eq
+
+/-- info: 'IST.ConcreteModels.sector93_spectralRadius_forced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sector93_spectralRadius_forced
+
+/-- info: 'IST.ConcreteModels.isotropic_growth_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.isotropic_growth_rate
+
+/-- info: 'IST.ConcreteModels.section93_critical_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.section93_critical_value
+
+/-- info: 'IST.ConcreteModels.sector93Amp_strictMono_fixed_dim' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sector93Amp_strictMono_fixed_dim
+
+/-- info: 'IST.ConcreteModels.section93_violates_axiom_III2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.section93_violates_axiom_III2
+
+/-- info: 'IST.NonVacuity.scalar_forward_comparability_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.scalar_forward_comparability_unbounded
+
+/-! ## Pinned in v4.75: Table H.1 results whose axiom footprints were not pinned
+
+`tools/checkdecls.py` now requires every declaration Table H.1 cites to have both
+pins; these were found missing when that check was added. -/
+
+/-- info: 'IST.CMO.CMODecomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.CMO.CMODecomposition
+
+/-- info: 'IST.CMO.cmo_zero_compression_zero_model' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.CMO.cmo_zero_compression_zero_model
+
+/-- info: 'IST.CMO.prop_8_4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.CMO.prop_8_4
+
+/-- info: 'IST.Divergence.alignment_window_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Divergence.alignment_window_finite
+
+/-- info: 'IST.Divergence.comparability_lt_of_gt_windowBound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Divergence.comparability_lt_of_gt_windowBound
+
+/-- info: 'IST.Driven.crosses_in_finitely_many_steps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.crosses_in_finitely_many_steps
+
+/-- info: 'IST.Driven.rho_mem_Ioo_zero_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.rho_mem_Ioo_zero_one
+
+/-- info: 'IST.Driven.step_advance_of_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.step_advance_of_gap
+
+/-- info: 'IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Gauge.gauge_eq_zero_of_bounded_on_scaling_closed
+
+/-- info: 'IST.Gauge.no_bound_of_pos_on_scaling_closed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Gauge.no_bound_of_pos_on_scaling_closed
+
+/-- info: 'IST.IsotropicVia' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.IsotropicVia
+
+/-- info: 'IST.orbitNorm_eq_drivenOrbit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.orbitNorm_eq_drivenOrbit
+
+/-- info: 'IST.orbitNorm_succ_eq_drivenMap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.orbitNorm_succ_eq_drivenMap
+
+/-- info: 'IST.UnboundedRegime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.UnboundedRegime
+
+-- Axiom III.3b at the level of the cone (v4.75): the class, the exclusion of
+-- the regimes, Proposition B.0b and the failure of B.0 for every cone in the
+-- regime, and the saturating model that inhabits it.
+/-- info: 'IST.SaturatingRegime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.SaturatingRegime
+
+/-- info: 'IST.regimes_exclusive_cone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.regimes_exclusive_cone
+
+/-- info: 'IST.prop_B0b' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.prop_B0b
+
+/-- info: 'IST.prop_B0_fails_saturating' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.prop_B0_fails_saturating
+
+/-- info: 'IST.orbitNorm_eventually_lt_geometric' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.orbitNorm_eventually_lt_geometric
+
+/-- info: 'IST.ConcreteModels.satRegime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.satRegime
+
+/-- info: 'IST.ConcreteModels.satSAC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.satSAC
+
+/-- info: 'IST.ConcreteModels.sat_not_unboundedRegime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sat_not_unboundedRegime
+
+/-- info: 'IST.ConcreteModels.sat_orbitNorm_tendsto_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sat_orbitNorm_tendsto_atTop
+
+/-- info: 'IST.ConcreteModels.sat_prop_B0b' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sat_prop_B0b
+
+/-- info: 'IST.ConcreteModels.sat_not_superExponential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.sat_not_superExponential
+
+/-- info: 'IST.ConcreteModels.scalar_unboundedRegime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.ConcreteModels.scalar_unboundedRegime
+
+-- Refutations recorded in audit/ATTEMPTS.md, pinned in v4.75.
+/-- info: 'IST.qdist_triangle_fails_one_plus_eta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.qdist_triangle_fails_one_plus_eta
+
+/-- info: 'IST.NonVacuity.thm3_conclusion_fails_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.NonVacuity.thm3_conclusion_fails_scalar
+
+/-- info: 'IST.Independence.spectral_attainment_not_automatic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Independence.spectral_attainment_not_automatic
+
+-- Counterexamples for hypotheses recorded as necessary in audit/RIGOUR.md, v4.75.
+/-- info: 'IST.Necessity.orbitNorm_tendsto_needs_supercritical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.orbitNorm_tendsto_needs_supercritical
+
+/-- info: 'IST.Necessity.exceeds_any_multiple_needs_supercritical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.exceeds_any_multiple_needs_supercritical
+
+/-- info: 'IST.Necessity.ratio_tendsto_needs_supercritical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.ratio_tendsto_needs_supercritical
+
+/-- info: 'IST.Necessity.outruns_every_geometric_needs_supercritical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.outruns_every_geometric_needs_supercritical
+
+/-- info: 'IST.Necessity.superExponential_needs_supercritical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.superExponential_needs_supercritical
+
+/-- info: 'IST.Necessity.logIncrement_needs_supercritical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.logIncrement_needs_supercritical
+
+/-- info: 'IST.Necessity.thm3_needs_positive_threshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.thm3_needs_positive_threshold
+
+/-- info: 'IST.Necessity.prop_6_1_needs_bounded_reverse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.prop_6_1_needs_bounded_reverse
+
+/-- info: 'IST.Necessity.thm4_needs_two_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.thm4_needs_two_dimensions
+
+/-- info: 'IST.Necessity.prop_D1_needs_two_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.prop_D1_needs_two_dimensions

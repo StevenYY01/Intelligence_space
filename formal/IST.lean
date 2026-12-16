@@ -36,6 +36,8 @@ import IST.CMO.Definition
 -- Concrete models (Layer C)
 import IST.ConcreteModels.ScalarModel
 import IST.ConcreteModels.MultiDimModel
+import IST.ConcreteModels.GenerativeModel
+import IST.ConcreteModels.SaturatingModel
 import IST.ConcreteModels.MatrixModel
 
 -- Supporting results
@@ -62,7 +64,11 @@ import IST.IndependenceII4
 import IST.MonotoneConvergence
 import IST.InvestmentCrossing
 import IST.ScalarReduction
+import IST.DrivenCone
 import IST.Divergence.AlignmentWindow
+import IST.NonVacuity
+import IST.Statements
+import IST.Necessity
 
 /-!
   # IST.lean
@@ -70,23 +76,22 @@ import IST.Divergence.AlignmentWindow
 
   This project formalizes the mathematical content of:
   "On the Mathematical Structure of Intelligence Space:
-   A Self-Acting Quasi-Metric Cone Framework" (v4.7)
+   A Self-Acting Quasi-Metric Cone Framework" (v4.75)
   by Yong Yang, University of South Carolina.
 
-  ### Project statistics, computed from source
-  - **Source files**: 34
-  - **Lines**: ~4915
-  - **Theorems and lemmas**: 129 (including private ones)
-  - **Declared axioms beyond Lean's three**: 12, all in the concrete
-    model instances; see `README.md` for the list and for which results
-    depend on them
+  ### Project statistics, computed from source on 2026-12-14
+  - **Source files**: 47 under `IST/`, plus this root module
+  - **Lines**: 6339, including this module
+  - **Theorems and lemmas**: 206 (including private ones)
+  - **Declared axioms beyond Lean's three**: 3, all in `MatrixModel.lean`,
+    which no cited result uses; the set is checked under `lake test`
   - **Incomplete proofs**: none
   - **Verification**: `lake env lean AxiomReport.lean` prints the axiom
     dependencies of every result cited in the paper. Results are checked
     relative to the axiom typeclasses, whose hypotheses do not appear in
     those reports.
 
-  ### Correspondence with the paper, v4.7 numbering
+  ### Correspondence with the paper, v4.75 numbering, checked by tools/checkrefs.py
   - `PhaseTransition.lean` -- Theorem 1(c), the undriven phase dichotomy
   - `DrivenPhaseStructure.lean` -- Theorem 1(a), (b), Corollary 7.1
   - `MonotoneDynamics.lean` -- Lemma 7.1(i), (iii); Definition 3.2
@@ -107,18 +112,25 @@ import IST.Divergence.AlignmentWindow
     K* ~ 1.2293 is a numerical result and is not formalized.
   - `HilbertIncompatibility.lean` -- Appendix G, Proposition G.1,
     incompatibility with linear unitary dynamics
+  - `DrivenCone.lean` -- Definition 3.1, Axiom II.5, Definition 3.2, and
+    Equation (11) at every non-negative drive
+  - `NonVacuity.lean` -- each principal hypothesis set satisfied in a model,
+    and the theorems applied there
 
   ### Axioms of the paper, as typeclasses
   - I.1-I.2: cone structure, quasi-metric
   - I.3: bounded forward completeness, stated in the paper but not carried
     in `AxiomGroupI`; no result below uses it
   - II.1-II.4: self-action operator, orbit, monotonicity, spectral attainment
-  - II.5: aligned drive, entering through `Driven.drivenOrbit`
+  - II.5: aligned drive, a field of `DrivenCone` in norm form
   - III.1: critical threshold
   - III.2: isotropy
-  - III.3a / III.3b: growth-rate regime. Axiom III.3a is a field of
-    `AxiomGroupIII`; results whose statement mentions super-exponential growth
-    inherit it from there rather than from an explicit hypothesis.
+  - III.3a / III.3b: growth-rate regime. Axiom III.3a is the separate class
+    `UnboundedRegime`, not a field of `AxiomGroupIII`, so a result stated for a
+    `SelfActingCone` alone holds in both regimes. The results that need the
+    unbounded regime (Proposition B.0, Stage 3 of the cascade, Theorem 6(d) and
+    the super-exponential branch of Theorem 1 at zero drive) carry
+    `[UnboundedRegime I]` in their signatures, which the signature report pins.
   - IV.1-IV.3: comparability, controlled asymmetry, compatibility
 
   ### Deliberate divergences from the paper
@@ -129,24 +141,11 @@ import IST.Divergence.AlignmentWindow
   are left to the numerical verification. See `README.md`.
 
   ### Concrete models
-  `ScalarModel` is fully proved. `MultiDimModel` carries explicit axioms for
-  the anisotropic instance; the isotropic instance `isoMultiDimSAC` is free of
-  them. `MatrixModel` axiomatizes spectral-theory facts not developed here and
-  is used by no result in the correspondence above.
+  `ScalarModel`, the isotropic instance `isoMultiDimSAC` and the generative
+  instance `genSAC` with `genDimGen` are fully proved; the scalar and generative
+  models also carry a drive. The general componentwise multi-dimensional model
+  has no instance: the axioms an earlier version declared for it were false,
+  and two are refuted in `MultiDimModel.lean`. `MatrixModel` axiomatizes
+  spectral-theory facts not developed here and is used by no result in the
+  correspondence above.
 -/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

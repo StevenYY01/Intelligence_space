@@ -2,8 +2,8 @@
   # IST/Cascade/Stage1.lean
   ## Amplification Cascade Stage 1: Orbit Norm Strictly Increasing
 
-  **Paper reference**: Section 5.1 (Amplification Cascade), Appendix B.
-  **Equations verified**: Eq (8) application, setup for Eqs (B.1)-(B.3).
+  **Paper reference**: Section 4.3 (Amplification Cascade), Appendix B.
+  **Equations verified**: Eq (8) application; the setup for Proposition B.0.
   **Summary**: Proves that the orbit norm of any supercritical state is
   strictly increasing and diverges to infinity.
 
@@ -29,7 +29,7 @@ namespace IST.Cascade
 
 /-- Single-step norm amplification for supercritical states.
 
-    **Paper reference**: Consequence of Eq (8) and Eq (9).
+    **Paper reference**: Consequence of Eq (8) and Eq (12).
     **Proof strategy**: From Axiom III.1, `rho(T_x) > 1`. From Axiom II.4
     (equality), `||selfApp(x)|| = rho(T_x) * ||x||`. Since `||x|| > i_c > 0`,
     we have `rho * ||x|| > 1 * ||x|| = ||x||`.
@@ -46,7 +46,7 @@ theorem selfApp_norm_gt {I : Type*} [SelfActingCone I] (x : I) (h : isSupercriti
 
 /-- Supercriticality is preserved by self-application.
 
-    **Paper reference**: Implicit in Section 5.1 cascade construction.
+    **Paper reference**: Implicit in the cascade construction of Section 4.3.
     **Proof strategy**: Chain `||selfApp(x)|| > ||x|| > i_c` using
     `selfApp_norm_gt` and the supercriticality hypothesis.
     **Key Mathlib4 API**: `lt_trans`. -/
@@ -74,7 +74,7 @@ theorem orbit_stays_supercritical {I : Type*} [SelfActingCone I] (i : I)
 
 /-- Stage 1 main result: orbit norm is strictly increasing.
 
-    **Paper reference**: Section 5.1, first stage of the amplification cascade.
+    **Paper reference**: Section 4.3, first stage of the amplification cascade.
     **Proof strategy**: Unfold `orbitNorm` and `orbit`, apply `selfApp_norm_gt`
     to the n-th iterate (which is supercritical by `orbit_stays_supercritical`).
     **Key Mathlib4 API**: `selfIterate`, `simp`. -/
@@ -156,7 +156,7 @@ private theorem orbitNorm_geom_lower {I : Type*} [SelfActingCone I] (i : I)
 
 /-- The orbit norm diverges to infinity (Stage 1 culmination).
 
-    **Paper reference**: Section 5.1; prerequisite for Proposition B.0
+    **Paper reference**: Section 4.3; prerequisite for Proposition B.0
     (Appendix B).
     **Proof strategy**: The orbit norm is monotone and admits the geometric
     lower bound `||i^n|| >= ||i|| * rho_0^n`. Since `rho_0 > 1`, the

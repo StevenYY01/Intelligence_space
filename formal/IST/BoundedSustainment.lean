@@ -1,13 +1,13 @@
 /-
   IST/BoundedSustainment.lean
-  Theorem 2 (Bounded Sustainment), paper v4.7, Section 7.1.
+  Theorem 2 (Bounded Sustainment), paper v4.75, Section 7.1.
 
   Stability is formulated as a two-sided order property rather than through a
   derivative: the sustainment function lies below the drive immediately to the
   left of a stably sustained level and above it immediately to the right. In
   the differentiable case both clauses follow from psi' > 0, which is Lemma
   7.1(iv); stating them directly avoids assuming psi differentiable, per
-  Section 1.5.5.
+  Section 1.4.5.
 
   The right-hand clause is what excludes the sustained level from being a local
   maximiser, and hence is load-bearing for Theorem 2(i).

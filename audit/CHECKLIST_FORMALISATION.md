@@ -31,6 +31,7 @@ wrong is in the paper and is invisible to everything below.
 - [ ] each cited declaration classified: direct, bridged, or deliberately abstract
 - [ ] bridges tested by shared object, not by reachability
 - [ ] the curated abstract list reviewed entry by entry, not only written
+- [ ] bridge equations named in the audit, and a missing one treated as a failure
 
 ## Layer F5 — the blueprint, if there is one
 - [ ] every `\lean{}` target resolves
@@ -41,8 +42,17 @@ wrong is in the paper and is invisible to everything below.
 - [ ] the informal statement read against the formal one
 - [ ] Layer F4 still run: `\uses` records belief, the extracted graph records fact
 
+## Layer F6 — whether results apply and assumptions are true
+- [ ] each principal result's hypotheses exhibited together, as a pinned theorem
+- [ ] the hypotheses checked in each model the paper applies the result to
+- [ ] declared axioms held to an allowlist that fails the build
+- [ ] every axiom asserting that a concrete object satisfies a structure proved, or the model withdrawn
+- [ ] every predicate a result is conditional on instantiated by some model
+- [ ] the paper's axioms compared one by one with the fields of the encoding
+- [ ] each formal result checked to be as general as the paper's use of it
+
 ## Negative controls
-- [ ] a control for each of: sorry, unsafe, axioms, signatures, names, reader, grounding, lint
+- [ ] a control for each of: sorry, unsafe, axioms, signatures, names, reader, grounding, lint, build floor, imports, axiom allowlist
 - [ ] each mutation edits an existing declaration, never appends one
 - [ ] mutations target leaf modules, so a rebuild is seconds not minutes
 - [ ] restoration verified by hash

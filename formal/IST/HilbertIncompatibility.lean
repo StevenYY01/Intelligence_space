@@ -1,7 +1,7 @@
 /-
   IST/HilbertIncompatibility.lean
-  Theorem G.1: Hilbert Space Incompatibility
-  Corollary G.2: Quantum Computational Irreducibility
+  Proposition G.1 (Incompatibility with Linear Unitary Dynamics), Appendix G.3:
+  a unitary map cannot produce superlinear amplification of the norm.
 
   Level: B (P2 core theorem fully proved)
 -/

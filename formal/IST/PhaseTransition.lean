@@ -1,9 +1,10 @@
 /-
   # IST/PhaseTransition.lean
-  ## Theorem 1: Phase Transition at the Critical Threshold
+  ## Theorem 1 at zero drive: the undriven phase transition
 
-  **Paper reference**: Section 5.2, Theorem 1; Eq (25).
-  **Equations verified**: Eq (25) (phase transition dichotomy).
+  **Paper reference**: Section 7.1, Theorem 1(c), and the divergence of
+  Theorem 1(a) at zero drive, whose super-exponential rate is Proposition B.0
+  under Axiom III.3a.
   **Summary**: Proves that the critical threshold `i_c` induces a sharp phase
   transition: subcritical orbits (`||i_0|| < i_c`) converge to zero,
   while supercritical orbits (`||i_0|| > i_c`) diverge super-exponentially.
@@ -19,7 +20,8 @@
     `||i|| > 0`, using a cone scaling argument and proof by contradiction.
   - `orbitNorm_le_geometric`: geometric upper bound `||i^n|| <= ||i|| * rho_0^n`.
   - `thm1_undriven_subcritical`: convergence to 0 via squeeze theorem.
-  - `thm1_undriven_supercritical`: direct corollary of Proposition B.0.
+  - `thm1_undriven_supercritical`: direct corollary of Proposition B.0, and so
+    carries `[UnboundedRegime I]`.
 
   ### Level
   B -- fully machine-verified from abstract axioms, no sorry.
@@ -254,7 +256,7 @@ theorem orbitNorm_strictly_decreasing {I : Type*} [SelfActingCone I] (i₀ : I)
 
 /-- **Theorem 1(a)**: Subcritical convergence -- orbit norm tends to 0.
 
-    **Paper reference**: Section 5.2, Theorem 1 part (a); Eq (25).
+    **Paper reference**: Section 7.1, Theorem 1(c).
     **Proof strategy**: Squeeze theorem with lower bound `0 <= ||i^n||`
     and upper bound `||i^n|| <= ||i_0|| * rho_0^n`. Since `0 < rho_0 < 1`,
     the geometric sequence `rho_0^n -> 0`, and so does `||i^n||`.
@@ -273,16 +275,18 @@ theorem thm1_undriven_subcritical {I : Type*} [SelfActingCone I] (i₀ : I) (h :
 
 /-- **Theorem 1(b)**: Supercritical divergence -- super-exponential growth.
 
-    **Paper reference**: Section 5.2, Theorem 1 part (b); Eq (25).
+    **Paper reference**: Section 7.1, Theorem 1(a) at zero drive, at the rate of
+    Proposition B.0 under Axiom III.3a.
     **Proof strategy**: Direct application of Proposition B.0.
     **Key Mathlib4 API**: `Divergence.prop_B0`. -/
-theorem thm1_undriven_supercritical {I : Type*} [SelfActingCone I] (i₀ : I) (h : isSupercritical i₀) :
+theorem thm1_undriven_supercritical {I : Type*} [SelfActingCone I] [UnboundedRegime I] (i₀ : I)
+    (h : isSupercritical i₀) :
     SuperExponentialGrowth (orbitNorm i₀) :=
   Divergence.prop_B0 i₀ h
 
-/-- **Theorem 1 (Combined)**: The phase transition dichotomy.
+/-- **Theorem 1 at zero drive, both branches**: the phase transition dichotomy.
 
-    **Paper reference**: Section 5.2, Theorem 1; Eq (25).
+    **Paper reference**: Section 7.1, Theorem 1(a) and (c) at zero drive.
     **Statement**: For `||i_0|| != i_c`, either (a) `||i_0|| < i_c` implies
     `||i^n|| -> 0`, or (b) `||i_0|| > i_c` implies super-exponential growth.
     No intermediate behavior exists -- this is a sharp phase transition.
@@ -290,7 +294,7 @@ theorem thm1_undriven_supercritical {I : Type*} [SelfActingCone I] (i₀ : I) (h
 -- Carried in the signature, not used: the two branches are proved separately; neither needs the disequality. Exempted one declaration
 -- at a time so that a future unused hypothesis is still reported.
 @[nolint unusedArguments]
-theorem thm1_undriven_phase_transition {I : Type*} [SelfActingCone I] (i₀ : I)
+theorem thm1_undriven_phase_transition {I : Type*} [SelfActingCone I] [UnboundedRegime I] (i₀ : I)
     (_h_ne : PointedCone.norm i₀ ≠ (AxiomGroupIII.critThreshold (I := I))) :
     (isSubcritical i₀ → Filter.Tendsto (orbitNorm i₀) Filter.atTop (nhds 0)) ∧
     (isSupercritical i₀ → SuperExponentialGrowth (orbitNorm i₀)) :=

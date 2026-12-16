@@ -36,6 +36,12 @@ class AxiomGroupII (I : Type*) [AxiomGroupI I] where
   /-- Self-application: i ⊛ i = T_i(i). Axiom II.2. -/
   selfApp : I → I := fun i => T i i
 
+  /-- Axiom II.2 as an equation. The default above makes it hold by
+      definition; an instance that supplies its own self-application must
+      prove that it agrees with the self-action operator applied to the state
+      itself. Without this field the two could be chosen independently. -/
+  selfApp_eq : ∀ i : I, selfApp i = T i i := by intros; rfl
+
   /-- The operator norm of T_i.
       Defined as sup_{j≠0} ||T_i(j)|| / ||j||. -/
   opNorm : I → ℝ

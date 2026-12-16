@@ -1,7 +1,8 @@
 /-
   IST/Sustainment.lean
-  The sustainment function and the critical drive, paper v4.7, Eq (25a)-(25b),
-  together with the power-law ceiling of Corollary 7.2.
+  The sustainment function of Theorem 1, paper v4.75, Eq (28), together with
+  the power-law ceiling of Corollary 7.2. The critical drive, the supremum of
+  the sustainment function, is characterised as its peak in `Unimodal.lean`.
 -/
 import IST.MonotoneDynamics
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -9,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 
 namespace IST.Driven
 
-/-- Sustainment function, Eq (25a): `psi x = x * (1 - rho x)`. -/
+/-- Sustainment function, Eq (28): `psi x = x * (1 - rho x)`. -/
 noncomputable def psi (rho : ℝ → ℝ) (x : ℝ) : ℝ := x * (1 - rho x)
 
 /-- A point is fixed for the driven map exactly when the sustainment function

@@ -1,6 +1,6 @@
 /-
   IST/Consistency.lean
-  Consistency and non-triviality of the axiom system, paper v4.7, Section 9.
+  Consistency and non-triviality of the axiom system, paper v4.75, Section 9.
 
   A new axiom system invites two questions before any of its consequences are
   of interest. Is it satisfiable, or does it silently exclude every structure?

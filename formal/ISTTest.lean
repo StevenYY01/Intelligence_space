@@ -7,3 +7,4 @@
   not part of the development: a reader importing IST should not pay for them.
 -/
 import ISTTest.Reports
+import ISTTest.StatementFreeze

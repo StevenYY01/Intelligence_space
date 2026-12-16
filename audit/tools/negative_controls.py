@@ -59,7 +59,74 @@ CHECKS = {
     'gauge': 'verify_cmo_gauge.py, the gauge properties',
     'lint': 'lake lint, the standard linter suite',
     'paperversion': 'paper.py, that filename, running head and tag agree',
+    'buildfloor': 'check_build.py, the floor on the compilation-unit count',
+    'imports': 'check_build.py, that the root module imports every module',
+    'tracking': 'check_build.py, that every local import is one Lake rebuilds',
+    'references': 'checkrefs.py, bibliography and cross-references',
+    'figures': 'make_figures.py, the constants the figures rest on',
+    'axiomset': 'the environment check that the declared axioms are exactly '
+                'the allowed list, under lake test',
+    'numbering': 'checkrefs.py, that no number names two statements or two '
+                 'displayed equations',
+    'figurecounts': 'depgraph.py, that Figure 6 prints the counts the audit '
+                    'computes',
+    'coverage': 'equation_coverage.py, one row per displayed equation, its '
+                'evidence, and every equation the Lean sources cite listed',
+    'leanrefs': 'checkrefs.py, the references the Lean sources make to the '
+                'paper',
+    'pins': 'checkdecls.py, that every Table H.1 result has its footprint '
+            'and its signature pinned',
+    'docagree': 'checkdecls.py, that a docstring names the statement Table '
+                'H.1 lists it against',
+    'closure': 'the environment check that every axiom reachable from the '
+               'development is standard or allowed, under lake test',
+    'replay': 'replay_kernel.py, every module replayed through the kernel',
+    'scan': 'scan_source.py, every escape hatch recorded in audit/ESCAPES.md',
+    'freeze': 'StatementFreeze.lean, each theorem proves its frozen statement, '
+              'under lake test',
+    'vocabulary': 'StatementFreeze.lean, frozen statements use only the '
+                  'modules that state the axioms',
+    'freezeprint': 'StatementFreeze.lean, the printed frozen statements are pinned',
+    'junk': 'check_rigour.py, every partial operation in a principal statement '
+            'guarded',
+    'necessity': 'check_rigour.py, every hypothesis of a principal result has a '
+                 'status the proof term agrees with',
+    'definitions': 'check_rigour.py, every definition in a principal statement '
+                   'characterised',
+    'attempts': 'check_reasoning.py, every refuted attempt names a negation',
+    'dead': 'check_reasoning.py, every declaration serves a cited result, a '
+            'refutation or a recorded attempt',
 }
+
+# The principal results whose statements the rigour check reads: the numbered
+# theorems and propositions of the paper that Table H.1 lists.
+PRINCIPAL = ('IST.Driven.exists_fixed_point_Icc IST.Driven.no_fixed_point_of_drive_large '
+             'IST.thm1_undriven_phase_transition IST.Driven.sustained_lt_maximiser '
+             'IST.Explosion.orbitNorm_tendsto_atTop IST.Explosion.exceeds_any_multiple '
+             'IST.Explosion.ratio_tendsto_atTop IST.Explosion.outruns_every_geometric '
+             'IST.thm3_finite_alignment_window IST.thm4_dimensional_impossibility '
+             'IST.prop_6_1 IST.Divergence.prop_B0 IST.prop_B0b IST.prop_D1')
+RIGOUR = ('python3 tools/check_rigour.py --project formal --root IST '
+          '--table audit/RIGOUR.md --project-root IST --principal ' + PRINCIPAL)
+REASONING = ('python3 tools/check_reasoning.py --project formal --root IST '
+             '--attempts audit/ATTEMPTS.md --project-root IST --name-prefix IST '
+             '--cites formal/README.md audit/EQUATION_AUDIT.md audit/RIGOUR.md '
+             'audit/ATTEMPTS.md formal/AxiomReport.lean formal/SignatureReport.lean '
+             'formal/ISTTest/StatementFreeze.lean --floor 300')
+REPLAY_ALL = 'python3 tools/replay_kernel.py --project formal --root IST --floor 40'
+SCAN = ('python3 tools/scan_source.py --project formal --table audit/ESCAPES.md '
+        '--floor 40')
+# The module the soundness controls append to: a leaf that only the root
+# module imports, so a rebuild after the edit is one file and the root.
+HOST = os.path.join('formal', 'IST', 'IndependenceII4.lean')
+# The kernel-replay control replays the module it edits, not all forty-eight:
+# the property is the same, and the full replay takes eight minutes.
+REPLAY_HOST = ('python3 tools/replay_kernel.py --project formal '
+               '--root IST.IndependenceII4 --floor 1')
+
+# Checks that read compiled artifacts and do not build: a control that edits
+# Lean must build before the check runs, or the check reads the old tree.
+READS_COMPILED = {'signatures', 'axioms', 'lint', 'replay', 'dead'}
 
 
 def control(name, check, target, description, expect):
@@ -148,13 +215,24 @@ def find_in_lean(repo, pattern, flags=re.M):
 # ==========================================================================
 
 @control('sorry-in-place', 'sorry', 'lake test',
-         'replace an existing proof with an incomplete one',
-         expect=r'''declarations containing sorry|declaration uses .sorry''')
+         'replace an existing proof, the whole tactic block, with sorry',
+         expect=r'''declarations containing sorry: ''')
 def c_sorry(repo):
+    """Until v4.75 this edit wrote `:= by sorry` on the header line and left
+    the tactic block below it. Lean ends the block at `sorry` and reports the
+    next tactic as an unexpected command, so the module did not compile, and the
+    pattern then also accepted the compiler's own warning `declaration uses
+    sorry`. The control counted a parse error as a catch: the environment check
+    it was meant to test never ran. Found when the same check, on another
+    development, read no proof at all and a control there was caught for the
+    wrong reason. The whole block is now replaced, so the module compiles, and
+    only the environment check's message counts."""
     p, old, m = find_in_lean(repo, r'^(theorem \w+[^\n]*):=\s*by\n')
     if not p:
         return None, None, None
-    return p, old, old[:m.start()] + m.group(1) + ':= by sorry\n' + old[m.end():]
+    end = re.search(r'^\S', old[m.end():], re.M)
+    stop = m.end() + end.start() if end else len(old)
+    return p, old, old[:m.start()] + m.group(1) + ':= by\n  sorry\n\n' + old[stop:]
 
 
 @control('axiom-footprint', 'axioms', 'lake env lean AxiomReport.lean',
@@ -165,7 +243,12 @@ def c_axiom(repo):
     if not os.path.exists(p):
         return None, None, None
     old = read(p)
+    # A footprint wrapped over several lines puts the axiom on its own line;
+    # one that fits on a single line ends its list with it.
     new = sub_once(old, r'^( *)Quot\.sound(,?)\s*$', r'\1Quot.sound_nc\2')
+    if not new:
+        new = sub_once(old, r'(depends on axioms: \[[^\]\n]*)Quot\.sound\]',
+                       r'\1Quot.sound_nc]')
     return (p, old, new) if new else (None, None, None)
 
 
@@ -187,13 +270,26 @@ def c_signature(repo):
 
 
 @control('unsafe-declaration', 'unsafe', 'lake test',
-         'mark a declaration unsafe and confirm the environment check reports it',
-         expect=r'''unsafe declarations|invalid|unsafe''')
+         'mark unsafe a definition nothing else uses and confirm the '
+         'environment check reports it',
+         expect=r'''unsafe declarations''')
 def c_unsafe(repo):
-    p, old, m = find_in_lean(repo, r'^def (\w+)')
-    if not p:
-        return None, None, None
-    return p, old, old[:m.start()] + 'unsafe ' + old[m.start():]
+    """Lean rejects a safe declaration that uses an unsafe one. The first
+    version marked the first definition found, which other declarations use,
+    so the build failed before the environment check ran; its pattern also
+    accepted "invalid", and counted that compile error as a catch. A run of the
+    same control from a stricter template reported it caught for the wrong
+    reason. The definition must be one nothing else mentions."""
+    files = lean_files_by_cost(repo)
+    corpus = '\n'.join(read(f) for f in files)
+    for p in files:
+        old = read(p)
+        for m in re.finditer(r'^(noncomputable )?def (\w+)', old, re.M):
+            if len(re.findall(r'\b%s\b' % re.escape(m.group(2)), corpus)) == 1:
+                # `unsafe` follows `noncomputable` in Lean's modifier order
+                at = m.start() + len(m.group(1) or '')
+                return p, old, old[:at] + 'unsafe ' + old[at:]
+    return None, None, None
 
 
 @control('unused-hypothesis', 'lint', 'lake lint',
@@ -247,11 +343,18 @@ def c_lint(repo):
          'cited but absent',
          expect=r'''CITED BUT NOT FOUND''')
 def c_rename(repo):
-    for target in ('orbitNorm_eq_drivenOrbit', 'prop_6_1', 'thm1_driven_phase'):
-        p, old, m = find_in_lean(repo, r'\b%s\b' % re.escape(target))
-        if p:
-            return p, old, old.replace(target, target + '_nc')
-    return None, None, None
+    """Since v4.75 the check reads the compiled environment, so the renamed
+    declaration must compile and nothing may use it: the runner rebuilds
+    before the check, and a rename that broke a downstream proof would make
+    the control inapplicable rather than show anything. The result chosen is
+    cited by the paper and used by no other declaration."""
+    p = os.path.join(repo, 'formal', 'IST', 'DimensionalImpossibility.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'^theorem dimension_ratio_tendsto_zero\b',
+                   'theorem dimension_ratio_tendsto_zero_nc')
+    return (p, old, new) if new else (None, None, None)
 
 
 @control('unreadable-paper', 'reader', 'python3 tools/checkdecls.py',
@@ -316,7 +419,7 @@ def c_paperversion(repo):
          'python3 tools/depgraph.py /tmp/nc_edges.txt',
          'take the bridge out of the audit configuration and confirm the '
          'results reaching the axioms only through it are reported unconnected',
-         expect=r'''not connected|ungrounded|NOT CONNECTED''')
+         expect=r'''REACH THE AXIOMS NEITHER DIRECTLY NOR''')
 def c_bridge(repo):
     """The configuration is the set of scalar objects a bridge equation may
     identify with a quantity in the cone; emptying it removes every bridge.
@@ -346,7 +449,7 @@ def c_bridge(repo):
          'python3 tools/depgraph.py /tmp/nc_edges.txt',
          'drop an entry from the curated list of deliberate abstractions and '
          'confirm the audit reports it ungrounded',
-         expect=r'''not connected|ungrounded|NOT CONNECTED''')
+         expect=r'''REACH THE AXIOMS NEITHER DIRECTLY NOR''')
 def c_abstract(repo):
     p = os.path.join(repo, 'tools', 'depgraph.py')
     if not os.path.exists(p):
@@ -360,6 +463,328 @@ def c_abstract(repo):
         return None, None, None
     body = ''.join('#' + l + '\n' for l in m.group(0).rstrip('\n').split('\n'))
     return p, old, old[:m.start()] + body + old[m.end():]
+
+
+@control('lost-imports', 'buildfloor', 'python3 tools/check_build.py',
+         'strip the root module of its imports and confirm the build floor '
+         'reports a build that compiles almost nothing',
+         expect=r'''expected at least \d+''')
+def c_buildfloor(repo):
+    """The historical failure: a root module that lost its imports built
+    successfully while compiling almost nothing, and reached main."""
+    p = os.path.join(repo, 'formal', 'IST.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new, n = re.subn(r'^import IST\.', '-- import IST.', old, flags=re.M)
+    return (p, old, new) if n else (None, None, None)
+
+
+@control('unimported-module', 'imports', 'python3 tools/check_build.py',
+         'drop one import from the root module and confirm the import count '
+         'reports a module the build no longer covers',
+         expect=r'''imports \d+ of \d+ modules''')
+def c_imports(repo):
+    """One lost import leaves the job count far above the floor, so the floor
+    cannot see it; only the count of imports against files can."""
+    p = os.path.join(repo, 'formal', 'IST.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    lines = re.findall(r'^import IST\.[^\n]*\n', old, re.M)
+    if not lines:
+        return None, None, None
+    last = lines[-1]
+    i = old.rindex(last)
+    return p, old, old[:i] + '-- ' + last + old[i + len(last):]
+
+
+@control('untracked-root-import', 'tracking', 'python3 tools/check_build.py',
+         'give the main library a glob that selects the submodules of IST but '
+         'not IST itself, and confirm the import of IST by the test library is '
+         'reported as untracked',
+         expect=r'''ISTTest/[A-Za-z]+\.lean imports IST\s''')
+def c_tracking(repo):
+    """Found on another development, where `lake test` passed with a sorry in
+    the source: the test library imported a root module its glob excluded."""
+    p = os.path.join(repo, 'formal', 'lakefile.toml')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'^\[\[lean_lib\]\]\nname = "IST"\n',
+                   '[[lean_lib]]\nname = "IST"\nglobs = ["IST.+"]\n')
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('undeclared-axiom', 'axiomset', 'lake test',
+         'rename a declared axiom so that the set of declared axioms no longer '
+         'matches the allowed list, and confirm the environment check objects',
+         expect=r'''declared axioms differ''')
+def c_axiomset(repo):
+    """Renaming leaves an axiom the list does not allow and removes one it
+    names, which is what adding an axiom anywhere looks like to the check.
+    The axiom chosen is one no declaration uses, so the tree still compiles."""
+    p = os.path.join(repo, 'formal', 'IST', 'ConcreteModels', 'MatrixModel.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'^axiom matrix_invisibility\b', 'axiom matrix_invisibility_nc')
+    return (p, old, new) if new else (None, None, None)
+
+
+def paper_with_document(repo, edit):
+    """The single paper, with `edit` applied to the text of
+    word/document.xml, as the triple a control returns. When there is not
+    exactly one paper, or the edit changes nothing, the control cannot be
+    applied and says so rather than passing."""
+    import glob as _glob
+    found = sorted(_glob.glob(os.path.join(repo, 'paper',
+                                           'intelligence_space_v4_*.docx')))
+    if len(found) != 1:
+        return None, None, None
+    p = found[0]
+    old = open(p, 'rb').read()
+    with zipfile.ZipFile(io.BytesIO(old)) as z:
+        names = z.namelist()
+        data = {n: z.read(n) for n in names}
+    text = data['word/document.xml'].decode('utf-8')
+    new_text = edit(text)
+    if new_text == text:
+        return None, None, None
+    data['word/document.xml'] = new_text.encode('utf-8')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        for n in names:
+            z.writestr(n, data[n])
+    return p, old, buf.getvalue()
+
+
+@control('dangling-citation', 'references', 'python3 tools/checkrefs.py',
+         'renumber one citation in the paper past the end of the reference '
+         'list and confirm the check reports it',
+         expect=r'''CITED BUT NOT LISTED''')
+def c_references(repo):
+    return paper_with_document(
+        repo, lambda text: re.sub(r'\[(\d{1,2})\]', '[99]', text, count=1))
+
+
+@control('duplicate-statement-number', 'numbering', 'python3 tools/checkrefs.py',
+         'give the Gauge Trilemma the number of the proposition after it and '
+         'confirm the check reports the number as naming two statements',
+         expect=r'''STATEMENT NUMBERED TWICE \(1\): Proposition 8\.4''')
+def c_statement_numbers(repo):
+    return paper_with_document(
+        repo, lambda text: re.sub(r'(<w:t[^>]*>)Proposition 8\.3 \(Gauge Trilemma\)',
+                                  r'\1Proposition 8.4 (Gauge Trilemma)', text, count=1))
+
+
+@control('duplicate-equation-number', 'numbering', 'python3 tools/checkrefs.py',
+         'give the first displayed equation the number of the second and '
+         'confirm the check reports the number as used twice',
+         expect=r'''EQUATION NUMBERED TWICE \(1\): 2\b''')
+def c_equation_numbers(repo):
+    return paper_with_document(
+        repo, lambda text: text.replace('<w:t>(1)</w:t>', '<w:t>(2)</w:t>', 1))
+
+
+@control('figure-count-drift', 'figurecounts',
+         'python3 tools/depgraph.py /tmp/nc_edges.txt',
+         'add one to the direct count Figure 6 prints and confirm the audit '
+         'reports the disagreement',
+         expect=r'''FIGURE 6 COUNTS DISAGREE WITH THE AUDIT''')
+def c_figure_counts(repo):
+    p = os.path.join(repo, 'verification', 'make_figures.py')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    m = re.search(r'FIGURE_6_COUNTS = \{"direct": (\d+),', old)
+    if not m:
+        return None, None, None
+    new = old.replace(m.group(0), 'FIGURE_6_COUNTS = {"direct": %d,' % (int(m.group(1)) + 1), 1)
+    return p, old, new
+
+
+@control('missing-bridge-equation', 'grounding',
+         'python3 tools/depgraph.py /tmp/nc_edges.txt',
+         'rename a listed bridge equation in the audit configuration and confirm '
+         'the audit names it as missing',
+         expect=r'''BRIDGE EQUATION MISSING''')
+def c_bridge_equation(repo):
+    """A bridge equation that no longer resolves would otherwise ground nothing
+    silently; the floor in the audit names it."""
+    p = os.path.join(repo, 'tools', 'depgraph.py')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'"IST\.coneDrivenOrbit_norm_eq_drivenOrbit":',
+                   '"IST.coneDrivenOrbit_norm_eq_drivenOrbit_nc":')
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('wrong-model-constant', 'figures',
+         'python3 verification/make_figures.py --outdir /tmp/nc_figures',
+         'change the self-action exponent of the figures and confirm the '
+         'constants they rest on no longer match the paper',
+         expect=r'''no longer gives the constants''')
+def c_figures(repo):
+    p = os.path.join(repo, 'verification', 'make_figures.py')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'^ALPHA = 0\.5\b', 'ALPHA = 0.6')
+    return (p, old, new) if new else (None, None, None)
+
+
+# ==========================================================================
+# The equation record, the Lean references, the pins
+# ==========================================================================
+
+def audit_record(repo, edit):
+    """EQUATION_AUDIT.md with `edit` applied, as the triple a control
+    returns, or no control when the edit changes nothing."""
+    p = os.path.join(repo, 'audit', 'EQUATION_AUDIT.md')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = edit(old)
+    return (p, old, new) if new and new != old else (None, None, None)
+
+
+def lean_file_edit(repo, rel, pattern, replacement):
+    p = os.path.join(repo, 'formal', rel)
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, pattern, replacement)
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('coverage-missing-row', 'coverage',
+         'python3 audit/tools/equation_coverage.py',
+         'delete the row of a displayed equation from the record and confirm '
+         'the equation is reported as having none',
+         expect=r'''\(D\.2\) NO ROW''')
+def c_coverage_row(repo):
+    return audit_record(repo, lambda t: sub_once(t, r'^\| \(D\.2\) \|.*\n', ''))
+
+
+@control('coverage-unresolved-declaration', 'coverage',
+         'python3 audit/tools/equation_coverage.py',
+         'put a declaration of the record in the wrong namespace and confirm it '
+         'is reported as not resolving',
+         expect=r'''DECLARATION DOES NOT RESOLVE: IST\.Divergence\.dimension_ratio_tendsto_zero''')
+def c_coverage_resolve(repo):
+    return audit_record(repo, lambda t: sub_once(
+        t, r'`IST\.dimension_ratio_tendsto_zero`', '`IST.Divergence.dimension_ratio_tendsto_zero`'))
+
+
+@control('coverage-numerical-label', 'coverage',
+         'python3 audit/tools/equation_coverage.py',
+         'name an arithmetic check that does not exist as the evidence of a '
+         'numerical row and confirm it is reported',
+         expect=r'''NUMERICAL CHECK '\(63\)' IS NOT REPORTED AS PASSED''')
+def c_coverage_numerical(repo):
+    return audit_record(repo, lambda t: sub_once(
+        t, r'(\| \(62\) \|.*?audit_arithmetic\.py )`\(62\)`', r'\1`(63)`'))
+
+
+@control('coverage-empty-display', 'coverage',
+         'python3 audit/tools/equation_coverage.py',
+         'replace the mathematics of a numbered display by an end-of-proof '
+         'mark, as (F.1) was until v4.75, and confirm it is reported',
+         expect=r'''\(E\.2\) NUMBERS NO EQUATION''')
+def c_coverage_empty(repo):
+    def edit(text):
+        for para in re.findall(r'<w:p\b.*?</w:p>', text, re.S):
+            if '<w:t>(E.2)</w:t>' in para and '<m:oMath' in para:
+                emptied = re.sub(r'<m:oMath\b.*?</m:oMath>',
+                                 '<m:oMath><m:r><m:t>\u25ab</m:t></m:r></m:oMath>',
+                                 para, count=1, flags=re.S)
+                return text.replace(para, emptied, 1)
+        return text
+    return paper_with_document(repo, edit)
+
+
+@control('coverage-stale-docstring', 'coverage',
+         'python3 audit/tools/equation_coverage.py',
+         'give the docstring of Theorem 4 the equation number it carried in '
+         'v4.7 and confirm the record reports the citation as unlisted',
+         expect=r'''thm4_dimensional_impossibility CITES \(33\) IN ITS DOCSTRING''')
+def c_coverage_docstring(repo):
+    return lean_file_edit(repo, os.path.join('IST', 'DimensionalImpossibility.lean'),
+                          r'(\*\*Paper reference\*\*: Section 8\.4, Theorem 4; )Eq \(38\)\.',
+                          r'\1Eq (33).')
+
+
+@control('lean-ref-missing-section', 'leanrefs', 'python3 tools/checkrefs.py',
+         'cite in a Lean header the section the cascade had in v4.7 and '
+         'confirm the reference is reported',
+         expect=r'''Stage1\.lean:\d+\s+Section 5\.1 does not exist''')
+def c_leanref_section(repo):
+    return lean_file_edit(repo, os.path.join('IST', 'Cascade', 'Stage1.lean'),
+                          r'Section 4\.3 \(Amplification Cascade\)',
+                          'Section 5.1 (Amplification Cascade)')
+
+
+@control('lean-ref-wrong-section', 'leanrefs', 'python3 tools/checkrefs.py',
+         'place Theorem 3 in a section that exists but is not its own, and '
+         'confirm the reference is reported',
+         expect=r'''Theorem 3 is in Section 8\.3, cited as in Section 7\.1''')
+def c_leanref_place(repo):
+    return lean_file_edit(repo, 'IST/AlignmentWindow.lean',
+                          r'\*\*Paper reference\*\*: Section 8\.3, Theorem 3\.',
+                          '**Paper reference**: Section 7.1, Theorem 3.')
+
+
+@control('names-wrong-namespace', 'names', 'python3 tools/checkdecls.py',
+         'drop the namespace of a name the paper cites, which the suffix match '
+         'of v4.74 accepted, and confirm it is reported as not found',
+         expect=r'''CITED BUT NOT FOUND.*IST\.prop_B0\b''')
+def c_names_namespace(repo):
+    return paper_with_document(
+        repo, lambda text: text.replace('IST.Divergence.prop_B0<', 'IST.prop_B0<', 1))
+
+
+@control('signature-pin-missing', 'pins', 'python3 tools/checkdecls.py',
+         'remove the signature pin of a result Table H.1 cites and confirm it '
+         'is reported',
+         expect=r'''WITHOUT A PINNED SIGNATURE.*IST\.dimension_ratio_tendsto_zero''')
+def c_pins(repo):
+    p = os.path.join(repo, 'formal', 'SignatureReport.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'/--\ninfo: @IST\.dimension_ratio_tendsto_zero .*?-/\n#guard_msgs in\n'
+                        r'#check @IST\.dimension_ratio_tendsto_zero\n', '', re.S)
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('docstring-other-statement', 'docagree', 'python3 tools/checkdecls.py',
+         'document Theorem 4 as Theorem 3, as the development did until v4.75, '
+         'and confirm the disagreement with Table H.1 is reported',
+         expect=r'''DOCSTRING AND TABLE H\.1 NAME DIFFERENT STATEMENTS.*thm4_dimensional_impossibility''')
+def c_docagree(repo):
+    p = os.path.join(repo, 'formal', 'IST', 'DimensionalImpossibility.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'/-- \*\*Theorem 4\*\*: Dimensional impossibility',
+                   '/-- **Theorem 3**: Dimensional impossibility')
+    new = new and sub_once(new, r'Section 8\.4, Theorem 4; Eq \(38\)',
+                           'Section 8.4, Theorem 3; Eq (38)')
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('regime-in-instance-argument', 'signatures',
+         'lake env lean SignatureReport.lean',
+         'make Theorem 3 assume the unbounded regime through an instance '
+         'argument, which the axiom footprint cannot see, and confirm the '
+         'signature pin objects',
+         expect=r'''Docstring on .#guard_msgs. does not match.*thm3_finite_alignment_window''')
+def c_regime(repo):
+    return lean_file_edit(repo, 'IST/AlignmentWindow.lean',
+                          r'^theorem thm3_finite_alignment_window \{I : Type\*\} \[SelfActingCone I\]',
+                          'theorem thm3_finite_alignment_window {I : Type*} [SelfActingCone I] [UnboundedRegime I]')
 
 
 # ==========================================================================
@@ -404,8 +829,10 @@ def c_tol(repo):
 @control('wrong-threshold', 'window', 'python3 verification/window.py',
          'change the comprehensibility threshold and confirm the tables no '
          'longer reproduce',
-         expect=r'''no longer reproduce|Section 10\.3''')
+         expect=r'''row\(s\) no longer reproduce Section 10\.3''')
 def c_window(repo):
+    # The pattern once also accepted `Section 10.3` alone, which a passing run
+    # prints ("All 5 rows reproduce Section 10.3."), so any failure counted.
     p = os.path.join(repo, 'verification', 'window.py')
     if not os.path.exists(p):
         return None, None, None
@@ -428,6 +855,191 @@ def c_gauge(repo):
                    r'return np\.exp\(np\.sum\(g \* np\.log\(v\), axis=-1\)\)',
                    'return np.exp(np.sum(g * np.log(v), axis=-1)) + 0.01')
     return (p, old, new) if new else (None, None, None)
+
+
+# ==========================================================================
+# Soundness: what the kernel was asked to trust
+# ==========================================================================
+
+def append_to_host(repo, text):
+    """Append declarations at the end of the host module, after its namespace.
+
+    The first rule of this suite is to edit existing code, because an appended
+    declaration once landed outside a namespace and escaped a check that
+    filtered by prefix. These controls append on purpose: their property is
+    about a declaration nothing cites, and the place outside the namespace is
+    the hard case for a check, which now filters by the module of origin."""
+    p = os.path.join(repo, HOST)
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    return p, old, old.rstrip('\n') + '\n\n' + text
+
+
+@control('native-decide', 'closure', 'lake test',
+         'prove a fact by native_decide, which adds an axiom trusting the '
+         'compiler, and confirm the closure check reports it with its chain',
+         expect=r'''axioms reachable from the checked code that are not allowed: .*nc_native''')
+def c_native(repo):
+    """On this toolchain the axiom is internal, `nc_native._native.native_decide.ax_1_1`;
+    a check that skips internal names passes it. The declared-axiom check
+    fails too, since the axiom is declared in this module; the pattern names
+    the closure check's message."""
+    return append_to_host(repo, 'theorem nc_native : (2 : ℕ) + 2 = 4 := by native_decide\n')
+
+
+@control('trust-compiler', 'closure', 'lake test',
+         'make a theorem rest on the core axiom Lean.trustCompiler and confirm '
+         'the closure check reports it with its chain',
+         expect=r'''not allowed: \[Lean\.trustCompiler\].*nc_trust → Lean\.trustCompiler''')
+def c_trust(repo):
+    """No footprint pin sees this axiom, since nothing cites the theorem, and
+    the declared-axiom check does not, since the axiom is Lean's own."""
+    return append_to_host(repo, 'theorem nc_trust : True := Lean.trustCompiler\n')
+
+
+@control('kernel-bypass', 'replay', REPLAY_HOST,
+         'add a proof of False that skips the kernel, which every environment '
+         'check and pin accepts, and confirm the kernel replay rejects it',
+         expect=r'''KERNEL REPLAY FAILED: IST\.IndependenceII4''')
+def c_bypass(repo):
+    return append_to_host(repo, (
+        'set_option debug.skipKernelTC true in\n'
+        'run_cmd Lean.Elab.Command.liftCoreM (Lean.addDecl (Lean.Declaration.thmDecl '
+        '{ name := `nc_bogus, levelParams := [], type := Lean.mkConst ``False, '
+        'value := Lean.mkConst ``True.intro }))\n'))
+
+
+@control('escape-hatch', 'scan', SCAN,
+         'put set_option debug.skipKernelTC, spelled as people write it, before '
+         'an existing theorem and confirm the source scan reports it',
+         expect=r'''UNRECORDED ESCAPE HATCH: IST/IndependenceII4\.lean uses .skipKernelTC.''')
+def c_scan(repo):
+    p = os.path.join(repo, HOST)
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'^(theorem spectral_attainment_not_automatic )',
+                   'set_option debug.skipKernelTC true in\n\\1')
+    return (p, old, new) if new else (None, None, None)
+
+
+# ==========================================================================
+# The statement freeze
+# ==========================================================================
+
+def statements_edit(repo, pattern, replacement):
+    p = os.path.join(repo, 'formal', 'IST', 'Statements.lean')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, pattern, replacement)
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('frozen-statement-changed', 'freeze', 'lake test',
+         'add a disjunct to the frozen statement of Theorem 4 without touching '
+         'the theorem, and confirm the theorem is reported as not proving it',
+         expect=r'''THEOREM IST\.thm4_dimensional_impossibility DOES NOT PROVE ITS FROZEN STATEMENT IST\.Statements\.Theorem4''')
+def c_freeze(repo):
+    return statements_edit(repo, r'(HasDimensionGeneration\.activeDimCount iH > M)$',
+                           r'\1 ∨ (1 : ℕ) = 2')
+
+
+@control('frozen-vocabulary', 'vocabulary', 'lake test',
+         'make a frozen statement use a definition from outside the modules that '
+         'state the axioms, and confirm it is reported',
+         expect=r'''FROZEN STATEMENT IST\.Statements\.RegimesExclusive USES IST\.Driven\.psi FROM IST\.Sustainment, OUTSIDE ITS VOCABULARY''')
+def c_vocabulary(repo):
+    p, old, new = statements_edit(repo, r'^import IST\.DimensionGeneration$',
+                                  'import IST.DimensionGeneration\nimport IST.Sustainment')
+    if p is None:
+        return None, None, None
+    new2 = sub_once(new, r'\[SaturatingRegime I\], False$',
+                    '[SaturatingRegime I], False ∧ IST.Driven.psi = IST.Driven.psi')
+    return (p, old, new2) if new2 else (None, None, None)
+
+
+@control('frozen-text-changed', 'freezeprint', 'lake test',
+         'rename a bound variable of a frozen statement, which leaves the proof '
+         'valid, and confirm the printed-statement pin objects',
+         expect=r'''StatementFreeze\.lean:\d+:\d+:.*Docstring on .#guard_msgs. does not match''')
+def c_freezeprint(repo):
+    return statements_edit(repo,
+                           r'\(i : I\), isSupercritical i →\n    Tendsto \(orbitNorm i\) atTop atTop',
+                           '(j : I), isSupercritical j →\n    Tendsto (orbitNorm j) atTop atTop')
+
+
+# ==========================================================================
+# Mathematical rigour: junk values, necessity, definitions
+# ==========================================================================
+
+def audit_edit(repo, name, pattern, replacement):
+    p = os.path.join(repo, 'audit', name)
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, pattern, replacement)
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('junk-unguarded', 'junk', RIGOUR,
+         'delete the guard of the division in IST.Explosion.ratio_tendsto_atTop and '
+         'confirm the partial operation is reported',
+         expect=r'''PARTIAL OPERATION WITH NO GUARD: IST\.Explosion\.ratio_tendsto_atTop uses HDiv\.hDiv on Real''')
+def c_junk(repo):
+    return audit_edit(repo, 'RIGOUR.md',
+                      r'^\| `IST\.Explosion\.ratio_tendsto_atTop` \| `HDiv\.hDiv` .*\n', '')
+
+
+@control('necessity-unused', 'necessity', RIGOUR,
+         'record as necessary a hypothesis the proof of Proposition D.1 does not '
+         'use, and confirm the proof term contradicts the record',
+         expect=r'''HYPOTHESIS h_sup OF IST\.prop_D1 IS UNUSED IN ITS PROOF''')
+def c_necessity_unused(repo):
+    return audit_edit(repo, 'RIGOUR.md',
+                      r'^(\| `IST\.prop_D1` \| `h_sup` \| )unnecessary( \|)',
+                      r'\1necessary\2')
+
+
+@control('necessity-positive-counterexample', 'necessity', RIGOUR,
+         'cite a positive theorem as the counterexample to dropping the regime '
+         'hypothesis of Proposition B.0, and confirm it is reported',
+         expect=r'''COUNTEREXAMPLE IS NOT A NEGATION: IST\.Divergence\.prop_B0, \[IST\.UnboundedRegime I\]''')
+def c_necessity_positive(repo):
+    return audit_edit(repo, 'RIGOUR.md',
+                      r'^(\| `IST\.Divergence\.prop_B0` \| `\[IST\.UnboundedRegime I\]` \| necessary \| )[^|]*(\|)',
+                      r'\1`IST.prop_B0b` \2')
+
+
+@control('definition-uncharacterised', 'definitions', RIGOUR,
+         'delete the row of the definition Proposition D.1 is stated with, and '
+         'confirm it is reported',
+         expect=r'''DEFINITION IN A PRINCIPAL STATEMENT WITH NO ROW: IST\.unconstrainedDoF''')
+def c_definitions(repo):
+    return audit_edit(repo, 'RIGOUR.md', r'^\| `IST\.unconstrainedDoF` \| `IST\.prop_D1` .*\n', '')
+
+
+# ==========================================================================
+# The reasoning record
+# ==========================================================================
+
+@control('refuted-without-negation', 'attempts', REASONING,
+         'cite the corrected constant instead of the counterexample as the '
+         'refutation of K = 1 + η, and confirm it is reported',
+         expect=r'''ATTEMPT I3 IS RECORDED AS REFUTED BUT NAMES NO THEOREM WHOSE STATEMENT IS A NEGATION''')
+def c_attempts(repo):
+    return audit_edit(repo, 'ATTEMPTS.md',
+                      r'^(\| I3 \|[^|]*\|[^|]*\| refuted \| )`IST\.qdist_triangle_fails_one_plus_eta`',
+                      r'\1`IST.qdist_quasi_triangle`')
+
+
+@control('dead-declaration', 'dead', REASONING,
+         'leave a lemma that no cited result or recorded attempt uses, and '
+         'confirm it is reported as dead',
+         expect=r'''DEAD DECLARATION: nc_dead''')
+def c_dead(repo):
+    return append_to_host(repo, 'theorem nc_dead : (1 : ℕ) = 1 := rfl\n')
 
 
 # ==========================================================================
@@ -481,7 +1093,25 @@ def main():
     # rather than after an hour of Lean rebuilds.
     ordered = sorted(CONTROLS, key=lambda c: c['target'].startswith('lake'))
     if args.fast:
-        ordered = [c for c in ordered if not c['target'].startswith('lake')]
+        # The kernel-replay control builds and replays Lean, as long as a
+        # rebuilding control; it is left to the full run with them.
+        ordered = [c for c in ordered
+                   if not c['target'].startswith('lake') and c['check'] != 'replay']
+
+    # The grounding audit reads edges the compiler emits, and it must read
+    # them from the unmodified tree of this run: generate them once, before
+    # anything is touched. A file left by an earlier run is not evidence about
+    # this tree. One run started without the Lean toolchain on the path left
+    # an empty file, and the next run, which reused any file that existed,
+    # reported the grounding check as already failing and its three controls
+    # as void.
+    if any(c['check'] == 'grounding' for c in ordered
+           if not args.only or c['name'] == args.only):
+        code, out = run('lake env lean DepGraph.lean > /tmp/nc_edges.txt',
+                        os.path.join(repo, 'formal'))
+        if code != 0 or os.path.getsize('/tmp/nc_edges.txt') == 0:
+            raise SystemExit('could not generate the dependency edges '
+                             '(exit %d):\n%s' % (code, out))
 
     for c in ordered:
         if args.only and c['name'] != args.only:
@@ -506,12 +1136,6 @@ def main():
         inapplicable = False
         cwd = os.path.join(repo, 'formal') if c['target'].startswith('lake') else repo
 
-        # The grounding audit reads edges the compiler emits, and it must read
-        # them from an unmodified tree; generate them before anything is
-        # touched rather than after.
-        if c['check'] == 'grounding' and not os.path.exists('/tmp/nc_edges.txt'):
-            run('lake env lean DepGraph.lean > /tmp/nc_edges.txt',
-                os.path.join(repo, 'formal'))
 
         # Does the check pass before anything is broken? A control against a
         # check that already fails proves nothing, and the way a tree comes to
@@ -534,7 +1158,12 @@ def main():
 
         try:
             write(path, new)
-            if c['check'] in ('signatures', 'axioms', 'lint'):
+            # The checks that read the compiled environment see a source edit
+            # only after a build. The name check became one of them in v4.75,
+            # and its control then passed silently against the stale build:
+            # the first full run after the change reported it not caught.
+            if c['check'] in READS_COMPILED or \
+                    (c['check'] in ('docagree', 'coverage', 'names') and path.endswith('.lean')):
                 # None of these three targets builds. `lake env lean X.lean`
                 # elaborates one file against whatever is already compiled,
                 # and `lake lint` lints the compiled environment without
@@ -559,12 +1188,14 @@ def main():
         finally:
             write(path, old)
             assert sha(path) == before, 'FAILED TO RESTORE %s' % path
-            if c['target'].startswith('lake') or path.endswith('.lean'):
+            if c['target'].startswith('lake') or path.endswith('.lean') or \
+                    os.path.basename(path).startswith('lakefile'):
                 # Restoring the source is not restoring the state: a mutation
                 # that fails to compile leaves the module's compiled artifact
                 # missing, and the next check then fails because the artifact
                 # is absent rather than because anything is wrong. That
                 # happened twice in this suite before the rebuild was added.
+                # A lakefile mutation changes what the build produced.
                 run('lake build', os.path.join(repo, 'formal'))
 
         if inapplicable:
@@ -606,10 +1237,19 @@ def main():
     print('could not apply   : %d' % sum(1 for r in results if r[2] is None))
 
     exercised = {r[1] for r in ran if r[2] == 'ok'}
-    unverified = sorted(set(CHECKS) - exercised)
+    # Under --fast the Lean controls are skipped by request, so the checks only
+    # they exercise are out of scope for this run rather than unverified. The
+    # run says which checks it left out, so a fast run is never mistaken for a
+    # full one.
+    in_scope = {c['check'] for c in ordered} if args.fast else set(CHECKS)
+    if args.fast:
+        skipped = sorted(set(CHECKS) - in_scope)
+        if skipped:
+            print('checks left to the full run: %s' % ', '.join(skipped))
+    unverified = sorted(in_scope - exercised)
     if unverified:
         print()
-        print('CHECKS NOT SHOWN TO WORK (%d of %d):' % (len(unverified), len(CHECKS)))
+        print('CHECKS NOT SHOWN TO WORK (%d of %d):' % (len(unverified), len(in_scope)))
         for k in unverified:
             print('   %-12s %s' % (k, CHECKS[k]))
     if wrong:

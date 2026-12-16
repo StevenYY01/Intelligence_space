@@ -64,10 +64,10 @@ structure MatrixParams where
   hβ_lt : β < 1
 
 /-- Positive definite symmetric matrices over R.
-    Eq (51): L = Sym_d++(R) = {A in R^{d x d} : A^T = A, A succ 0}. -/
+    Eq (56): L = Sym_d++(R) = {A in R^{d x d} : A^T = A, A succ 0}. -/
 def PosDef (n : ℕ) := {A : Matrix (Fin n) (Fin n) ℝ // A.PosDef}
 
-/-- Eq (52): Gauge function = operator norm = largest eigenvalue.
+/-- Eq (57): Gauge function = operator norm = largest eigenvalue.
     ||A|| = ||A||_op = mu_max(A).
     Defined via Mathlib4 spectral theory: eigenvalues returns eigenvalues
     indexed by n, and we take the supremum over Fin n using Finset.sup'.
@@ -89,7 +89,7 @@ theorem posDef_isStrictlyPositive {n : ℕ} (A : PosDef n) :
     IsStrictlyPositive A.val :=
   A.property.isStrictlyPositive
 
-/-- Eq (53): Matrix power via spectral decomposition.
+/-- Eq (58): Matrix power via spectral decomposition.
     A^alpha = U diag(mu_1^alpha, ..., mu_d^alpha) U^T.
     Defined concretely via CFC.rpow, which implements real powers through
     the continuous functional calculus for Hermitian matrices:
@@ -130,7 +130,7 @@ theorem posDef_congruence {n : ℕ} {B S : Matrix (Fin n) (Fin n) ℝ}
   exact hB.mul_mul_conjTranspose_same
     (Matrix.vecMul_injective_iff_isUnit.mpr hS.isUnit)
 
-/-- Eq (54): Congruence action. T_A(B) = A^{alpha/2} B A^{alpha/2}.
+/-- Eq (59): Congruence action. T_A(B) = A^{alpha/2} B A^{alpha/2}.
     Preserves positive definiteness because A^{alpha/2} is PosDef (by rpow_posDef),
     and S * B * S is PosDef when both S and B are PosDef (by posDef_congruence).
     Concretely defined via CFC.rpow for the half-power. -/
@@ -142,7 +142,7 @@ noncomputable def congruenceAction {n : ℕ} (A B : PosDef n) (α : ℝ) : PosDe
 theorem congruenceAction_val {n : ℕ} (A B : PosDef n) (α : ℝ) :
     (congruenceAction A B α).val = A.val ^ (α / 2) * B.val * (A.val ^ (α / 2)) := rfl
 
-/-- Eq (55): Self-application. A star A = A^{1+alpha}.
+/-- Eq (60): Self-application. A star A = A^{1+alpha}.
     A^{alpha/2} * A * A^{alpha/2} = A^{1+alpha}.
     Proof works from the right-hand side using rpow_add:
       A^{1+alpha} = A^{(alpha/2 + (1 + alpha/2))} (arithmetic)
@@ -192,7 +192,7 @@ theorem matrixPower_matrixPower {n : ℕ} (A : PosDef n) (x y : ℝ) (hx : x ≠
   show (A.val ^ x) ^ y = A.val ^ (x * y)
   exact CFC.rpow_rpow A.val x y hx (posDef_isStrictlyPositive A)
 
-/-- Eq (56): Iterates. A^{star n} = A^{(1+alpha)^n}.
+/-- Eq (61): Iterates. A^{star n} = A^{(1+alpha)^n}.
     By induction on k using selfApp_eq at each step.
     Base case: A^{star 0} = A = A^{(1+alpha)^0} = A^1.
     Inductive step: A^{star (k+1)} = selfApp(A^{star k})
@@ -218,7 +218,7 @@ theorem iterate_eq {n : ℕ} (A : PosDef n) (α : ℝ) (hα : α > 0) (k : ℕ) 
     have hexp_ne : (1 + α) ^ k ≠ 0 := by positivity
     rw [matrixPower_matrixPower A _ _ hexp_ne, pow_succ]
 
-/-- AXIOM: Eq (57): Norm trajectory. ||A^{star n}||_F = mu_max(A)^{(1+alpha)^n}.
+/-- AXIOM: Eq (62): Norm trajectory. ||A^{star n}||_F = mu_max(A)^{(1+alpha)^n}.
     The largest eigenvalue of the k-th iterate equals mu_max(A) raised to
     the power (1+alpha)^k. Follows from iterate_eq and the spectral mapping
     theorem mu_max(A^s) = mu_max(A)^s for s > 0.
@@ -229,7 +229,7 @@ axiom norm_trajectory {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (hα : α >
     maxEigenvalue (IST.selfIterate (matrixSelfApp α) k A) =
       maxEigenvalue A ^ ((1 + α) ^ k)
 
-/-- Eq (58): Operator norm. ||T_A||_op = mu_max(A)^alpha.
+/-- Eq (63): Operator norm. ||T_A||_op = mu_max(A)^alpha.
     Definitionally true since congruenceOpNorm is defined as mu_max(A)^alpha. -/
 -- Carried in the signature, not used: definitional; the positivity is not needed. Exempted one declaration
 -- at a time so that a future unused hypothesis is still reported.
@@ -238,7 +238,7 @@ theorem opNorm_eq {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (_hα : α > 0)
     congruenceOpNorm A α = maxEigenvalue A ^ α := by
   rfl
 
-/-- Eq (59): Critical surface. rho(T_A) = 1 iff mu_max(A) = 1.
+/-- Eq (64): Critical surface. rho(T_A) = 1 iff mu_max(A) = 1.
     Since rho(T_A) = ||T_A||_op = mu_max(A)^alpha and alpha > 0,
     we have mu_max(A)^alpha = 1 iff mu_max(A) = 1.
     Proof: for x > 0 and alpha > 0, x^alpha = 1 iff x = 1. -/
@@ -251,7 +251,7 @@ theorem critical_surface {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (hα : �
   · intro h
     rw [h, Real.one_rpow]
 
-/-- Eq (60): Uhlmann-Jozsa fidelity as comparability functional.
+/-- Eq (65): Uhlmann-Jozsa fidelity as comparability functional.
     F(A,B) = tr(sqrt(A^{1/2} B A^{1/2})) / (tr A * tr B).
     Axiomatized because computing the trace of a matrix square root
     in closed form requires additional spectral theory beyond what is
@@ -259,7 +259,7 @@ theorem critical_surface {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (hα : �
     quantity in quantum information theory (Uhlmann 1976, Jozsa 1994). -/
 axiom uhlmannFidelity {n : ℕ} (A B : PosDef n) : ℝ
 
-/-- AXIOM: Eq (61): Comparability decay for matrix model.
+/-- AXIOM: Eq (66): Comparability decay for matrix model.
     F(B, A_k) -> 0 as k -> infinity when A is supercritical and B is bounded.
     The Uhlmann fidelity between B and the k-th self-improvement iterate
     of A tends to zero, expressing structural invisibility in the matrix

@@ -81,6 +81,17 @@ them.
 Set `testDriver` as well, so that the pinned reports run under `lake test`
 rather than through hand-written CI invocations.
 
+**Import tracking.** `lake test` checks what Lake rebuilt, and Lake rebuilds
+only imports it can build. A library glob `Foo.+` selects the submodules of
+`Foo` and not `Foo` itself, so a test library that imports `Foo` compiles
+against a stale artifact and is not rebuilt when a proof in `Foo` changes.
+On the verification of Tao's explanation of the invariant subspace
+counterexample this let `lake test` pass with a `sorry` in the source, and
+five controls went uncaught until the glob was `Foo.*`. `tools/check_build.py`
+now applies Lake's rule to every local import. The test that matters is still
+dynamic: a control that edits a proof and runs `lake test` with no rebuild
+before it.
+
 *Cost: one build. Frequency: every commit.*
 
 ---
@@ -110,6 +121,34 @@ path did not, an exception handler returned an empty string, and the check
 reported that all cited declarations exist while looking at nothing. Assert
 that the number of names found exceeds a floor, and remove the exception
 handler.
+
+**Resolve names in the compiled environment, exactly.** In the case study the
+check searched the source and accepted a name whose last component existed
+anywhere, so a wrong namespace in the paper passed. It now asks Lean, and the
+name must match. A check that reads the compiled environment sees a source
+edit only after a build: when the check changed, its negative control, which
+renamed a declaration and ran the check without building, passed silently,
+and the first full run of the controls reported it not caught.
+
+**Pin every cited result twice.** The footprint shows declared axioms; it
+cannot show an assumption carried by an argument of the statement, such as an
+instance. Require both a footprint pin and a signature pin for every
+declaration the paper cites, and fail on either missing. In the case study
+thirteen footprints and fifty-five signatures were missing when this was first
+required.
+
+**Check the development's references to the paper.** Docstrings cite equation,
+statement and section numbers; nothing kept them current. In the case study the
+Lean documentation still used the numbering of a version eight revisions
+earlier: one equation number named two different axioms in two modules, two
+theorems were documented under their neighbours' numbers, a header claimed
+three equations verified in a module that had no declarations left, and a
+section number cited for the cascade no longer existed. A check of existence
+alone would have passed most of them, because the old numbers still exist with
+different content. Two checks catch them: every statement, section and
+equation number the sources cite exists, under its own title and in its own
+section; and every equation number a docstring cites is listed, in the
+equation record, against the declaration that cites it.
 
 **[per paper]** the floor, and the list of names expected to be documentation-only.
 
@@ -213,8 +252,16 @@ because the connection is rewriting along an equation and rewriting leaves no
 edge in the dependency graph. A first implementation that used reachability
 reported fifteen correctly grounded results as unconnected.
 
+**Name the bridge equations; do not accept any shared object.** The shared-object
+test has the opposite weakness: any declaration that mentions the scalar object
+and reaches the axioms qualifies as a bridge, including a numerical lemma about
+one parameter value. In the case study, once the general bridge was in place, a
+trace showed the audit crediting exactly such a lemma. The audit now carries a
+list of the declarations that are bridge equations, considers no others, and
+fails if any listed one is missing or no longer reaches the axioms.
+
 **The curated list is the labour and is not automatable.** In the case study it
-reached twenty-eight entries. Review of it found one judgement wrong, four
+reached twenty-eight entries, and thirty-seven one version later. Review of it found one judgement wrong, four
 whose stated reason pointed at the wrong antecedent through a chain of "as
 above", and three entries that should not have been in the correspondence table
 at all. Budget for reviewing the list, not just for writing it.
@@ -288,6 +335,93 @@ case of Layer F4 is invisible to both.
 
 ---
 
+## Layer F6 — Does each result apply, and is every assumption true?
+
+A complete proof certifies an implication: if the hypotheses hold, the
+conclusion does. Every layer above inspects that implication. None of them asks
+whether the hypotheses can hold, whether they hold where the paper uses the
+result, or whether the assumptions the development takes without proof are
+true. A development with no incomplete proof can be empty in all three ways, and
+in the case study it was, in some places, in each.
+
+This layer is what separates a formal check from a stronger one than a careful
+reader makes by hand. A reader checking a proof at human step size also checks,
+without being asked, that the result is about something. A kernel does not.
+
+**Exhibit the hypotheses, as a theorem.** For each principal result, state a
+theorem whose conclusion is the conjunction of that result's hypotheses, at a
+named model and state where the conclusion says something, and pin its
+signature. Then, for each model the paper applies the result to, check the
+hypotheses there too. In the case study a convergence theorem assumed a bound
+along every orbit. The bound fails in the isotropic model and in the scalar
+model at every parameter set, and both failures are now theorems. The scalar
+model is the one the paper's numerical sections use.
+A third model was built in which the hypotheses hold together on a
+supercritical orbit, so the theorem is not empty; it does not apply where the
+paper had applied it.
+
+**A declared axiom is an assumption the kernel never checks.** Keep an
+allowlist of declared axioms in the environment check, so that a new one fails
+the build rather than appearing in a report. Treat any axiom asserting that a
+concrete object satisfies a structure as a debt: prove it or withdraw the
+model. In the case study a multi-dimensional model was supplied by seven
+declared axioms. The footprint report recorded them faithfully and the paper
+disclosed them; neither asked whether they were true. Two were false, and are
+now refuted by proofs in the same development. The model witnessed nothing and
+was replaced by one whose every axiom is proved.
+
+**Formalise the paper's model as the paper defines it.** A convenient variant
+proves the variant consistent. Where an axiom forces a quantity, as an equation
+axiom forces a spectral radius once the norm and the operation are fixed,
+prove that the forced value is what the paper computes, then check the other
+axioms against it across the whole state space, and quantify any refutation
+over every completion the axioms allow. In the case study the paper's
+multi-dimensional model, verified one dimension count at a time, violated a
+monotonicity axiom across counts, for every admissible exponent.
+
+**Instantiate every predicate a result is conditional on.** A family of results
+conditional on a predicate that no model satisfies has not been shown to apply
+to anything. In the case study the isotropy predicate that five principal
+results rest on had never been instantiated; it now has three instances.
+
+**Encode every axiom the paper states.** Compare the paper's list of axioms with
+the fields of the encoding, one by one. In the case study a second axiom was
+found stated in the paper and absent from the encoding: an operation the paper
+defines as a special case of another was a free field. It is now a field with a
+default proof, so every existing model supplies it without change.
+
+**Encode a dichotomy as a dichotomy.** Where the paper states an axiom as
+alternatives and labels results by the branch they need, a branch that is a
+field of the axiom class is assumed by every result, including those the paper
+proves in both. In the case study the unbounded growth-rate regime was a field,
+so Theorems 1 to 4 and three parts of the explosion theorem, which the paper
+states in both regimes, were machine-checked in one, and one of those parts was
+in fact proved through the branch. The branch is now a class of its own, the
+part is reproved without it, and the results that need the branch say so in
+their pinned signatures. Each branch then needs a model of the whole axiom
+system: a class with no instance makes every result about it vacuously true.
+In the case study the saturating branch had none; the evidence offered for it
+was a function on the reals with the right growth rate, which satisfies the one
+axiom it illustrates and says nothing of the others. `IST.ConcreteModels.satRegime`
+is now a self-acting cone in that branch, the results proved for both regimes
+are applied there, and Proposition B.0, which needs the unbounded branch, is
+proved to fail there, so the branch hypothesis is recorded as necessary.
+
+**State the formal result as generally as the paper does.** A formal result
+proved at one parameter value supports the paper's claim only at that value. In
+the case study the scalar reduction was proved only at zero drive while the
+paper used it at every drive. The drive is now part of the encoding and the
+reduction is proved at every non-negative drive, with the special case derived
+from it.
+
+**[per paper]** the witnesses, the allowlist, and the list of predicates that
+results are conditional on.
+
+*Cost: hours per principal result for the witnesses; minutes for the allowlist.
+Frequency: witnesses whenever a hypothesis changes, the allowlist every commit.*
+
+---
+
 ## Negative controls on the formal checks
 
 The layers above are checks, and the same question applies to them: shown to
@@ -295,7 +429,7 @@ run, or shown to work? The controls that apply here:
 
 | control | what it breaks | what must fail |
 |---|---|---|
-| replace an existing proof with `sorry` | completeness | the environment check, under `lake test` |
+| replace an existing proof, the whole tactic block, with `sorry` | completeness | the environment check, under `lake test` |
 | alter a pinned footprint | the axiom record | `AxiomReport.lean` |
 | add a binder to a pinned statement | the signature record | `SignatureReport.lean` |
 | mark a declaration `unsafe` | kernel hygiene | the environment check |
@@ -304,11 +438,36 @@ run, or shown to work? The controls that apply here:
 | make the paper unreadable | the reader's floor | the name check |
 | remove the bridge from the audit's configuration | grounding | the dependency audit |
 | drop an entry from the curated abstractions | grounding | the dependency audit |
+| rename a listed bridge equation | grounding | the dependency audit |
+| strip the root module of its imports | the build floor | the job-count floor |
+| drop one import from the root module | import completeness | the import count |
+| rename a declared axiom | the axiom allowlist | the environment check, under `lake test` |
+| add one to a count the dependency figure prints | figure counts | the dependency audit |
+| give the main library a glob that excludes its root module | import tracking | the build check |
+| prove a fact by `native_decide`; rest a theorem on `Lean.trustCompiler` | the axiom closure | the environment check, under `lake test`, with a chain to the axiom |
+| add a proof of `False` through a metaprogram under `debug.skipKernelTC` | kernel checking | the kernel replay |
+| put `set_option debug.skipKernelTC` before a theorem | the escape-hatch record | the source scan |
+| change a frozen statement; use a definition outside the axiom modules in one; rename a bound variable | the statement freeze | `StatementFreeze.lean`, under `lake test` |
+| delete a guard row; record an unused hypothesis as necessary; cite a positive theorem as a counterexample; delete a definition's row | the rigour record | the rigour check |
+| cite a positive theorem as a refutation; leave a lemma nothing uses | the reasoning record | the reasoning check |
 
 Two of these were written wrongly the first time and reported working checks as
 broken. A control is code and needs the same scepticism as anything else: when
 one reports a failure to catch, the first question is whether the mutation
 actually falsified the property.
+
+A control that reports a catch needs the same question. The `sorry` control
+wrote `:= by sorry` on the header line and kept the tactic block below it; Lean
+ended the block at `sorry` and rejected the next line, so the module never
+compiled, and the control's pattern also accepted the compiler's warning
+`declaration uses sorry`. For several releases it counted a parse error as a
+catch while the environment check never ran. It surfaced only because the same
+check, on a second development and a newer toolchain, read no proof at all
+(`ConstantInfo.value?` returns nothing for a theorem there unless
+`allowOpaque := true`), and the control there, which required the check's own
+message, was caught for the wrong reason. The control now replaces the whole
+block and accepts only the check's message; the check passes
+`allowOpaque := true`, so a toolchain upgrade cannot blind it.
 
 **Time the controls as well as the checks.** A control that rebuilds the whole
 development is a control nobody runs, and the suite then shrinks to whatever is
@@ -321,12 +480,70 @@ forces a serial rebuild of the whole development, and no amount of parallelism
 helps. A leaf rebuilds in seconds. Order the search for a mutation target by
 how many modules import the candidate.
 
+**Check a pin with the command that made it.** The printed text of a frozen
+statement was generated with `lake env lean`, which ignores the lakefile's
+`leanOptions`, and checked under `lake test`, which applies them; the option
+`pp.unicode.fun` turned `=>` into `↦`, and the pin failed. Every control that
+runs `lake test` then found its check already failing on the unmodified tree
+and reported itself unable to apply, so the baseline rule caught it before any
+control could pass.
+
+**Probe the soundness of the checks themselves.** On the second development,
+three probes passed every check that existed: a lemma proved by `native_decide`
+(the axiom it adds has an internal name, which the declared-axiom check
+skipped), a lemma resting on `Lean.trustCompiler` (nothing cited it, so no pin
+saw it), and `theorem bad : False` added by a metaprogram with the kernel
+check switched off (every environment query sees a well-typed theorem). The
+closure check and the kernel replay were written for these, and the probes are
+now controls in both suites.
+
+---
+
+## Mathematical rigour and the reasoning record
+
+A kernel certifies that each step follows. A referee asks four more things of a
+theorem, and v4.75 makes each mechanical:
+
+- **Junk values.** Lean makes partial operations total: a quotient by zero is
+  zero, the logarithm of zero is zero, natural subtraction stops at zero. Every
+  partial operation in a principal statement, or in a definition it uses, has
+  a guard in `RIGOUR.md`: a hypothesis, a lemma, or a reason the junk value is
+  harmless. Theorem 4's natural subtraction is of the third kind.
+- **Necessity of hypotheses.** The proof term says whether each hypothesis is
+  used. A hypothesis recorded as necessary names a theorem whose statement is
+  the failure of the result without it; the regime hypothesis of Proposition
+  B.0 names its failure in the saturating model, and the supercriticality
+  hypotheses of Theorem 6 and Propositions B.0 and B.0b, the positive
+  threshold of Theorem 3, the bounded reverse comparability of Proposition 6.1
+  and the two active dimensions of Theorem 4 and Proposition D.1 name theorems
+  of `IST/Necessity.lean` that state each result without its hypothesis and
+  refute it in a model. Thirteen hypotheses remain open, each with its reason. The supercriticality
+  hypotheses of Theorem 4 and Proposition D.1 are unused, as Section 8.4
+  says, and are recorded as unnecessary.
+- **Definitions in statements.** Every definition of the development that a
+  principal statement uses names a theorem that characterises it.
+- **The statement freeze.** The principal statements are written again in
+  `IST/Statements.lean`, in the vocabulary of the axiom modules alone; each
+  theorem must prove its statement up to unfolding, and the printed statements
+  are pinned. A reader who accepts the axioms reads that file and nothing else
+  to know what was proved.
+- **The reasoning record.** `ATTEMPTS.md` records the thirteen routes that did
+  not work and what each taught, each refutation as a theorem; the check finds
+  any declaration that no cited result, refutation or attempt uses. When it was
+  first run it found fifty-six such constants.
+
+`tools/check_rigour.py` and `tools/check_reasoning.py` check the two records
+against the compiled environment, and `tools/replay_kernel.py` and
+`tools/scan_source.py` the kernel and the sources.
+
 ---
 
 ## Files
 
 | file | layer | generic? |
 |---|---|---|
+| `tools/check_build.py` | F1 | generic, given the floor and a lakefile.toml |
+| `formal/ISTTest/Reports.lean` | F1, F6 | generic, given the namespace and the allowlist |
 | `tools/checkdecls.py` | F2 | yes, given the floor |
 | `tools/checkrefs.py` | F2 | yes, for a `.docx` bibliography |
 | `formal/AxiomReport.lean` | F3 | per paper |
@@ -336,7 +553,13 @@ how many modules import the candidate.
 | `tools/blueprint_drift.py` | F4 | generic, given a blueprint and an edge file |
 | `audit/extract.py` | F5 | generic for `.docx` |
 | `verification/audit_arithmetic.py` | F5 | per paper |
+| `formal/IST/NonVacuity.lean` | F6 | per paper |
 | `audit/EQUATION_AUDIT.md` | 5, 6 | the record, per paper |
+| `tools/replay_kernel.py` | F1 | generic |
+| `tools/scan_source.py`, `audit/ESCAPES.md` | F1 | the script generic, the record per paper |
+| `formal/IST/Statements.lean`, `formal/ISTTest/StatementFreeze.lean` | F3 | per paper |
+| `tools/check_rigour.py`, `audit/RIGOUR.md` | F3, F6 | the script generic, the record per paper |
+| `tools/check_reasoning.py`, `audit/ATTEMPTS.md` | F6 | the script generic, the record per paper |
 
 ---
 

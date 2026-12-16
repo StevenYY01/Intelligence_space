@@ -1,6 +1,6 @@
 /-
   IST/MonotoneConvergence.lean
-  Lemma 7.1(ii), paper v4.7, Section 7.1.
+  Lemma 7.1(ii), paper v4.75, Section 7.1.
 
   Parts (i) and (iii) of Lemma 7.1 need only that the driven map is strictly
   increasing, and are proved in MonotoneDynamics without any continuity or

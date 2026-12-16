@@ -62,7 +62,7 @@ VENUES = {
 def flat(p):
     """The text of a paragraph, mathematics included, for matching only."""
     return re.sub(r"\s+", " ", "".join(
-        re.findall(r"<w:t[^>]*>(.*?)</w:t>", p, re.S))).strip()
+        re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>", p, re.S))).strip()
 
 
 def main():

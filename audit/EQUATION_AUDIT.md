@@ -4,9 +4,13 @@
 not. Started after Equation (B.9) was found to be misstated; the audit exists
 because that error survived every check then in place.*
 
-Paper: `paper/intelligence_space_v4_71.docx`
-Development: tag `v4.71`
+Paper: started on `paper/intelligence_space_v4_71.docx`, current through v4.75
+Development: started at tag `v4.71`
 Audit scripts: `audit/`
+
+The passes below are a record and keep the equation numbers of the version in
+which each was made. The coverage table that follows is current, and is the part
+a script checks.
 
 ---
 
@@ -58,6 +62,137 @@ content, or the equation is arithmetic that has been checked directly.
 **Neither.** The equation appears in prose, is derived by hand, and has not
 been checked by any mechanism. This is the surface where errors of the (B.9)
 kind can survive.
+
+---
+
+---
+
+## Coverage, one row per displayed equation
+
+Until v4.75 this document asserted its coverage as counts: ninety-two numbered
+equations, fifty checked, none unchecked. Only thirty-nine labels appeared in
+it; the rest were covered by sentences about groups, and ninety-two was itself
+wrong, because the extractor took four rows of the notation table for displayed
+equations. A count that is asserted rather than itemised cannot be checked.
+
+The table below has one row per displayed equation of the current paper, in
+the paper's order, with the section it sits in, its class, the declarations
+that encode or establish it, and the evidence. The classes are those of the
+Method section, with the class "neither" now empty and the remaining two
+distinguished: **axiom** (an axiom, or a field the development assumes, which is
+encoded but not derived), **definition**, **machine-checked**, **numerical**
+(recomputed by `verification/audit_arithmetic.py`, whose check labels the row
+names), and **read** (checked by reading, in the pass the row names).
+
+`audit/tools/equation_coverage.py` checks the table against the paper, against
+its own classes and against the compiled development: one row per displayed
+equation and no row for anything else; no display that numbers only an
+end-of-proof mark; every declaration named resolves; every numerical check
+named is printed as passed; every read row names a pass of this document; and
+every equation the Lean sources cite is listed against the code that cites it,
+which is what exposed the Lean documentation still using the numbering of v4.7.
+
+<!-- coverage:begin -->
+| equation | section | class | declarations | evidence |
+|---|---|---|---|---|
+| (1) | 2 | axiom | `IST.QuasiMetricSpace.qdist_triangle`, `IST.QuasiMetricSpace`, `IST.AxiomGroupI` | Axiom I.1, the quasi-triangle inequality, a field of the quasi-metric class |
+| (2) | 2 | axiom | `IST.QuasiMetricSpace.qdist`, `IST.QuasiMetricSpace`, `IST.AxiomGroupI` | Axiom I.2, the quasi-metric as a field |
+| (3) | 2 | axiom | `IST.QuasiMetricSpace.isAsymmetric`, `IST.QuasiMetricSpace`, `IST.AxiomGroupI` | Axiom I.2(c); `isAsymmetric` names the property, which the axiom asserts only in general |
+| (4) | 2 | definition | `IST.concreteQDist`, `IST.AxiomGroupI`, `IST.ConcreteModels.scalarSAC` | the concrete quasi-metric; Appendix E verifies it, and the scalar model uses it |
+| (5) | 3 | axiom | `IST.AxiomGroupII.T`, `IST.AxiomGroupII` | Axiom II.1 |
+| (6) | 3 | definition | `IST.orbit`, `IST.AxiomGroupII` | the self-improvement orbit |
+| (7) | 3 | axiom | `IST.AxiomGroupII.opNorm_strictMono`, `IST.AxiomGroupII` | Axiom II.3 |
+| (8) | 3 | axiom | `IST.AxiomGroupII.spectral_attainment`, `IST.AxiomGroupII`, `IST.Cascade.selfApp_norm_gt` | Axiom II.4; `selfApp_norm_gt` is its first consequence |
+| (9) | 3 | axiom | `IST.DrivenCone.norm_drive` | Axiom II.5, in norm form |
+| (10) | 3 | definition | `IST.coneDrivenOrbit` | Definition 3.2 |
+| (11) | 3 | machine-checked | `IST.orbitNorm_eq_drivenOrbit`, `IST.orbitNorm_succ_eq_drivenMap`, `IST.coneDrivenOrbit_norm_succ`, `IST.coneDrivenOrbit_norm_eq_drivenOrbit`, `IST.Driven.drivenMap`, `IST.NonVacuity.cone_sustained_level` | the scalar reduction, at zero and at any non-negative drive; the bridge equation of the grounding audit |
+| (12) | 4.1 | axiom | `IST.AxiomGroupIII.supercritical`, `IST.Cascade.rho_n_gt_one`, `IST.Cascade.selfApp_norm_gt` | Axiom III.1 |
+| (13) | 4.2 | definition | `IST.growthRate` | the instantaneous growth rate |
+| (14) | 4.2 | axiom | `IST.UnboundedRegime`, `IST.Cascade.growthRate_n_tendsto_atTop` | Axiom III.3a, a class of its own since v4.75 so that results not needing it hold in both regimes |
+| (15) | 4.2 | definition | — | not encoded: a remark contrasting the classical exponent, which is infinite here; no result uses it |
+| (16) | 4.3 | read | — | Fourth pass, Stage 0 of the cascade: the ratio is bounded, not preserved; corrected |
+| (17) | 5 | axiom | `IST.AxiomGroupIV.comp` | Axiom IV.1, the functional |
+| (18) | 5 | axiom | `IST.AxiomGroupIV.comp_nonneg` | Axiom IV.1(a) |
+| (19) | 5 | axiom | `IST.AxiomGroupIV.comp_pos_diag` | Axiom IV.1(b) |
+| (20) | 5 | axiom | `IST.AxiomGroupIV.comp_asymmetry` | Axiom IV.2 |
+| (21) | 5 | axiom | `IST.AxiomGroupIV.comp_compat` | Axiom IV.3 |
+| (22) | 6.1 | axiom | `IST.HasDimensionGeneration`, `IST.HasDimensionGeneration.dim_nondecreasing`, `IST.HasDimensionGeneration.dim_strict_increase`, `IST.ConcreteModels.genDimGen`, `IST.ConcreteModels.sector93_dim_strict_increase` | dimension generation, a class outside Axiom Groups I to IV; satisfied by the generative model and by the isotropic sector of Section 9.3 |
+| (23) | 6.1 | axiom | `IST.HasDimensionGeneration`, `IST.HasDimensionGeneration.dim_growth_unbounded`, `IST.ConcreteModels.genDimGen` | the growth bound, in the form the proofs use: the count exceeds every bound |
+| (24) | 6.2 | definition | `IST.hierarchyLevel` | the cumulative hierarchy |
+| (25) | 6.2 | definition | `IST.hierarchyLimit` | the direct limit |
+| (26) | 6.3 | machine-checked | `IST.invisibility_inequality` | Proposition 6.1, the inequality |
+| (27) | 6.3 | machine-checked | `IST.prop_6_1` | Proposition 6.1, as a limit, under the bounded-reverse hypothesis |
+| (28) | 7.1 | definition | `IST.Driven.psi`, `IST.NonTrivial.psi_at_one_sixteenth` | the sustainment function |
+| (29) | 7.1 | definition | `IST.Driven.le_peak` | the critical drive; `le_peak` shows it is the peak in the unimodal case |
+| (30) | 7.1 | numerical | `IST.Driven.powerLaw_ceiling_mem_Ioo` | audit_arithmetic.py `(30)`, `(30) a->0`; the declaration places the ceiling in (1/e, 1) without computing it |
+| (31) | 7.1 | numerical | — | audit_arithmetic.py `(B.8), (31)` |
+| (32) | 7.1 | definition | `IST.Divergence.agiNorm` | the relative excess; the entry norm `i_c (1 + eps0)` is `agiNorm` at step zero |
+| (33) | 7.2 | read | — | Fourth pass, the predicted distribution: contradicted Theorems 1 and 2; restated to follow from them |
+| (34) | 8.1 | definition | `IST.CMO.CMODecomposition` | the self-optimization operator, a component of the decomposition |
+| (35) | 8.3 | machine-checked | `IST.thm3_finite_alignment_window`, `IST.alignment_window_finite`, `IST.NonVacuity.scalar_forward_comparability_unbounded` | Theorem 3: the window is finite under its hypotheses, and in the scalar model it never closes because the hypothesis fails |
+| (36) | 8.3 | definition | `IST.comparability_phi_decay` | the norm ratio, the argument of the gauge function in `comparability_phi_decay` |
+| (37) | 8.3 | machine-checked | `IST.comparability_phi_decay` | the limit itself |
+| (38) | 8.4 | machine-checked | `IST.thm4_dimensional_impossibility`, `IST.prop_D1` | Theorem 4 states unboundedness; `prop_D1` states the limit |
+| (39) | 8.5 | read | — | Sixth pass, the uniqueness claim of Section 8.5: the condition is necessary, not shown sufficient |
+| (40) | 8.6 | definition | `IST.CMO.CMODecomposition` | Definition 8.1 |
+| (41) | 8.6 | axiom | `IST.CMO.CMODecomposition.spectralRadius_eq` | a field of the decomposition; assumed, not derived |
+| (42) | 8.6 | read | — | Third pass, the remaining structural equations: the improvement loop, read against its use |
+| (43) | 8.7 | definition | `IST.CMO.deceptionThreshold` | Definition 8.2 |
+| (44) | 8.7 | read | — | Third pass, the remaining structural equations: the observational gauge, read against its use |
+| (45) | 8.7 | definition | `IST.CMO.max_lt_of_both_lt` | the safety window; the declaration proves the ordering of its thresholds, max(c_D, c_M) < i_c |
+| (46) | 8.7 | read | `IST.CMO.max_lt_of_both_lt` | Third pass, the safety window comparison: the durations are compared through an ordering in time; the declaration proves only the ordering of thresholds |
+| (47) | 9.1 | definition | `IST.ConcreteModels.scalarSAC` | Definition 9.1, the self-action of the scalar model |
+| (48) | 9.1 | definition | `IST.ConcreteModels.scalarSAC` | the comparability functional of the scalar model |
+| (49) | 9.2 | numerical | `IST.ConcreteModels.scalarSAC` | audit_arithmetic.py `(49), (50)` |
+| (50) | 9.2 | machine-checked | `IST.ConcreteModels.scalarSAC` | the `comp_asymmetry` field of the instance proves the identity; also recomputed as (49), (50) and (50) b->0 |
+| (51) | 9.3 | definition | `IST.ConcreteModels.MultiDimState` | the state space of the componentwise model |
+| (52) | 9.3 | definition | `IST.ConcreteModels.multiDimT` | the componentwise model has no instance; two axioms an earlier version declared for it are refuted in the module |
+| (53) | 9.3 | definition | `IST.ConcreteModels.sector93SelfApp` | the self-application of the isotropic sector |
+| (54) | 9.3 | machine-checked | `IST.ConcreteModels.dimRecurrence`, `IST.ConcreteModels.two_mul_dimRecurrence_one`, `IST.ConcreteModels.section93_dimension_counts`, `IST.ConcreteModels.genT`, `IST.ConcreteModels.sector93SelfApp` | the recurrence and its closed form; the counts 3, 6, 21, 231, 26796 by evaluation |
+| (55) | 9.3 | machine-checked | `IST.ConcreteModels.isotropic_growth_rate` | the growth rate of an isotropic state |
+| (56) | 9.4 | definition | `IST.ConcreteModels.PosDef` | the matrix state space |
+| (57) | 9.4 | definition | `IST.ConcreteModels.maxEigenvalue` | the gauge function of the matrix model |
+| (58) | 9.4 | definition | `IST.ConcreteModels.matrixPower` | the matrix power, by continuous functional calculus |
+| (59) | 9.4 | definition | `IST.ConcreteModels.congruenceAction` | the congruence action |
+| (60) | 9.4 | machine-checked | `IST.ConcreteModels.selfApp_eq` | self-application of the matrix model |
+| (61) | 9.4 | machine-checked | `IST.ConcreteModels.iterate_eq` | the iterates of the matrix model |
+| (62) | 9.4 | numerical | `IST.ConcreteModels.norm_trajectory` | audit_arithmetic.py `(62)`; in the development a declared axiom of the matrix model, which no cited result uses |
+| (63) | 9.4 | definition | `IST.ConcreteModels.congruenceOpNorm`, `IST.ConcreteModels.opNorm_eq` | the operator norm is defined as mu_max(A)^alpha, so `opNorm_eq` holds by `rfl` and the supremum is not computed |
+| (64) | 9.4 | machine-checked | `IST.ConcreteModels.critical_surface` | the critical surface, given the operator norm of (63) |
+| (65) | 9.4 | definition | `IST.ConcreteModels.uhlmannFidelity` | declared as an uninterpreted constant; the formula is not encoded |
+| (66) | 9.4 | axiom | `IST.ConcreteModels.matrix_invisibility` | a declared axiom about an uninterpreted constant; it constrains nothing, and no cited result uses it |
+| (B.1) | B.0 | machine-checked | `IST.Divergence.spectral_chain`, `IST.Cascade.rho_n_strictly_increasing` | the spectral chain |
+| (B.2) | B.0 | definition | `IST.Divergence.orbitNorm_product` | the growth rate along the orbit; `orbitNorm_product` is the product form it enters |
+| (B.3) | B.0 | machine-checked | `IST.Divergence.telescoping_bound` | the telescoping bound; also recomputed as (B.3) |
+| (B.4) | B.1 | definition | `IST.Divergence.prop_B1` | a hypothesis of Proposition B.1 |
+| (B.5) | B.1 | definition | `IST.Divergence.prop_B1` | the power-law hypothesis of Proposition B.1 |
+| (B.6) | B.1 | machine-checked | `IST.Divergence.prop_B1` | Proposition B.1; also recomputed as (B.6)/(B.7) |
+| (B.7) | B.1 | machine-checked | `IST.Divergence.ratio_induction_step` | the induction step |
+| (B.8) | B.1 | machine-checked | `IST.Divergence.separation_time` | the separation time; also recomputed as (B.8), (31) |
+| (B.9) | B.2 | machine-checked | `IST.Divergence.comparability_lt_of_gt_windowBound`, `IST.Divergence.windowBound` | past the bound the comparability is below the threshold; the hypotheses include beta > 0 and an entry norm above one |
+| (B.10) | B.2 | definition | `IST.Divergence.comparability`, `IST.Divergence.agiNorm` | the right-hand side is the definition `comparability`; the inequality from Proposition 6.1 is not stated in Lean |
+| (B.11) | B.2 | machine-checked | `IST.Divergence.comparability_lt_of_gt_windowBound` | in inequality form: the proof runs the equation solved in (B.11) in the direction that yields the conclusion |
+| (C.1) | C | definition | `IST.hierarchyLevel` | the directed system of hierarchy levels |
+| (C.2) | C | machine-checked | `IST.selfApp_in_next_level` | self-action maps a level into the next |
+| (D.1) | D | definition | `IST.unconstrainedDoF`, `IST.prop_D1` | the unconstrained degrees of freedom; `prop_D1` proves they diverge |
+| (D.2) | D | machine-checked | `IST.dimension_ratio_tendsto_zero` | the ratio tends to zero, from Proposition D.1; added in v4.75 |
+| (E.1) | E | definition | `IST.concreteQDist` | the concrete quasi-metric of Eq (4) |
+| (E.2) | E | machine-checked | `IST.qdist_quasi_triangle` | the quasi-triangle inequality with K = 2 |
+| (F.1) | F.1 | axiom | `IST.CMO.CMODecomposition.normM_le_normC_pi`, `IST.CMO.CMODecomposition.pi_self_norm`, `IST.CMO.prop_8_1` | a field of the decomposition; `prop_8_1` projects it and derives nothing |
+| (F.2) | F.1 | read | — | Fifth pass, Proposition 8.2: the second-order term reaches two fifths and is not controlled; corrected |
+| (F.3) | F.2 | definition | `IST.CMO.prop_8_4` | the parameter-tier norm of Proposition 8.4 |
+| (F.4) | F.2 | definition | `IST.CMO.prop_8_4` | the permission threshold of Proposition 8.4 |
+<!-- coverage:end -->
+
+Building the table found three things the counts had hidden. Display (F.1)
+numbered only an end-of-proof mark, while the bound its proof establishes stood
+inline in the sentence above it; the bound is now the display. Equation (63)
+holds in the development by definition: the operator norm of the matrix model
+is defined to be the value the paper computes, so the declaration listed
+against it checks nothing about the supremum. And (65) and (66) concern an
+uninterpreted constant declared as an axiom, so the decay of (66) is assumed of
+a quantity the development never defines. The last two are recorded as they
+are; the matrix model is used by no cited result.
 
 ---
 
@@ -148,12 +283,12 @@ B.0 claims and what the surrounding text says; the doubly exponential rate
 appears only in the power-law model of Proposition B.1, and the paper keeps the
 two apart. No discrepancy.
 
-### Not resolved
+### Resolved in v4.75
 
 Equation (D.2) writes the dimension ratio tending to zero. The Lean counterpart
-establishes that the difference diverges. With the observer's dimension count
-fixed the two are equivalent, but the equivalence is neither formalised nor
-stated. Left open.
+established that the difference diverges, and the equivalence with the observer's
+count fixed was neither formalised nor stated. `IST.dimension_ratio_tendsto_zero`
+now derives the ratio from Proposition D.1 itself, and (D.2) is machine-checked.
 
 ---
 
@@ -416,12 +551,18 @@ assertion now says "with the others bounded", which is what holds.
 
 ## Position
 
+The counts below are those `equation_coverage.py` prints for v4.75; they are
+not maintained by hand. The figure of ninety-two that stood here until v4.74
+double-counted four rows of the notation table.
+
 | | count |
 |---|---|
-| numbered display equations | 92 |
-| definitions and axiom statements | 42 |
-| checked | 50 |
-| unchecked | 0 |
+| displayed equations | 87 |
+| axiom | 19 |
+| definition | 35 |
+| machine-checked | 22 |
+| numerical | 4 |
+| read | 7 |
 | prose proofs read | 41 |
 | interpretive sections read | 7 |
 | verification scripts re-run | 16 |

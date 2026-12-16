@@ -2,7 +2,7 @@
   # IST/Cascade/Stage2.lean
   ## Amplification Cascade Stage 2: Spectral Radii Strictly Increasing
 
-  **Paper reference**: Section 5.1 (Amplification Cascade), Appendix B.
+  **Paper reference**: Section 4.3 (Amplification Cascade), Appendix B.
   **Equations verified**: Eq (B.1) (spectral chain inequality).
   **Summary**: Proves that the spectral radii `rho_n = rho(T_{i^n})` form a
   strictly increasing sequence along any supercritical orbit, and that the
@@ -21,7 +21,7 @@ namespace IST.Cascade
 
 /-- All spectral radii along a supercritical orbit exceed 1.
 
-    **Paper reference**: Consequence of Eq (9), Axiom III.1.
+    **Paper reference**: Consequence of Eq (12), Axiom III.1.
     **Proof strategy**: The orbit stays supercritical (Stage 1), and
     supercritical states have `rho > 1` by Axiom III.1.
     **Key Mathlib4 API**: Direct composition of `supercritical_rho_gt_one`

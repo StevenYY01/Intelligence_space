@@ -1,6 +1,6 @@
 /-
   IST/Independence.lean
-  Independence of the growth-rate regime, paper v4.7, Section 9.
+  Independence of the growth-rate regime, paper v4.75, Section 9.
 
   Lean cannot state that an axiom is unprovable from the others; that is a
   metalogical claim about the system, not a proposition inside it. The

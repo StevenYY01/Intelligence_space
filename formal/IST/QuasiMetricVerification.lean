@@ -303,6 +303,24 @@ theorem qdist_asymmetric (η : ℝ) (hη : η > 0) :
 
 end IST
 
+namespace IST
+
+/-- **The constant K = 1 + η of the original paper is too small.** At η = 1/10
+the states of norm 3, 2 and 1 need a quasi-triangle constant of about 1.1842,
+above 1.1: d(3, 1) = 3/2, while d(3, 2) + d(2, 1) = 3/5 + 2/3. The paper now uses
+K = 2 (`qdist_quasi_triangle`). Until v4.75 this counterexample was a comment;
+it is now a theorem, so the record of the refuted claim is checked. -/
+theorem qdist_triangle_fails_one_plus_eta :
+    ¬ ∀ i j k : ℝ, 0 < i → 0 < j → 0 < k →
+      concreteQDist (1 / 10) i k ≤ (1 + 1 / 10) * (concreteQDist (1 / 10) i j +
+        concreteQDist (1 / 10) j k) := by
+  intro h
+  have h1 := h 3 2 1 (by norm_num) (by norm_num) (by norm_num)
+  unfold concreteQDist at h1
+  norm_num [abs_of_pos, max_eq_left, max_eq_right] at h1
+
+end IST
+
 -- Verification: no sorry in this file
 #check @IST.concreteQDist                    -- Type confirmed
 #check @IST.qdist_pos_def                    -- Type confirmed

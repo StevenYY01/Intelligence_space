@@ -26,6 +26,7 @@ Usage:
     python3 tools/depgraph.py /tmp/ist_edges.txt --dot > /tmp/ist.dot
     python3 tools/depgraph.py /tmp/ist_edges.txt --why DECL
 """
+import ast
 import os
 import re
 import sys
@@ -43,6 +44,27 @@ PAPER = paper_path()
 SCALAR_OBJECTS = {
     "IST.Driven.drivenOrbit", "IST.Driven.drivenMap", "IST.Driven.psi",
     "IST.Driven.SubcriticalOn",
+}
+
+# The bridge equations: declarations whose statement identifies a quantity in
+# the cone with a scalar object above. Only these may ground a result through a
+# shared object. Deriving bridges from shared objects alone admits any
+# declaration that reaches the axioms and mentions a scalar object, including a
+# non-vacuity witness, which identifies nothing.
+#
+# Only the bridges valid at every non-negative drive are listed. A shared-object
+# test cannot see what drive a result uses, so a bridge proved at drive zero
+# would ground positive-drive results it does not cover; that is the gap this
+# list closes. The drive-zero bridges `IST.orbitNorm_eq_drivenOrbit` and
+# `IST.orbitNorm_succ_eq_drivenMap` remain true and are the special case of
+# vanishing drive. That the listed bridges stay general is enforced by their
+# pinned signatures in `formal/SignatureReport.lean`.
+BRIDGE_EQUATIONS = {
+    "IST.coneDrivenOrbit_norm_eq_drivenOrbit":
+        "Equation (11) at a constant non-negative drive: the norm of the driven "
+        "orbit in the cone is the scalar driven orbit",
+    "IST.coneDrivenOrbit_norm_succ":
+        "Equation (11), one step, at any non-negative drive, constant or varying",
 }
 
 AXIOM_ROOTS = {
@@ -119,6 +141,31 @@ EXPECTED_ABSTRACT = {
         "does not pass through this: the existence of a finite window is proved "
         "directly from supercriticality and Axiom Group IV. What this supplies is "
         "the rate, instantiated in prose for the window lengths of Section 10.3",
+    "IST.ConcreteModels.multiDim_dim_strict_increase_false":
+        "a refutation of an axiom withdrawn from the componentwise model of "
+        "Section 9.3. That model is deliberately not an instance of the axiom "
+        "system, so a statement about it cannot reach the axioms",
+    "IST.ConcreteModels.multiDim_qdist_eq_zero_iff_false":
+        "as above",
+    "IST.ConcreteModels.section93_violates_axiom_III2":
+        "a statement about the isotropic sector of the model of Section 9.3, "
+        "formalised from its own definitions. The sector is shown not to be a "
+        "model of the axiom system, so the statement cannot reach the axioms, "
+        "and it quantifies over every spectral radius that Axiom II.4 admits",
+    "IST.ConcreteModels.sector93Amp_eq":
+        "a computation in the isotropic sector of Section 9.3 from its own "
+        "definitions; the sector is not an instance of the axiom system",
+    "IST.ConcreteModels.sector93Amp_strictMono_fixed_dim":
+        "as above",
+    "IST.ConcreteModels.sector93_dim_strict_increase":
+        "as above",
+    "IST.ConcreteModels.isotropic_growth_rate":
+        "as above",
+    "IST.ConcreteModels.section93_critical_value":
+        "as above",
+    "IST.ConcreteModels.section93_dimension_counts":
+        "arithmetic of the dimension recurrence of Equation (54), a fact about "
+        "natural numbers",
     "IST.Divergence.alignment_window_finite":
         "as above: a bound on the window length in the model's parameters, not the "
         "existence result, which is Theorem 3 and is directly grounded",
@@ -168,10 +215,16 @@ def shortest(fwd, start, targets):
 
 
 def cited_in_paper():
+    # A missing paper is an error, not an empty citation list: an empty list
+    # would report every cited result as grounded because none is cited.
     if not os.path.exists(PAPER):
-        return set()
+        raise SystemExit("paper not found: %s" % PAPER)
     xml = zipfile.ZipFile(PAPER).read("word/document.xml").decode("utf-8")
-    text = " ".join(re.findall(r"<w:t[^>]*>(.*?)</w:t>", xml, re.S))
+    # Runs are joined within a paragraph, where Word may split a name across
+    # runs; paragraphs, table cells among them, are kept apart.
+    paras = re.findall(r"<w:p\b.*?</w:p>", xml, re.S)
+    text = "\n".join("".join(re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>", p, re.S))
+                     for p in paras)
     return set(re.findall(r"\bIST\.[A-Za-z_][A-Za-z0-9_.]*[A-Za-z0-9_]", text))
 
 
@@ -188,6 +241,8 @@ def find_bridges(fwd, nodes):
     connects them."""
     bridges = {}
     for n in nodes:
+        if n not in BRIDGE_EQUATIONS:
+            continue
         cl = closure(fwd, n)
         if not (cl & AXIOM_ROOTS):
             continue
@@ -216,6 +271,21 @@ def emit_dot(fwd, nodes, cited):
         for b in sorted(fwd[a]):
             print('  "%s" -> "%s";' % (a, b))
     print("}")
+
+
+FIGURE_SCRIPT = os.path.join(REPO, "verification", "make_figures.py")
+
+
+def figure_6_counts():
+    """The counts Figure 6 prints, read from the assignment of
+    `FIGURE_6_COUNTS` in the figure script without executing it."""
+    tree = ast.parse(open(FIGURE_SCRIPT, encoding="utf-8").read())
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id == "FIGURE_6_COUNTS"):
+            return ast.literal_eval(node.value)
+    raise SystemExit("FIGURE_6_COUNTS not found in %s" % FIGURE_SCRIPT)
 
 
 def main():
@@ -259,6 +329,17 @@ def main():
 
     print("nodes %d   edges %d   cited by the paper %d"
           % (len(nodes), sum(len(v) for v in fwd.values()), len(cited)))
+
+    # A bridge equation that is missing, or that no longer reaches the axioms,
+    # would silently ground nothing; the results it carried would then be
+    # reported as unexplained, which is right, but the cause should be named.
+    bad_bridges = [b for b in sorted(BRIDGE_EQUATIONS)
+                   if b not in nodes or not (closure(fwd, b) & AXIOM_ROOTS)]
+    if bad_bridges:
+        print("\nBRIDGE EQUATION MISSING OR NOT CONNECTED TO THE AXIOMS:")
+        for b in bad_bridges:
+            print("   ", b)
+        return 1
     present = sorted(n for n in cited if n in nodes)
     absent = sorted(n for n in cited if n not in nodes)
 
@@ -291,12 +372,30 @@ def main():
         for n in absent:
             print("   ", n)
 
+    # Both failures are reported when both occur, so that one does not hide
+    # the other.
+    failed = False
     if unexplained:
         print("\n%d CITED RESULT(S) REACH THE AXIOMS NEITHER DIRECTLY NOR"
               % len(unexplained))
         print("THROUGH A BRIDGE, and are not recorded as deliberately abstract.")
         print("Each is either a general fact wearing a framework name, or a")
         print("result whose connection to the axioms is not formalised.")
+        failed = True
+
+    # Figure 6 prints these counts. They were once typed into the figure
+    # script and drifted from the audit the figure claims to depict.
+    fig = figure_6_counts()
+    computed = {"direct": len(direct), "bridge": len(viabridge), "abstract": len(loose)}
+    if fig != computed:
+        print("\nFIGURE 6 COUNTS DISAGREE WITH THE AUDIT:")
+        print("   figure script: %s" % fig)
+        print("   this audit   : %s" % computed)
+        print("Set FIGURE_6_COUNTS in verification/make_figures.py and regenerate")
+        print("the figure, and update the caption of Figure 6 in the paper.")
+        failed = True
+
+    if failed:
         return 1
 
     print("\nEvery cited result is connected to the axiom system or recorded as")

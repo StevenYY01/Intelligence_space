@@ -1,6 +1,6 @@
 /-
   IST/MonotoneDynamics.lean
-  Lemma 7.1 (Monotone Dynamics), paper v4.7, Section 7.1.
+  Lemma 7.1 (Monotone Dynamics), paper v4.75, Section 7.1.
 
   The driven map g(x) = rho x * x + eps is strictly increasing on the positive
   reals whenever rho is positive and strictly increasing there. Parts (i) and
@@ -12,7 +12,7 @@ import Mathlib.Order.Monotone.Basic
 
 namespace IST.Driven
 
-/-- The driven map of Eq (5c). -/
+/-- The driven map of Eq (11). -/
 noncomputable def drivenMap (rho : ℝ → ℝ) (eps x : ℝ) : ℝ := rho x * x + eps
 
 /-- The driven orbit of Definition 3.2, in the scalar gauge. -/

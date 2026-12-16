@@ -1,6 +1,6 @@
 /-
   IST/IndependenceII4.lean
-  Independence of Axiom II.4 (spectral attainment), paper v4.7, Section 9.7.
+  Independence of Axiom II.4 (spectral attainment), paper v4.75, Section 9.7.
 
   Axiom II.4 asserts that the operator norm of the self-action is attained at
   the state itself, so that the spectral radius and the operator norm coincide
@@ -48,6 +48,16 @@ theorem spectral_attainment_fails :
   · rw [stretch_at_e1]
   · rw [stretch_at_e2]
     simp [Prod.norm_def]
+
+/-- **Spectral attainment is not automatic**, as a negation: the amplification
+ratio of `stretch` at a state does not bound its ratio at every state of the
+same norm. This is the form in which the attempts log records the refutation of
+the assumption that Axiom II.4 holds of every self-action. -/
+theorem spectral_attainment_not_automatic :
+    ¬ ∀ u v : ℝ × ℝ, ‖u‖ = ‖v‖ → ‖stretch u‖ = ‖u‖ → ‖stretch v‖ ≤ ‖v‖ := by
+  intro h
+  obtain ⟨u, v, h1, h2, h3⟩ := spectral_attainment_fails
+  exact absurd (h u v h1 h2) (not_le.mpr h3)
 
 /-- The failure above is a failure of attainment, not of monotonicity. On the
 non-negative part of the first coordinate axis the map is the identity, so the

@@ -6,9 +6,10 @@
   fields directly, avoiding typeclass resolution issues with parametric instances.
 
   Level: C (concrete model computation)
-  Eqs verified: (4), (42)-(45)
+  Eqs verified: (4), (47)-(50)
 -/
 import IST.QuasiMetricVerification
+import IST.DrivenCone
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -140,6 +141,12 @@ noncomputable def scalarSAC (p : ScalarParams) : SelfActingCone PosReal where
     intro ⟨i₁, hi₁⟩ ⟨i₂, hi₂⟩ h
     simp only at h ⊢
     exact Real.rpow_lt_rpow (le_of_lt hi₂) h p.hα
+  selfApp_eq := by
+    -- Axiom II.2: i^(1+alpha) = i^alpha * i, the self-action applied to i itself.
+    intro ⟨i, hi⟩
+    apply Subtype.ext
+    show i ^ (1 + p.α) = i ^ p.α * i
+    rw [Real.rpow_add hi, Real.rpow_one, mul_comm]
   spectral_attainment := by
     -- Need: norm(selfApp ⟨i,hi⟩) = spectralRadius(⟨i,hi⟩) * norm(⟨i,hi⟩)
     -- i.e., i^(1+alpha) = i^alpha * i
@@ -166,22 +173,6 @@ noncomputable def scalarSAC (p : ScalarParams) : SelfActingCone PosReal where
     simp only at h ⊢
     apply Real.log_lt_log (Real.rpow_pos_of_pos hi₂ _)
     exact Real.rpow_lt_rpow (le_of_lt hi₂) h p.hα
-  growthRate_unbounded := by
-    -- Need: for all M, exists i such that log(i^alpha) > M
-    intro M
-    -- log(i^alpha) = alpha * log(i), which -> infinity as i -> infinity.
-    -- Choose i = exp(M / alpha + 1) which is > 0 and log(i) = M/alpha + 1 > M/alpha.
-    refine ⟨⟨Real.exp (M / p.α + 1), Real.exp_pos _⟩, ?_⟩
-    simp only
-    rw [Real.log_rpow (Real.exp_pos _)]
-    rw [Real.log_exp]
-    have hα_pos := p.hα
-    have hα_ne : p.α ≠ 0 := ne_of_gt hα_pos
-    -- Goal: p.α * (M / p.α + 1) > M
-    -- = M + p.α > M  (after simplifying p.α * (M / p.α))
-    rw [mul_add, mul_div_cancel₀ M hα_ne, mul_one]
-    linarith
-
   -- === AxiomGroupIV fields ===
   comp := fun ⟨i, _⟩ ⟨j, _⟩ => i ^ ((1 + p.β) / 2) * j ^ ((1 - p.β) / 2)
   phi := fun r => if r ≥ 0 then r ^ p.β else -((-r) ^ p.β)
@@ -277,5 +268,40 @@ noncomputable def scalarSAC (p : ScalarParams) : SelfActingCone PosReal where
     rw [Real.mul_rpow (le_of_lt (Real.rpow_pos_of_pos hi _))
         (le_of_lt (Real.rpow_pos_of_pos hj _))]
     congr 1 <;> {rw [← Real.rpow_mul (by positivity)]; congr 1; ring}
+
+/-- **The scalar model is in the unbounded regime, Axiom III.3a.** The growth
+    rate `λ(i) = α ln i` exceeds every bound. A separate theorem rather than a
+    field of `scalarSAC`, because Axiom III.3a is not part of the axiom class. -/
+theorem scalar_unboundedRegime (p : ScalarParams) :
+    @UnboundedRegime PosReal (scalarSAC p) := by
+  -- The constructor is applied with its instance argument explicit: `scalarSAC`
+  -- is a definition, not a registered instance, so it cannot be synthesized.
+  refine @UnboundedRegime.mk PosReal (scalarSAC p)
+    (fun M => ⟨⟨Real.exp (M / p.α + 1), Real.exp_pos _⟩, ?_⟩)
+  show Real.log (Real.exp (M / p.α + 1) ^ p.α) > M
+  rw [Real.log_rpow (Real.exp_pos _), Real.log_exp]
+  have hα_ne : p.α ≠ 0 := ne_of_gt p.hα
+  -- p.α * (M / p.α + 1) = M + p.α > M
+  rw [mul_add, mul_div_cancel₀ M hα_ne, mul_one]
+  linarith [p.hα]
+
+/-- **The scalar model with an exogenous drive.** A non-negative input adds to
+the self-action output, so Axiom II.5 holds with equality, and a zero input
+leaves self-application unchanged. A negative argument is read as no input,
+which keeps every state positive; Axiom II.5 says nothing about it. -/
+@[reducible]
+noncomputable def scalarDriven (p : ScalarParams) : DrivenCone PosReal :=
+  { scalarSAC p with
+    drive := fun eps x => ⟨x.1 ^ (1 + p.α) + max eps 0,
+      add_pos_of_pos_of_nonneg (Real.rpow_pos_of_pos x.2 _) (le_max_right _ _)⟩
+    norm_drive := by
+      intro eps x heps
+      show x.1 ^ (1 + p.α) + max eps 0 = x.1 ^ (1 + p.α) + eps
+      rw [max_eq_left heps]
+    drive_zero := by
+      intro x
+      apply Subtype.ext
+      show x.1 ^ (1 + p.α) + max 0 0 = x.1 ^ (1 + p.α)
+      simp }
 
 end IST.ConcreteModels

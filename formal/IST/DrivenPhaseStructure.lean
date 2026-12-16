@@ -1,6 +1,6 @@
 /-
   IST/DrivenPhaseStructure.lean
-  Theorem 1 (Driven Phase Structure) and Corollary 7.1, paper v4.7, Section 7.1.
+  Theorem 1 (Driven Phase Structure) and Corollary 7.1, paper v4.75, Section 7.1.
 
   Fixed points of the driven map are the level set of the sustainment function
   at the drive (drivenMap_fixed_iff). Existence below the critical drive is the
@@ -15,7 +15,7 @@ namespace IST.Driven
 variable {rho : ℝ → ℝ} {ic : ℝ}
 
 /-- Axiom III.1 in the scalar gauge, with the regularity hypotheses of
-Section 1.5.5 made explicit. -/
+Section 1.4.5 made explicit. -/
 structure SubcriticalOn (rho : ℝ → ℝ) (ic : ℝ) : Prop where
   pos     : ∀ x, 0 < x → 0 < rho x
   mono    : ∀ x y, 0 < x → x < y → rho x < rho y

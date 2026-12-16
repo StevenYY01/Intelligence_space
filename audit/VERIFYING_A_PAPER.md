@@ -1,6 +1,7 @@
 # Verifying a mathematical paper
 
-A protocol. Six layers, and the first is the one most often skipped.
+A protocol. Seven layers, numbered 0 to 6 with a supplement to the first
+(0b), and the first is the one most often skipped.
 
 This is the general document. It assumes only a paper. Where a formal
 development accompanies the paper, a second set of layers applies and is
@@ -20,7 +21,7 @@ with degenerate models says nothing about the intended subject. One whose
 headline result restates an assumption has not derived it. None of this is
 visible from checking the proofs, and all of it precedes them.
 
-Six questions. The first three have standard answers; the last three are where
+Eight questions. The first four have standard answers; the last four are where
 papers fail quietly.
 
 ### Is the system consistent?
@@ -35,6 +36,23 @@ the system was inconsistent at that point until the field was removed.
 
 **A system with no exhibited model should be treated as of unknown status,
 however long it has been worked with.**
+
+**A model must be constructed, not declared.** In a later version of the same
+case study the multi-dimensional model was found to be supplied by seven
+declared assertions that it satisfied the axioms. Two of them were false, and
+are now refuted by proofs. The model had witnessed nothing for as long as it
+existed, while every report listed its assertions correctly. It was replaced by
+a model in which every axiom is proved.
+
+**A model must be the paper's model.** The paper's own multi-dimensional model
+was verified "for isotropic states", one dimension count at a time. Its
+self-application changes the dimension count, so no single count is closed
+under it, and once formalised exactly as written, with the spectral radius
+that the equation axiom forces, it violated a monotonicity axiom across
+counts. The formal "isotropic model" that had stood as its witness was a
+different construction that kept the count fixed. Formalise the model as the
+paper defines it, compute what the axioms force, and check every axiom across
+the whole state space, not only on the slice the paper's verification used.
 
 ### Is it non-trivial?
 
@@ -103,6 +121,35 @@ regimes and that it has never been measured.
 to one, the paper should say so, in the same place the result appears, not in a
 remark elsewhere.
 
+### Can each theorem's hypotheses be met?
+
+A theorem whose hypotheses nothing satisfies is true and says nothing. Checking
+the proof cannot reveal this, since an implication from an unsatisfiable premise
+is valid; a proof assistant accepts it as readily as a human referee. A theorem
+can also be non-empty in general and empty in every model the paper applies it
+to.
+
+For each principal result, exhibit an object satisfying all of its hypotheses
+at once, in a case where the conclusion says something. Then check the
+hypotheses in each model the paper applies the result to.
+
+In the case study a convergence theorem assumed a bound along every orbit. The
+bound fails in both models the paper had used, the scalar one on which its
+numerical sections rest among them: along a supercritical orbit the bounded
+quantity grows without limit. A model was built in which the hypotheses hold,
+so the theorem is not empty, but the paper's discussion had applied it where it
+does not apply. Every proof involved was correct.
+
+The consequence ran further than the theorem. The paper's tables of window
+lengths had been computed in a comparability structure that holds the bounded
+quantity constant, which is the hypothesis, assumed. In the scalar model's own
+comparability the window never closes. The tables reproduced exactly, and said
+nothing about the model the text attributed them to.
+
+**Exhibit the witness. Where a formal development exists, state it as a theorem
+whose conclusion is the hypothesis set, so that a change to the hypotheses
+breaks it.**
+
 ### Which axioms carry which results?
 
 Build the map. In the case study it turned out that one assumption — isotropy —
@@ -168,6 +215,16 @@ comment had not.
 
 **A doc comment carried a stale cross-reference.** It named the result as
 Theorem 3 of Section 7.2; in the paper it is Theorem 4 of Section 8.4.
+
+The paper does the same to itself. In the case study two proposition numbers
+each named two results, and an appendix restated a version of a proposition
+the body had replaced, with a later proof relying on the old version. Check
+mechanically that each number names one statement and one displayed equation,
+and that every restatement carries the title of the statement it repeats.
+Read text out of a Word file one paragraph at a time: a pattern for the text
+element that also matches tab and table elements returns markup, and joining
+the runs of a whole document with spaces splits names that Word broke across
+runs.
 
 The rule that follows is not that comments should be removed. It is that no
 check may take a comment as evidence, and no reading may take a comment as a

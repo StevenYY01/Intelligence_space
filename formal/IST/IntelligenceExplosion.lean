@@ -1,14 +1,15 @@
 /-
   IST/IntelligenceExplosion.lean
-  Theorem 6 (Conditional Intelligence Explosion), paper v4.7.
+  Theorem 6 (Conditional Intelligence Explosion), paper v4.75.
 
   The content is conditional and the condition is not removable. Proposition
   B.1b(iii) establishes that unbounded amplification of an initial advantage is
   *equivalent* to Axiom III.3a, so a theorem asserting explosion unconditionally
-  would be asserting its own hypothesis. What is proved here is the implication:
-  given a supercritical state under Axiom III.3a, the capability of the orbit
-  outgrows any fixed reference without bound, and does so faster than any
-  geometric sequence.
+  would be asserting its own hypothesis. What is proved here: given a
+  supercritical state, the capability of the orbit outgrows any fixed reference
+  without bound, in both growth-rate regimes (parts (a) to (c)); and under Axiom
+  III.3a it does so faster than any geometric sequence (part (d)), which is the
+  only part whose signature carries `[UnboundedRegime I]`.
 -/
 import IST.Divergence.PropB0
 import Mathlib.Order.Filter.AtTopBot.Basic
@@ -22,17 +23,16 @@ open Filter Topology
 variable {I : Type*} [SelfActingCone I]
 
 /-- **Theorem 6(a).** A supercritical orbit diverges to infinity. This is the
-qualitative core of the explosion claim, and it follows from Proposition B.0
-without any further hypothesis. -/
+qualitative core of the explosion claim, and it holds in both growth-rate
+regimes: the orbit norm is bounded below by a geometric sequence whose ratio is
+the spectral radius at the starting state (Stage 1 of the cascade), which uses
+Axioms II.3, II.4, III.1 and the monotonicity of Axiom III.2 but not Axiom
+III.3a. Section 11.1.1 of the paper claims parts (a) to (c) under Axiom III.3b
+as well; an earlier proof of this part went through Proposition B.0 and so
+established it only under Axiom III.3a. -/
 theorem orbitNorm_tendsto_atTop (i : I) (h : isSupercritical i) :
-    Tendsto (orbitNorm i) atTop atTop := by
-  have hB0 := IST.Divergence.prop_B0 i h
-  obtain ⟨N, hN⟩ := hB0 2 (by norm_num)
-  have hgeo : Tendsto (fun n : ℕ => (2 : ℝ) ^ n) atTop atTop :=
-    tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
-  refine tendsto_atTop_mono' atTop ?_ hgeo
-  filter_upwards [eventually_gt_atTop N] with n hn
-  exact le_of_lt (hN n hn)
+    Tendsto (orbitNorm i) atTop atTop :=
+  IST.Cascade.orbitNorm_tendsto_atTop i h
 
 /-- **Theorem 6(b).** The capability of a supercritical orbit exceeds any fixed
 multiple of any fixed reference state, after finitely many steps. The positivity
@@ -62,7 +62,7 @@ theorem ratio_tendsto_atTop (i j : I) (h : isSupercritical i)
 above one there is a stage beyond which the orbit exceeds that base raised to
 the step number. This is the precise sense of "faster than exponential" used
 throughout, unpacked from the definition. -/
-theorem outruns_every_geometric (i : I) (h : isSupercritical i) :
+theorem outruns_every_geometric [UnboundedRegime I] (i : I) (h : isSupercritical i) :
     ∀ c > (1 : ℝ), ∃ N : ℕ, ∀ n > N, orbitNorm i n > c ^ n :=
   IST.Divergence.prop_B0 i h
 

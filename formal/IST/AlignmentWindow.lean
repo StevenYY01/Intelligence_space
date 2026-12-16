@@ -1,10 +1,10 @@
 /-
   # IST/AlignmentWindow.lean
-  ## Theorem 2: Finite Alignment Window
+  ## Theorem 3: Finite Alignment Window
 
-  **Paper reference**: Section 7.1, Theorem 2.
-  **Equations verified**: Eq (30) (alignment window finiteness),
-  Eq (31) (window upper bound), Eq (32) (comparability phi decay).
+  **Paper reference**: Section 8.3, Theorem 3.
+  **Equations verified**: Eq (35) (the alignment window, and its finiteness),
+  Eq (37) (comparability phi decay).
   **Summary**: Proves that for any fixed human state `i_H` and any
   supercritical AGI state, the comparability `comp(i_H, i_AGI^n)` drops
   below any positive threshold `theta` in finite time. The alignment window
@@ -22,9 +22,9 @@ import IST.Invisibility
 
 namespace IST
 
-/-- Eq (32): The comparability decay function tends to zero.
+/-- Eq (37): The comparability decay function tends to zero.
 
-    **Paper reference**: Eq (32), `phi(||i_H|| / ||i_AGI^n||) -> 0`.
+    **Paper reference**: Eq (37), `phi(||i_H|| / ||i_AGI^n||) -> 0`.
     **Proof strategy**: (1) `orbitNorm iAGI n -> infinity` by Stage 1.
     (2) `||i_H|| / orbitNorm n -> 0` by `Filter.Tendsto.div_atTop`.
     (3) Compose with `phi_tendsto_zero` (Axiom IV.2 boundary condition).
@@ -57,9 +57,9 @@ theorem comparability_phi_decay {I : Type*} [SelfActingCone I]
   exact ⟨h_ratio_tendsto, Filter.Eventually.of_forall (fun n =>
     Set.mem_Ioi.mpr (h_ratio_pos n))⟩
 
-/-- **Theorem 2**: Finite alignment window (existential form).
+/-- **Theorem 3**: Finite alignment window (existential form).
 
-    **Paper reference**: Section 7.1, Theorem 2; Eq (30).
+    **Paper reference**: Section 8.3, Theorem 3; Eq (35).
     **Statement**: For any `theta > 0`, there exists `N` such that
     `comp(i_H, i_AGI^N) < theta`.
     **Proof strategy**:
@@ -98,7 +98,8 @@ theorem thm3_finite_alignment_window {I : Type*} [SelfActingCone I]
 
 /-- The alignment window duration is bounded above (universal tail form).
 
-    **Paper reference**: Section 7.1, Eq (31).
+    **Paper reference**: Section 8.3, Theorem 3; Eq (35), whose supremum this
+    bounds.
     **Statement**: There exists `bound` such that for ALL `n >= bound`,
     `comp(i_H, i_AGI^n) < theta`. This is the "eventually for all"
     strengthening of the existential form.

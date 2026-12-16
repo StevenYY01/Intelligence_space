@@ -40,7 +40,9 @@ def depsOf (env : Environment) (n : Name) : List Name := Id.run do
   let mut acc : NameSet := {}
   for c in ci.type.getUsedConstants do
     if isOurs c && c != n then acc := acc.insert c
-  if let some v := ci.value? then
+  -- `allowOpaque := true`: in Lean v4.34.1, unlike v4.29.0-rc8, `value?`
+  -- returns `none` for a theorem without it, and every proof edge is lost.
+  if let some v := ci.value? (allowOpaque := true) then
     for c in v.getUsedConstants do
       if isOurs c && c != n then acc := acc.insert c
   return acc.toList

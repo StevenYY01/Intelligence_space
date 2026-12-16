@@ -2,20 +2,17 @@
   IST/Divergence/PropB2.lean
   Proposition B.2: Finite Alignment Window Bound
 
-  Power-law model specific bound on the alignment window duration.
+  No declarations remain here. The bound of Appendix B.2 and the finiteness of
+  the alignment window are proved in `IST/Divergence/AlignmentWindow.lean`
+  (`comparability_lt_of_gt_windowBound`, `alignment_window_finite`). This module
+  is kept as the record of what stood here and why it was removed.
 
-  Dependencies: PropB1, Invisibility (Prop 6.1)
-  Level: C (concrete model computation)
-
-  Eqs verified: (B.9), (B.10), (B.11)
-
-  B.9:  Comparability ratio decays as power law:
-        <<i_H, i_AGI^n>> / <<i_AGI^n, i_H>> <= C_0 * R_n^{-beta}
-  B.10: Using Prop B.1, R_n = (1+epsilon_0)^{(1+alpha)^n}, so the
-        decay bound is C_0 * (iH_norm / (ic * (1+eps)^{(1+alpha)^n}))^beta,
-        which is doubly exponential decay in n.
-  B.11: Alignment window bound:
-        Delta_t <= (beta * ln(iH_norm/ic) - ln(theta) + ln(C_0)) / ln(1+alpha)
+  Until v4.75 this header listed three equations as verified here and described
+  them in an earlier numbering, one of them with the inverted fraction that
+  Appendix B.2 once printed. A module whose header claims verification and
+  which contains no declaration is now caught by
+  `audit/tools/equation_coverage.py`, which requires every equation a module
+  cites to be listed against a declaration of that module.
 -/
 import IST.Divergence.PropB1
 
@@ -26,8 +23,8 @@ namespace IST.Divergence
   `IST/Divergence/AlignmentWindow.lean`.
 
   `comparability_decay_powerlaw` placed the critical capability outside the
-  exponent, as `ic * (1 + eps0) ^ ((1 + alpha) ^ n)`. Equation (B.10) of the
-  paper has the whole entry norm as the base, `(ic * (1 + eps0)) ^ ((1 +
+  exponent, as `ic * (1 + eps0) ^ ((1 + alpha) ^ n)`. The comparability bound
+  of Appendix B.2 has the whole entry norm as the base, `(ic * (1 + eps0)) ^ ((1 +
   alpha) ^ n)`, which is what the recursion `x (n+1) = x n ^ (1 + alpha)`
   gives. The two agree when the critical capability is one, which is the case
   in the power-law model of Section 9.1 and is why the discrepancy went

@@ -430,6 +430,12 @@ def figure_5(outdir, ext, dpi):
 # Figure 6: how each cited result reaches the axioms
 # --------------------------------------------------------------------------
 
+# How the results cited in Appendix H reach the axiom system. tools/depgraph.py
+# computes these from the elaborated proof terms and fails when they differ
+# from the values here, so the figure cannot drift from the audit it depicts.
+FIGURE_6_COUNTS = {"direct": 42, "bridge": 14, "abstract": 37}
+
+
 def figure_6(outdir, ext, dpi):
     fig, ax = plt.subplots(figsize=(7.2, 4.4))
     ax.set_xlim(0, 12)
@@ -456,17 +462,19 @@ def figure_6(outdir, ext, dpi):
         "the four typeclasses of this paper", AMBER, "#fbf1de", lw=1.9)
 
     box(0.2, 2.35, 5.4, 1.05, "proved for a self-acting cone",
-        "23 results: divergence, dimensional impossibility, gauges",
+        "%d results: divergence, dimensional impossibility, gauges"
+        % FIGURE_6_COUNTS["direct"],
         TEAL, "#e4f0f2")
     arrow(2.9, 2.35, 4.5, 1.32, TEAL)
 
     box(6.2, 2.35, 5.6, 1.05, "Equation (11): the scalar reduction",
-        "the orbit norm is the scalar orbit, under isotropy",
+        "the driven orbit norm is the scalar orbit, at any drive",
         TEAL, "#e4f0f2", lw=1.9)
     arrow(8.3, 2.35, 7.2, 1.32, TEAL)
 
     box(6.2, 4.45, 5.6, 1.05, "proved for a real recursion",
-        "14 results: phase structure, ceiling, divergence",
+        "%d results: phase structure, ceiling, divergence"
+        % FIGURE_6_COUNTS["bridge"],
         PLUM, "#efe8f2")
     ax.annotate("", xy=(9.0, 4.45), xytext=(9.0, 3.40),
                 arrowprops=dict(arrowstyle="<|-|>", lw=1.5, color=PLUM))
@@ -474,7 +482,8 @@ def figure_6(outdir, ext, dpi):
             va="center")
 
     box(0.2, 4.45, 5.4, 1.05, "stated outside the framework on purpose",
-        "28 results: independence witnesses, model checks",
+        "%d results: independence witnesses, model checks"
+        % FIGURE_6_COUNTS["abstract"],
         GREY, "#f4f5f6", lw=1.1, dashed=True)
     ax.text(2.9, 4.10, "no path to the axioms, and none should exist",
             fontsize=7.8, color=GREY, ha="center", style="italic")

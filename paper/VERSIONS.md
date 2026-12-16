@@ -10,6 +10,7 @@ tag, and whether the file's name agreed with the tag.
 | `v4.72` | `intelligence_space_v4_71.docx` | `a39743fe` | **no** |
 | `v4.73` | `intelligence_space_v4_71.docx` | `a39743fe` | **no** |
 | `v4.74` | `intelligence_space_v4_74.docx` | — | yes |
+| `v4.75` | `intelligence_space_v4_75.docx` | — | yes |
 
 Two things the table shows and a sentence would not.
 

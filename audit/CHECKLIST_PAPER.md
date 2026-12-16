@@ -6,11 +6,15 @@ were applied and every kind found something no other kind found.
 
 ## Layer 0 — the axioms
 - [ ] a model exhibited, so the system is known consistent rather than untroubled
+- [ ] every model constructed, none supplied by declaring that it satisfies the axioms
+- [ ] the paper's own models formalised as defined, with the quantities the axioms force, and checked across the whole state space
 - [ ] witnesses exhibited for each regime the paper discusses, not only a degenerate model
 - [ ] a counter-model for each axiom, so independence is shown rather than assumed
 - [ ] every axiom used by something, checked in the source as well as in any
       dependency graph: the graph alone gives false positives
 - [ ] every headline result checked against the axioms it uses, in case it restates one
+- [ ] each principal result's hypotheses exhibited together, in a case where the conclusion says something
+- [ ] those hypotheses checked in each model the paper applies the result to
 - [ ] the map of which axioms carry which results, written down
 - [ ] combinations never assumed together tried, in case they exclude each other
 - [ ] what the axioms do not establish, stated
@@ -19,6 +23,7 @@ were applied and every kind found something no other kind found.
 - [ ] no check takes a comment as evidence
 - [ ] every checkable claim a comment makes, checked against the artifact
 - [ ] cross-references in comments checked against current numbering
+- [ ] each number names one statement and one displayed equation; restatements carry the same title
 - [ ] doc comments read against the declarations they precede
 
 ## Layer 1 — the equations

@@ -13,6 +13,9 @@ they found is recorded in `EQUATION_AUDIT.md`.
 | `FORMALISATION.md` | the extension, when a Lean development accompanies the paper |
 | `CHECKLIST_FORMALISATION.md` | the same, as a tick list |
 | `EQUATION_AUDIT.md` | the record for this paper: what was checked, what was found |
+| `RIGOUR.md` | junk values, necessity of hypotheses and definitions in the principal statements |
+| `ATTEMPTS.md` | the routes that failed, each refutation a theorem, and the declarations kept on purpose |
+| `ESCAPES.md` | every construct in the Lean sources that changes what is trusted or reported, with its reason |
 | `NOTES.md` | what was removed from this directory and why |
 
 ## The division
@@ -36,11 +39,37 @@ It does not.
 | `tools/axiom_usage.py` | paper 0, which axiom fields anything uses |
 | `tools/extract_equations.py` | paper 1, generic for any `.docx` |
 | `tools/audit_arithmetic_TEMPLATE.py` | paper 1 and 3, one check per equation |
+| `tools/equation_coverage.py` | paper 1 and formalisation F3: the equation record, one row per displayed equation, checked against the paper, its own classes and the Lean sources |
 | `tools/blueprint_drift.py` | formalisation F5, `\uses` against real edges |
+| `tools/negative_controls.py` | every check below, broken on purpose |
+| `tools/environment_check.py` | every import installed and declared |
+| `tools/audit_scripts.py` | which scripts can fail and which only print |
+| `tools/docx_diff.py` | two revisions of the paper, paragraph by paragraph |
+| `tools/make_submission.py` | a venue copy derived from the paper of record |
+| `tools/tex_promote.py`, `tex_equations.py`, `tex_figures.py`, `tex_bibliography.py` | the LaTeX conversion, and that it lost nothing |
 | `lean/DepGraphGeneric.lean` | formalisation F4, edges from proof terms |
 
-The tools in `../tools/` and `../verification/` belong to this paper and are
-listed in the file table of each document.
+The tools in `../tools/` belong to this paper:
+
+| file | what it checks |
+|---|---|
+| `../tools/paper.py` | one paper of record; its version agrees in filename, running head and tag |
+| `../tools/check_build.py` | the build floor, that the root module imports every module, and that every local import is one Lake rebuilds |
+| `../tools/checkdecls.py` | every cited name resolves exactly in the compiled environment; every Table H.1 result has its footprint and signature pinned; no docstring names a different statement from the one the table gives |
+| `../tools/checkrefs.py` | the bibliography; cross-references; one number per statement and per equation; and the references the Lean sources make to the paper |
+| `../tools/depgraph.py` | every cited result reaches the axioms, through a named bridge, or is abstract with a reason; Figure 6 prints the counts |
+| `../tools/docstrings.py` | the declarations the linter reports undocumented, after a build |
+| `../tools/replay_kernel.py` | every module replayed through the kernel with `leanchecker` |
+| `../tools/scan_source.py` | the escape-hatch record `ESCAPES.md` against the sources |
+| `../tools/check_rigour.py` | the rigour record `RIGOUR.md` against the compiled environment |
+| `../tools/check_reasoning.py` | the attempts log `ATTEMPTS.md`, and that no declaration is dead |
+
+The last four are copies of the scripts of the `lean-formal-verification` skill;
+the two check scripts here import `lean_string` from `checkdecls.py`, which has
+the same function.
+
+The scripts in `../verification/` recompute the paper's numbers and draw its
+figures.
 
 ## The observation the whole thing rests on
 

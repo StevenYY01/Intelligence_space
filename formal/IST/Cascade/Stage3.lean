@@ -2,8 +2,9 @@
   # IST/Cascade/Stage3.lean
   ## Amplification Cascade Stage 3: Spectral Radii Diverge
 
-  **Paper reference**: Section 5.1 (Amplification Cascade), Appendix B.
-  **Equations verified**: Eq (11) application (unbounded growth rate).
+  **Paper reference**: Section 4.3 (Amplification Cascade), Appendix B.
+  **Equations verified**: Eq (14) application (unbounded growth rate,
+  Axiom III.3a).
   **Summary**: Proves that both the growth rate `lambda_n = ln(rho_n)` and
   the spectral radii `rho_n` diverge to infinity along any supercritical orbit.
   Also provides the corollary that `rho_n` eventually exceeds any constant `c > 1`.
@@ -11,7 +12,9 @@
   ### Dependencies
   - `IST.Cascade.Stage1`: `orbitNorm_tendsto_atTop` (orbit norm diverges)
   - `IST.Cascade.Stage2`: `rho_n_gt_one` (all spectral radii exceed 1)
-  - Axiom III.2: `growthRate_strictMono` + `growthRate_unbounded`
+  - Axiom III.2: `growthRate_strictMono`
+  - Axiom III.3a: `UnboundedRegime.growthRate_unbounded`, carried by every
+    result here as the instance argument `[UnboundedRegime I]`
 
   ### Level
   B -- fully machine-verified from abstract axioms, no sorry.
@@ -22,20 +25,20 @@ namespace IST.Cascade
 
 /-- The instantaneous growth rate diverges along a supercritical orbit.
 
-    **Paper reference**: Eq (11), `lambda(i) -> infinity as ||i|| -> infinity`.
+    **Paper reference**: Eq (14), `lambda(i) -> infinity as ||i|| -> infinity`.
     **Proof strategy**: (1) `||i^n|| -> infinity` (Stage 1, `orbitNorm_tendsto_atTop`).
-    (2) By `growthRate_unbounded` (Axiom III.2), for any `M` there exists `j`
+    (2) By `growthRate_unbounded` (Axiom III.3a), for any `M` there exists `j`
     with `log(rho(j)) > M`. (3) Since orbit norms eventually exceed `||j||`,
     `growthRate_strictMono` gives `log(rho(i^n)) > log(rho(j)) > M`.
     **Key Mathlib4 API**: `Filter.tendsto_atTop_atTop`,
-    `AxiomGroupIII.growthRate_unbounded`. -/
-theorem growthRate_n_tendsto_atTop {I : Type*} [SelfActingCone I] (i : I)
+    `UnboundedRegime.growthRate_unbounded`. -/
+theorem growthRate_n_tendsto_atTop {I : Type*} [SelfActingCone I] [UnboundedRegime I] (i : I)
     (h_sup : isSupercritical i) :
     Filter.Tendsto (growthRate_n i) Filter.atTop Filter.atTop := by
   rw [Filter.tendsto_atTop_atTop]
   intro M
-  -- Step 1: By growthRate_unbounded (Axiom III.2), there exists j with log(rho(j)) > M.
-  obtain ⟨j, hj⟩ := AxiomGroupIII.growthRate_unbounded (I := I) M
+  -- Step 1: By growthRate_unbounded (Axiom III.3a), there exists j with log(rho(j)) > M.
+  obtain ⟨j, hj⟩ := UnboundedRegime.growthRate_unbounded (I := I) M
   -- Step 2: Since orbitNorm i -> infinity, there exists N with orbitNorm i N > ||j||.
   have h_orbitNorm := orbitNorm_tendsto_atTop i h_sup
   rw [Filter.tendsto_atTop_atTop] at h_orbitNorm
@@ -53,13 +56,13 @@ theorem growthRate_n_tendsto_atTop {I : Type*} [SelfActingCone I] (i : I)
 
 /-- The spectral radii diverge to infinity along a supercritical orbit.
 
-    **Paper reference**: Section 5.1, completing the amplification cascade.
+    **Paper reference**: Section 4.3, completing the amplification cascade.
     **Proof strategy**: Since `lambda_n = log(rho_n) -> infinity`
     (from `growthRate_n_tendsto_atTop`), choose `N` such that
     `log(rho_N) >= log(max(M, 1))`. Then `rho_N >= max(M, 1) >= M`
     by monotonicity of `log` on positives.
     **Key Mathlib4 API**: `Real.log_le_log_iff`, `le_max_left`. -/
-theorem rho_n_tendsto_atTop {I : Type*} [SelfActingCone I] (i : I)
+theorem rho_n_tendsto_atTop {I : Type*} [SelfActingCone I] [UnboundedRegime I] (i : I)
     (h_sup : isSupercritical i) :
     Filter.Tendsto (rho_n i) Filter.atTop Filter.atTop := by
   rw [Filter.tendsto_atTop_atTop]
@@ -99,7 +102,7 @@ theorem rho_n_tendsto_atTop {I : Type*} [SelfActingCone I] (i : I)
 -- Carried in the signature, not used: the constant is carried for uniformity with the rest of the cascade. Exempted one declaration
 -- at a time so that a future unused hypothesis is still reported.
 @[nolint unusedArguments]
-theorem rho_n_eventually_exceeds {I : Type*} [SelfActingCone I] (i : I)
+theorem rho_n_eventually_exceeds {I : Type*} [SelfActingCone I] [UnboundedRegime I] (i : I)
     (h_sup : isSupercritical i) (c : ℝ) (_hc : c > 1) :
     ∃ N : ℕ, ∀ n : ℕ, n > N → rho_n i n > c := by
   -- Filter.Tendsto at atTop atTop means: for any M, eventually >= M.

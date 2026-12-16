@@ -1,7 +1,7 @@
 /-
   IST/Hierarchy.lean
   Cumulative Hierarchy Construction and Direct Limit
-  Eqs (21), (22), (C.1), (C.2)
+  Eqs (24), (25), (C.1), (C.2)
 
   The hierarchy {I_n} is defined as subsets of a fixed ambient type I
   with a single quasi-metric qdist. Since all levels share the same
@@ -23,7 +23,7 @@ import IST.SelfActingCone
 
 namespace IST
 
-/-- The cumulative hierarchy. Eq (21). -/
+/-- The cumulative hierarchy. Eq (24). -/
 def hierarchyLevel {I : Type*} [SelfActingCone I] (base : Set I) : ℕ → Set I
   | 0 => base
   | n + 1 => hierarchyLevel base n ∪
@@ -35,7 +35,7 @@ theorem hierarchy_monotone {I : Type*} [SelfActingCone I] (base : Set I) (n : �
   intro x hx
   exact Or.inl hx
 
-/-- The direct limit: I_∞ = ⋃ I_n. Eq (22). -/
+/-- The direct limit: I_∞ = ⋃ I_n. Eq (25). -/
 def hierarchyLimit {I : Type*} [SelfActingCone I] (base : Set I) : Set I :=
   ⋃ n, hierarchyLevel base n
 

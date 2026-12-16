@@ -187,7 +187,8 @@ private theorem orbitNorm_ratio_growth {I : Type*} [SelfActingCone I] (i : I)
     (5) Conclude `||i^n|| >= A * c^{n-2M} * c^n > 1 * c^n = c^n`.
     **Key Mathlib4 API**: `tendsto_pow_atTop_atTop_of_one_lt`,
     `pow_le_pow_right`, `mul_div_cancel`. -/
-theorem prop_B0 {I : Type*} [SelfActingCone I] (i : I) (h_sup : isSupercritical i) :
+theorem prop_B0 {I : Type*} [SelfActingCone I] [UnboundedRegime I] (i : I)
+    (h_sup : isSupercritical i) :
     SuperExponentialGrowth (orbitNorm i) := by
   -- SuperExponentialGrowth = ∀ c > 1, ∃ N, ∀ n > N, orbitNorm i n > c^n
   intro c hc

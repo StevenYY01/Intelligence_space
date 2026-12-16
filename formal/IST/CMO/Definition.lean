@@ -1,13 +1,13 @@
 /-
   IST/CMO/Definition.lean
   CMO Decomposition and Related Results
-  Eqs (29), (35), (36), (38), (40), (41), (F.1)-(F.5)
+  Eqs (34), (40), (41), (43), (45), (46), (F.1)-(F.4)
 -/
 import IST.SelfActingCone
 
 namespace IST.CMO
 
-/-- The CMO decomposition structure. Eq (35): T_i = O_i ∘ M_i ∘ C_i. -/
+/-- The CMO decomposition structure. Eq (40): T_i = O_i ∘ M_i ∘ C_i. -/
 structure CMODecomposition (I : Type*) [SelfActingCone I] where
   /-- Compression norm. -/
   normC : I → ℝ
@@ -17,7 +17,7 @@ structure CMODecomposition (I : Type*) [SelfActingCone I] where
   normO : I → ℝ
   /-- The kappa function (declared before use). -/
   kappa : ℝ → ℝ → ℝ → ℝ
-  /-- Eq (36): ρ(T_i) = κ(||C||, ||M||, ||O||). -/
+  /-- Eq (41): ρ(T_i) = κ(||C||, ||M||, ||O||). -/
   spectralRadius_eq : ∀ i : I,
     AxiomGroupII.spectralRadius i = kappa (normC i) (normM i) (normO i)
   /-- κ is monotone increasing in each argument. -/
@@ -31,13 +31,16 @@ structure CMODecomposition (I : Type*) [SelfActingCone I] where
       self-projection. ||M_i|| ≤ ||C_i|| · ||π_self||.
       This is an operator-norm inequality from the factorization M = π_self ∘ C. -/
   normM_le_normC_pi : ∀ i : I, normM i ≤ normC i * pi_self_norm
-    /-- Theorem 4: Developmental sequence thresholds. There exist positive
+    /-- Theorem 5: Developmental sequence thresholds. There exist positive
       thresholds c_M and m_O such that:
       (a) ||C_i|| < c_M implies ||M_i|| = 0 (compression must reach c_M before
           self-modeling activates), and
       (b) ||M_i|| < m_O implies ||O_i|| = 0 (self-modeling must reach m_O before
-          self-optimization activates).
-      This encodes the C → M → O developmental ordering. -/
+          directed self-optimization activates; by Proposition 8.2 undirected
+          self-modification has positive expected gain without a self-model, so
+          ||O_i|| here is the directed part).
+      This encodes the C → M → O developmental ordering. It is an assumption of
+      the decomposition, not a consequence of Axiom Groups I to IV. -/
   developmental_thresholds :
     ∃ cM : ℝ, cM > 0 ∧
     (∀ i : I, normC i < cM → normM i = 0) ∧
@@ -49,7 +52,8 @@ theorem prop_8_1 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I) (i : 
   cmo.normM_le_normC_pi i
 
 
-/-- Theorem 4: Developmental Sequence C → M → O. -/
+/-- Theorem 5: Developmental Sequence C → M → O. A projection of the threshold
+field, not a derivation. -/
 theorem cmo_developmental_thresholds_field {I : Type*} [SelfActingCone I]
     (cmo : CMODecomposition I) :
     ∃ cM : ℝ, cM > 0 ∧
@@ -78,12 +82,12 @@ theorem cmo_zero_compression_zero_model {I : Type*} [SelfActingCone I]
   rw [hC, zero_mul] at hb
   exact le_antisymm hb hM
 
-/-- Eq (38): Deception threshold definition. -/
+/-- Eq (43): Deception threshold definition. -/
 noncomputable def deceptionThreshold {I : Type*} [SelfActingCone I]
     (cmo : CMODecomposition I) : ℝ :=
   sInf {c : ℝ | c > 0 ∧ ∃ i : I, cmo.normC i = c ∧ cmo.normM i > 0}
 
-/-- Eq (F.4)-(F.5): Proposition 8.4. Optimization requires permissions.
+/-- Eqs (F.3)-(F.4): Proposition 8.4. Optimization requires permissions.
     The permissions predicate is a parameter: a state without the required
     permissions has zero optimization norm. -/
 theorem prop_8_4 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I)
@@ -93,7 +97,7 @@ theorem prop_8_4 {I : Type*} [SelfActingCone I] (cmo : CMODecomposition I)
     cmo.normO i = 0 :=
   h_perm_required i h_no_perm
 
-/-- Eqs (40)-(41): Corollary 8.1. max(c_D, c_M) < i_c. -/
+/-- Eqs (45)-(46): Corollary 8.1. max(c_D, c_M) < i_c. -/
 theorem max_lt_of_both_lt (cD cM ic : ℝ) (hcD : cD < ic) (hcM : cM < ic) :
     max cD cM < ic :=
   max_lt hcD hcM

@@ -1,33 +1,35 @@
 /-
   IST/ConcreteModels/MultiDimModel.lean
   Multi-Dimensional Model with Dimension Generation (Section 9.3)
-  Eqs (46)-(50)
+  Equations (51)-(55)
 
   State: MultiDimState = finitely-supported positive function on N.
   Norm: ||f|| = sqrt(sum_k f(k)^2).
   Self-action: T_f(g)(k) = f(k)^alpha * g(k), componentwise power-law.
   Self-application: (f star f)(k) = f(k)^2.
 
-  This is the second concrete model (after ScalarModel). It additionally
-  satisfies HasDimensionGeneration (Eqs 19-20), required by Theorem 3.
+  The general componentwise model carries no SelfActingCone instance: the
+  axioms an earlier version declared for it were false for general states,
+  and two of them are refuted below. The isotropic sub-cone at the end of this
+  file is a fully proved instance with a fixed dimension count; it is not the
+  model of Section 9.3. The isotropic sector of Section 9.3 itself is
+  formalised exactly below, and it violates Axiom III.2. Dimension generation
+  in the form Theorem 4 requires is witnessed by the generative model in
+  GenerativeModel.lean.
 
   Level: C (concrete model computation)
 
-  Axiom usage: Six axiom fields are stated as explicit axioms rather than
-  proofs because they hold only on the isotropic sub-cone (all active
-  components equal) which is the intended domain of the paper's Section 9.3.
-  The componentwise model here is a projection of the full tensor-product
-  model, and certain properties (spectral attainment, strict monotonicity,
-  supercriticality, compatibility, dimension generation) require either
-  isotropy or the tensor-product structure. These are axiomatized to avoid
-  sorry warnings while being transparent about the assumptions.
+  Axiom usage: none. This file declares no axiom.
 -/
 import IST.SelfActingCone
 import IST.DimensionGeneration
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 namespace IST.ConcreteModels
 
-/-- Multi-dimensional model state: a finitely-supported positive function. Eq (46). -/
+/-- Multi-dimensional model state: a finitely-supported positive function. Equation (51). -/
 structure MultiDimState where
   /-- The value at each coordinate, zero off the support. -/
   val : ℕ → ℝ
@@ -45,21 +47,250 @@ structure MultiDimParams where
   d₀ : ℕ
   hd₀ : d₀ ≥ 2
 
-/-- Eq (49): Dimension recurrence. d_{n+1} = d_n + C(d_n, 2). -/
+/-- Equation (54): dimension recurrence. d_{n+1} = d_n + C(d_n, 2). -/
 def dimRecurrence (d₀ : ℕ) : ℕ → ℕ
   | 0 => d₀
   | n + 1 =>
     let d := dimRecurrence d₀ n
     d + d * (d - 1) / 2
 
-/-- Eq (50): Growth rate for isotropic state (uses `gr` not `λ` since λ is a keyword). -/
--- Carried in the signature, not used: positivity holds by construction here. Exempted one declaration
--- at a time so that a future unused hypothesis is still reported.
-@[nolint unusedArguments]
-theorem isotropic_growth_rate (p : MultiDimParams) (a : ℝ) (_ha : a > 0) :
-    let gr := p.α * Real.log a + (1/2) * Real.log ((p.d₀ + 1 : ℝ) / 2)
-    gr = gr := by
-  rfl
+/-- One step of the dimension recurrence never lowers the count. -/
+theorem dimRecurrence_one_ge (d : ℕ) : d ≤ dimRecurrence d 1 := by
+  simp [dimRecurrence]
+
+/-- From two active dimensions on, one step of the recurrence raises the count
+strictly: at least one cross-dimension is added. -/
+theorem dimRecurrence_one_gt (d : ℕ) (hd : 2 ≤ d) : d < dimRecurrence d 1 := by
+  have hcross : 1 ≤ d * (d - 1) / 2 := by
+    rw [Nat.le_div_iff_mul_le (by norm_num)]
+    have h1 : 1 ≤ d - 1 := by omega
+    calc 1 * 2 = 2 * 1 := by norm_num
+      _ ≤ d * (d - 1) := Nat.mul_le_mul hd h1
+  simp [dimRecurrence]
+  omega
+
+/-- Equation (54) in closed form: one step takes `d` active dimensions to
+`d (d + 1) / 2`, stated without division. -/
+theorem two_mul_dimRecurrence_one (d : ℕ) : 2 * dimRecurrence d 1 = d * (d + 1) := by
+  have heven : 2 ∣ d * (d - 1) := (Nat.even_mul_pred_self d).two_dvd
+  simp only [dimRecurrence]
+  rw [Nat.mul_add, Nat.mul_div_cancel' heven]
+  cases d with
+  | zero => simp
+  | succ k =>
+    simp only [Nat.add_sub_cancel]
+    ring
+
+/-- The dimension counts Section 9.3 reports for three initial dimensions. -/
+theorem section93_dimension_counts :
+    dimRecurrence 3 1 = 6 ∧ dimRecurrence 3 2 = 21 ∧ dimRecurrence 3 3 = 231 ∧
+      dimRecurrence 3 4 = 26796 := by
+  decide
+
+/-!
+## The isotropic sector of Section 9.3, as the paper defines it
+
+An isotropic state carries the same value `a` on each of its `d` active
+dimensions. Self-application, Equation (53), sends every existing dimension to
+`a ^ (1 + α)` and adds one cross-dimension per unordered pair of active
+dimensions, each also carrying `a ^ (1 + α)`, so the sector is closed under
+self-application and its dimension count follows Equation (54). The norm is the
+l2 norm `a * sqrt d`.
+
+Under Axiom II.4 the spectral radius is forced to equal the amplification ratio
+`a ^ α * sqrt ((d + 1) / 2)`. Within one dimension count it is strictly
+increasing in the norm, as Section 9.3 states. Across dimension counts it is not
+a function of the norm, and `section93_violates_axiom_III2` proves that no
+choice of the remaining structure makes the sector satisfy Axiom III.2. The
+sector is therefore not a model of the axiom system, whatever its other fields;
+dimension generation is witnessed by the generative model instead.
+
+The sub-cone `IsotropicMultiDimState` further below is a different construction:
+its self-application keeps the dimension count fixed.
+-/
+
+/-- An isotropic state of the model of Section 9.3: the value `a` on each of
+`d` active dimensions, with at least the two initial dimensions the section
+requires. -/
+structure Sector93State where
+  /-- The common value of every active component. -/
+  a : ℝ
+  /-- The number of active dimensions. -/
+  d : ℕ
+  a_pos : 0 < a
+  d_ge_two : 2 ≤ d
+
+/-- The l2 norm of an isotropic state, Section 9.3: `a * sqrt d`. -/
+noncomputable def sector93Norm (s : Sector93State) : ℝ :=
+  s.a * Real.sqrt (s.d : ℝ)
+
+/-- Self-application on the isotropic sector, Equations (53) and (54). -/
+noncomputable def sector93SelfApp (α : ℝ) (s : Sector93State) : Sector93State where
+  a := s.a ^ (1 + α)
+  d := dimRecurrence s.d 1
+  a_pos := Real.rpow_pos_of_pos s.a_pos _
+  d_ge_two := le_trans s.d_ge_two (dimRecurrence_one_ge s.d)
+
+/-- The amplification ratio `‖f ⊛ f‖ / ‖f‖`. -/
+noncomputable def sector93Amp (α : ℝ) (s : Sector93State) : ℝ :=
+  sector93Norm (sector93SelfApp α s) / sector93Norm s
+
+private lemma sector93_dim_pos (s : Sector93State) : (0 : ℝ) < (s.d : ℝ) := by
+  have h : 0 < s.d := lt_of_lt_of_le (by norm_num) s.d_ge_two
+  exact_mod_cast h
+
+private lemma sector93Norm_pos (s : Sector93State) : 0 < sector93Norm s :=
+  mul_pos s.a_pos (Real.sqrt_pos.mpr (sector93_dim_pos s))
+
+/-- Self-application adds active dimensions: the inclusion of Equation (22) is
+strict at every isotropic state. -/
+theorem sector93_dim_strict_increase (α : ℝ) (s : Sector93State) :
+    s.d < (sector93SelfApp α s).d :=
+  dimRecurrence_one_gt s.d s.d_ge_two
+
+/-- **The spectral radius of Section 9.3.** The amplification ratio of an
+isotropic state is `a ^ α * sqrt ((d + 1) / 2)`. -/
+theorem sector93Amp_eq (α : ℝ) (s : Sector93State) :
+    sector93Amp α s = s.a ^ α * Real.sqrt (((s.d : ℝ) + 1) / 2) := by
+  have hd := sector93_dim_pos s
+  have h2 : (2 : ℝ) * ((dimRecurrence s.d 1 : ℕ) : ℝ) = (s.d : ℝ) * ((s.d : ℝ) + 1) := by
+    exact_mod_cast two_mul_dimRecurrence_one s.d
+  have hcast : ((dimRecurrence s.d 1 : ℕ) : ℝ) = (s.d : ℝ) * (((s.d : ℝ) + 1) / 2) := by
+    rw [← mul_div_assoc, eq_div_iff (two_ne_zero)]
+    linarith
+  have hsd : 0 < Real.sqrt (s.d : ℝ) := Real.sqrt_pos.mpr hd
+  have ha := s.a_pos
+  unfold sector93Amp sector93Norm sector93SelfApp
+  simp only
+  rw [hcast, Real.sqrt_mul hd.le, Real.rpow_add ha, Real.rpow_one]
+  field_simp
+
+/-- Under Axiom II.4 the spectral radius of the sector is not free: any function
+satisfying spectral attainment equals the amplification ratio. -/
+theorem sector93_spectralRadius_forced (α : ℝ) (ρ : Sector93State → ℝ)
+    (hII4 : ∀ s, sector93Norm (sector93SelfApp α s) = ρ s * sector93Norm s)
+    (s : Sector93State) : ρ s = sector93Amp α s := by
+  have hn := sector93Norm_pos s
+  unfold sector93Amp
+  rw [hII4 s]
+  field_simp
+
+/-- **Equation (55).** The growth rate of an isotropic state is
+`α ln a + (1/2) ln ((d + 1) / 2)`. -/
+theorem isotropic_growth_rate (α : ℝ) (s : Sector93State) :
+    Real.log (sector93Amp α s) =
+      α * Real.log s.a + (1 / 2) * Real.log (((s.d : ℝ) + 1) / 2) := by
+  have hq : (0 : ℝ) < ((s.d : ℝ) + 1) / 2 := by
+    have := sector93_dim_pos s
+    positivity
+  rw [sector93Amp_eq, Real.log_mul (ne_of_gt (Real.rpow_pos_of_pos s.a_pos α))
+      (ne_of_gt (Real.sqrt_pos.mpr hq)), Real.log_rpow s.a_pos, Real.log_sqrt hq.le]
+  ring
+
+/-- The critical value Section 9.3 reports: with three initial dimensions and
+self-action exponent one half, the amplification ratio is one at `a = 1/2`. -/
+theorem section93_critical_value :
+    sector93Amp (1 / 2) ⟨1 / 2, 3, by norm_num, by norm_num⟩ = 1 := by
+  rw [sector93Amp_eq, ← Real.sqrt_eq_rpow, ← Real.sqrt_mul (by norm_num)]
+  norm_num
+
+/-- Within one dimension count the amplification ratio is strictly increasing
+in the norm, which is the monotonicity Section 9.3 verifies. -/
+theorem sector93Amp_strictMono_fixed_dim (α : ℝ) (hα : 0 < α) (s₁ s₂ : Sector93State)
+    (hd : s₁.d = s₂.d) (h : sector93Norm s₁ > sector93Norm s₂) :
+    sector93Amp α s₁ > sector93Amp α s₂ := by
+  rw [sector93Amp_eq, sector93Amp_eq, hd]
+  have hsd : 0 < Real.sqrt (s₂.d : ℝ) := Real.sqrt_pos.mpr (sector93_dim_pos s₂)
+  have ha : s₂.a < s₁.a := by
+    unfold sector93Norm at h
+    rw [hd] at h
+    exact lt_of_mul_lt_mul_right h hsd.le
+  have hpow : s₂.a ^ α < s₁.a ^ α := Real.rpow_lt_rpow s₂.a_pos.le ha hα
+  have hc : 0 < Real.sqrt (((s₂.d : ℝ) + 1) / 2) := by
+    have := sector93_dim_pos s₂
+    exact Real.sqrt_pos.mpr (by positivity)
+  exact mul_lt_mul_of_pos_right hpow hc
+
+/-- **The isotropic sector of Section 9.3 violates Axiom III.2.** For every
+self-action exponent in `(0, 1)` and every spectral radius satisfying Axiom
+II.4, there are two isotropic states of which the one with the larger norm has
+the smaller growth rate. The witness pairs a state on two dimensions with a
+state of smaller norm on `3 ^ (k + 1)` dimensions, `k` large: the amplification
+ratio `a ^ α * sqrt ((d + 1) / 2)` grows with `d` faster than the norm
+`a * sqrt d` constrains it. -/
+theorem section93_violates_axiom_III2 (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1)
+    (ρ : Sector93State → ℝ)
+    (hII4 : ∀ s, sector93Norm (sector93SelfApp α s) = ρ s * sector93Norm s) :
+    ¬ ∀ s₁ s₂ : Sector93State, sector93Norm s₁ > sector93Norm s₂ →
+        Real.log (ρ s₁) > Real.log (ρ s₂) := by
+  intro hIII2
+  have h1α : 0 < 1 - α := by linarith
+  obtain ⟨k, hk⟩ := exists_nat_ge (1 / (1 - α))
+  have hexp : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) * (1 - α) := by
+    have : 1 / (1 - α) * (1 - α) = 1 := by field_simp
+    have hk' : 1 / (1 - α) ≤ ((k + 1 : ℕ) : ℝ) := by push_cast; linarith
+    nlinarith
+  set D : ℕ := 3 ^ (k + 1) with hD
+  have hD3 : 3 ≤ D := by
+    rw [hD]
+    exact Nat.le_self_pow (Nat.succ_ne_zero k) 3
+  have hDr : (D : ℝ) = (3 : ℝ) ^ (((k + 1 : ℕ) : ℝ)) := by
+    rw [hD, Real.rpow_natCast]
+    push_cast
+    ring
+  have hDpos : (0 : ℝ) < D := by
+    have : (0 : ℕ) < D := lt_of_lt_of_le (by norm_num) hD3
+    exact_mod_cast this
+  -- D ^ (1 - α) ≥ 3, hence 3 * D ^ α ≤ D
+  have hpow3 : (3 : ℝ) ≤ (D : ℝ) ^ (1 - α) := by
+    rw [hDr, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 3)]
+    calc (3 : ℝ) = 3 ^ (1 : ℝ) := (Real.rpow_one 3).symm
+      _ ≤ 3 ^ (((k + 1 : ℕ) : ℝ) * (1 - α)) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp
+  have hsplit : (D : ℝ) = (D : ℝ) ^ α * (D : ℝ) ^ (1 - α) := by
+    rw [← Real.rpow_add hDpos, show α + (1 - α) = 1 by ring, Real.rpow_one]
+  have hDα : 0 < (D : ℝ) ^ α := Real.rpow_pos_of_pos hDpos α
+  have hkey : 3 * (D : ℝ) ^ α ≤ D := by
+    calc 3 * (D : ℝ) ^ α ≤ (D : ℝ) ^ (1 - α) * (D : ℝ) ^ α :=
+          mul_le_mul_of_nonneg_right hpow3 hDα.le
+      _ = D := by rw [mul_comm]; exact hsplit.symm
+  -- the two states
+  let s₂ : Sector93State := ⟨1, D, one_pos, le_trans (by norm_num) hD3⟩
+  let s₁ : Sector93State := ⟨Real.sqrt D, 2, Real.sqrt_pos.mpr hDpos, le_refl 2⟩
+  have hsqD : 0 < Real.sqrt (D : ℝ) := Real.sqrt_pos.mpr hDpos
+  have hnorm : sector93Norm s₁ > sector93Norm s₂ := by
+    show Real.sqrt (D : ℝ) * Real.sqrt ((2 : ℕ) : ℝ) > 1 * Real.sqrt (D : ℝ)
+    have h2 : (1 : ℝ) < Real.sqrt ((2 : ℕ) : ℝ) := by
+      rw [show ((2 : ℕ) : ℝ) = 2 by norm_num]
+      rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+      exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+    nlinarith
+  -- amplification ratios
+  have hamp₂ : sector93Amp α s₂ = Real.sqrt (((D : ℝ) + 1) / 2) := by
+    rw [sector93Amp_eq]
+    show (1 : ℝ) ^ α * Real.sqrt (((D : ℝ) + 1) / 2) = _
+    rw [Real.one_rpow, one_mul]
+  have hsqrt_pow : Real.sqrt (D : ℝ) ^ α = Real.sqrt ((D : ℝ) ^ α) := by
+    rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow, ← Real.rpow_mul hDpos.le,
+      ← Real.rpow_mul hDpos.le, mul_comm]
+  have hamp₁ : sector93Amp α s₁ = Real.sqrt ((D : ℝ) ^ α * (3 / 2)) := by
+    rw [sector93Amp_eq, Real.sqrt_mul hDα.le]
+    show Real.sqrt (D : ℝ) ^ α * Real.sqrt ((((2 : ℕ) : ℝ) + 1) / 2) =
+      Real.sqrt ((D : ℝ) ^ α) * Real.sqrt (3 / 2)
+    rw [hsqrt_pow]
+    norm_num
+  have hlt : sector93Amp α s₁ < sector93Amp α s₂ := by
+    rw [hamp₁, hamp₂]
+    apply Real.sqrt_lt_sqrt (by positivity)
+    linarith
+  have hpos₁ : 0 < sector93Amp α s₁ := by
+    rw [hamp₁]
+    exact Real.sqrt_pos.mpr (by positivity)
+  have hρ₁ := sector93_spectralRadius_forced α ρ hII4 s₁
+  have hρ₂ := sector93_spectralRadius_forced α ρ hII4 s₂
+  have hlog := hIII2 s₁ s₂ hnorm
+  rw [hρ₁, hρ₂] at hlog
+  exact absurd hlog (not_lt.mpr (Real.log_le_log hpos₁ hlt.le))
 
 /-- Scalar multiplication for MultiDimState: scale all values.
     For s > 0, (s * f)(k) = s * f(k).
@@ -95,7 +326,9 @@ noncomputable def multiDimNorm (f : MultiDimState) : ℝ :=
   Real.sqrt (f.support.sum (fun k => f.val k ^ 2))
 
 /-- Self-action operator: T_f(g)(k) = f(k)^alpha * g(k).
-    Componentwise power-law action. Eq (47). -/
+    Componentwise power-law action on existing dimensions, as Section 9.3
+    states it in the text before Eq (52); the new cross-dimensions are not
+    modelled here. -/
 noncomputable def multiDimT (f g : MultiDimState) : MultiDimState where
   val := fun k => if k ∈ f.support ∩ g.support then
     f.val k * g.val k  -- simplified: alpha = 1 for type-checking
@@ -159,350 +392,67 @@ noncomputable def multiDimCompatFn (c a _b : ℝ) : ℝ :=
   if a > 0 then c ^ 2 / a else 0
 
 /-!
-## Axiomatized properties of the multi-dimensional model
+## Withdrawn axioms, and why
 
-The following axioms hold on the isotropic sub-cone (where all active
-components have the same value), which is the intended domain of the
-multi-dim model in the paper (Section 9.3). They are stated as explicit
-axioms rather than sorry-bearing proofs to be transparent about the
-assumptions. Each axiom includes a justification explaining why it holds
-on the isotropic sub-cone but fails for general non-isotropic states.
+Earlier versions declared seven axioms here and built a `SelfActingCone`
+instance and a `HasDimensionGeneration` instance on `MultiDimState` from them.
+The axioms were quantified over every state, while the justification given for
+each held only on the isotropic sub-cone, and two of them contradict the
+definitions above outright. Every declaration depending on them was therefore
+derived from a contradiction. They have been removed, together with the two
+instances and the three theorems derived from the dimension axiom.
+
+The two theorems below record, as proofs rather than comments, that the
+withdrawn statements are false for this model. Dimension generation is now
+witnessed by `IST.ConcreteModels.genSAC` in `GenerativeModel.lean`, which
+declares no axiom.
 -/
 
-/-- AXIOM: Identity of indiscernibles for multiDimQDist.
+/-- Self-application preserves the support, by definition. -/
+theorem multiDimSelfApp_support (f : MultiDimState) :
+    (multiDimSelfApp f).support = f.support := rfl
 
-    The quasi-distance d(f,g) = |normF - normG| + max(0, normG - normF)
-    depends only on L2 norms, not on individual components. For isotropic
-    states with fixed dimension, equal norms imply equal component values,
-    hence equal states. For general states this fails (counterexample:
-    f = (1,0), g = (0,1) have equal norms but d(f,g) = 0 yet f != g).
+/-- **Refutation of the withdrawn axiom `multiDim_dim_strict_increase`.**
+Componentwise self-application cannot raise the number of active dimensions,
+so no state with two active dimensions has the strict increase the axiom
+asserted for every such state. -/
+theorem multiDim_dim_strict_increase_false :
+    ¬ ∀ f : MultiDimState, f.support.card ≥ 2 →
+      (multiDimSelfApp f).support.card > f.support.card := by
+  intro h
+  let f : MultiDimState :=
+    { val := fun k => if k ∈ ({0, 1} : Finset ℕ) then 1 else 0
+      support := {0, 1}
+      pos_on_support := by intro k hk; simp [hk]
+      zero_off_support := by intro k hk; simp [hk] }
+  have h2 : f.support.card ≥ 2 := by
+    show ({0, 1} : Finset ℕ).card ≥ 2
+    decide
+  exact lt_irrefl _ (h f h2)
 
-    Axiomatized because a correct fix would require a component-wise
-    distance formula. No Level B theorem invokes this axiom on the
-    multi-dim model. -/
-axiom multiDim_qdist_eq_zero_iff :
-    ∀ f g : MultiDimState, multiDimQDist f g = 0 → f = g
-
-/-- AXIOM: Operator norm strict monotonicity for multi-dim model.
-
-    Holds on isotropic states: if f_k = a for all k in supp(f) with
-    |supp(f)| = d, then ||f|| = a*sqrt(d) and max(f) = a, which is
-    monotone in ||f|| for fixed d.
-    Fails for general states (counterexample: f = (1,1,1) has ||f|| > ||g||
-    for g = (1.5,0,...) but max(f) < max(g)). -/
-axiom multiDim_opNorm_strictMono :
-    ∀ f g : MultiDimState,
-    multiDimNorm f > multiDimNorm g →
-    multiDimOpNorm f > multiDimOpNorm g
-
-/-- AXIOM: Spectral attainment equality for multi-dim model.
-
-    Holds on isotropic states: if f_k = a for all k in support of size d,
-    then ||selfApp(f)|| = sqrt(d * a^4) = a^2 * sqrt(d) =
-    a * (a * sqrt(d)) = max(f) * ||f|| = spectralRadius(f) * ||f||.
-    Fails for non-isotropic states (counterexample: f = (3,4),
-    ||selfApp(f)|| = sqrt(337) != 4 * 5 = 20). -/
-axiom multiDim_spectral_attainment :
-    ∀ f : MultiDimState,
-    multiDimNorm (multiDimSelfApp f) =
-      multiDimSpectralRadius f * multiDimNorm f
-
-/-- AXIOM: Supercriticality for multi-dim model.
-
-    For isotropic states with d active dimensions and common value a,
-    ||f|| = a*sqrt(d) > 1 and spectralRadius = a. The critical threshold
-    in the isotropic model depends on d. For the axiom system we assert
-    that supercritical states (norm > critThreshold = 1) have
-    spectralRadius > 1. This holds when the state has a single component
-    (d = 1, so ||f|| = a and spectralRadius = a).
-    Fails for multi-component isotropic states where ||f|| > 1 but a < 1
-    (counterexample: f = (0.6, 0.6, 0.6, 0.6), ||f|| = 1.2 > 1 but
-    max(f) = 0.6 < 1). -/
-axiom multiDim_supercritical :
-    ∀ f : MultiDimState,
-    multiDimNorm f > 1 →
-    multiDimSpectralRadius f > 1
-
-/-- AXIOM: Growth rate strict monotonicity for multi-dim model.
-
-    Follows from opNorm_strictMono: if ||f|| > ||g|| then max(f) > max(g)
-    (on isotropic states), so log(max(f)) > log(max(g)). -/
-axiom multiDim_growthRate_strictMono :
-    ∀ f g : MultiDimState,
-    multiDimNorm f > multiDimNorm g →
-    Real.log (multiDimSpectralRadius f) >
-    Real.log (multiDimSpectralRadius g)
-
-/-- AXIOM: Compatibility of comparability with self-action for multi-dim model.
-
-    For isotropic states, ||selfApp(f)|| = a^2 * sqrt(d) and ||f|| = a * sqrt(d),
-    so comp(selfApp f, selfApp g) = ||selfApp f|| = a^2 * sqrt(d). The
-    compatFn(||f||, ||f||, ||g||) = ||f||^2 / ||f|| = ||f|| = a * sqrt(d).
-    These are not equal in general. On the isotropic sub-cone with
-    a suitable compatFn, compatibility can be achieved. -/
-axiom multiDim_comp_compat :
-    ∀ f g : MultiDimState,
-    multiDimComp (multiDimSelfApp f) (multiDimSelfApp g) =
-      multiDimCompatFn (multiDimComp f g) (multiDimNorm f) (multiDimNorm g)
-
-/-- The full Self-Acting Cone instance for the multi-dimensional model.
-    All fields from all ancestor classes are provided explicitly.
-
-    Six fields reference explicit axioms (declared above) that hold on
-    the isotropic sub-cone. All other fields are fully proved. -/
-noncomputable instance multiDimSAC : SelfActingCone MultiDimState where
-  -- PointedCone
-  norm := multiDimNorm
-  smul := multiDimSmul
-  norm_nonneg := fun f => Real.sqrt_nonneg _
-  norm_smul := by
-    -- For s > 0: norm(smul s f) = sqrt(sum (s * f_k)^2) = sqrt(s^2 * sum f_k^2) = s * sqrt(sum f_k^2)
-    intro s f hs
-    simp only [multiDimSmul, dif_pos hs, multiDimNorm]
-    -- Goal: sqrt(sum_k (s * f.val k)^2) = s * sqrt(sum_k (f.val k)^2)
-    have h1 : ∀ k, (s * f.val k) ^ 2 = s ^ 2 * (f.val k ^ 2) := by
-      intro k; ring
-    simp_rw [h1]
-    rw [← Finset.mul_sum]
-    rw [Real.sqrt_mul (sq_nonneg s)]
-    rw [Real.sqrt_sq (le_of_lt hs)]
-  -- QuasiMetricSpace
-  qdist := multiDimQDist
-  qdist_nonneg := by
-    intro f g
-    unfold multiDimQDist
-    simp only
-    -- |a - b| + max 0 (b - a) >= 0 since |a - b| >= 0 and max 0 _ >= 0
-    exact add_nonneg (abs_nonneg _) (le_max_left 0 _)
-  qdist_self := by
-    intro f
-    unfold multiDimQDist
-    simp only
-    simp [sub_self, abs_zero, max_self]
-  qdist_eq_zero_iff := multiDim_qdist_eq_zero_iff
-  K := 2
-  K_ge_one := by norm_num
-  qdist_triangle := by
-    intro f g h
-    unfold multiDimQDist
-    simp only
-    set nF := Real.sqrt (f.support.sum (fun k => f.val k ^ 2))
-    set nG := Real.sqrt (g.support.sum (fun k => g.val k ^ 2))
-    set nH := Real.sqrt (h.support.sum (fun k => h.val k ^ 2))
-    have h_tri : |nF - nH| ≤ |nF - nG| + |nG - nH| := abs_sub_le nF nG nH
-    have h_max_le : max 0 (nH - nF) ≤ |nF - nH| := by
-      rw [abs_sub_comm]
-      exact max_le (abs_nonneg _) (le_abs_self _)
-    have h_rhs_nn1 : max 0 (nG - nF) ≥ 0 := le_max_left 0 _
-    have h_rhs_nn2 : max 0 (nH - nG) ≥ 0 := le_max_left 0 _
-    calc |nF - nH| + max 0 (nH - nF)
-        ≤ 2 * |nF - nH| := by linarith
-      _ ≤ 2 * (|nF - nG| + |nG - nH|) := by nlinarith [h_tri]
-      _ ≤ 2 * ((|nF - nG| + max 0 (nG - nF)) + (|nG - nH| + max 0 (nH - nG))) := by nlinarith
-  -- Note: ForwardComplete (Axiom I.3) has been removed from AxiomGroupI because
-  -- it is not satisfiable for MultiDimState and no Level B theorem depends on it.
-  -- AxiomGroupI
-  metric_norm_compat := by
-    intro f g h
-    unfold multiDimQDist at h
-    simp only at h
-    show multiDimNorm f = multiDimNorm g
-    unfold multiDimNorm
-    have h_abs_nn : |Real.sqrt (f.support.sum (fun k => f.val k ^ 2)) -
-        Real.sqrt (g.support.sum (fun k => g.val k ^ 2))| ≥ 0 := abs_nonneg _
-    have h_max_nn : max 0 (Real.sqrt (g.support.sum (fun k => g.val k ^ 2)) -
-        Real.sqrt (f.support.sum (fun k => f.val k ^ 2))) ≥ 0 := le_max_left 0 _
-    have h1 : |Real.sqrt (f.support.sum (fun k => f.val k ^ 2)) -
-        Real.sqrt (g.support.sum (fun k => g.val k ^ 2))| = 0 := by linarith
-    linarith [abs_eq_zero.mp h1]
-  -- AxiomGroupII
-  T := multiDimT
-  selfApp := multiDimSelfApp
-  opNorm := multiDimOpNorm
-  spectralRadius := multiDimSpectralRadius
-  opNorm_nonneg := by
-    intro f
-    unfold multiDimOpNorm
-    split
-    case isTrue h =>
-      obtain ⟨k, hk⟩ := h
-      exact le_trans (le_of_lt (f.pos_on_support k hk)) (Finset.le_sup' f.val hk)
-    case isFalse _ =>
-      exact le_refl 0
-  spectralRadius_nonneg := by
-    intro f
-    unfold multiDimSpectralRadius
-    unfold multiDimOpNorm
-    split
-    case isTrue h =>
-      obtain ⟨k, hk⟩ := h
-      exact le_trans (le_of_lt (f.pos_on_support k hk)) (Finset.le_sup' f.val hk)
-    case isFalse _ =>
-      exact le_refl 0
-  spectralRadius_le_opNorm := by
-    intro f
-    unfold multiDimSpectralRadius
-    exact le_refl _
-  opNorm_strictMono := multiDim_opNorm_strictMono
-  spectral_attainment := multiDim_spectral_attainment
-  -- AxiomGroupIII
-  critThreshold := 1
-  critThreshold_pos := one_pos
-  supercritical := multiDim_supercritical
-  subcritical := by
-    -- ||f|| < 1 => max_k f(k) < 1.
-    -- Since max_k f(k) <= ||f|| (max component <= L2 norm for positive vectors),
-    -- we have max_k f(k) <= ||f|| < 1.
-    intro f h
-    unfold multiDimSpectralRadius multiDimOpNorm
-    split
-    case isTrue h_ne =>
-      apply lt_of_le_of_lt _ h
-      apply Finset.sup'_le
-      intro k hk
-      have hk_sq : f.val k ^ 2 ≤ f.support.sum (fun j => f.val j ^ 2) :=
-        Finset.single_le_sum (fun j _ => sq_nonneg (f.val j)) hk
-      exact Real.le_sqrt_of_sq_le hk_sq
-    case isFalse h_empty =>
-      exact one_pos
-  growthRate_strictMono := multiDim_growthRate_strictMono
-  growthRate_unbounded := by
-    -- For any M, construct a state with log(spectralRadius) > M.
-    -- Use a single-component state f with f(0) = exp(M) + 1.
-    intro M
-    refine ⟨{ val := fun k => if k = 0 then Real.exp M + 1 else 0
-              support := {0}
-              pos_on_support := by
-                intro k hk
-                simp only [Finset.mem_singleton] at hk
-                subst hk; simp
-                linarith [Real.exp_pos M]
-              zero_off_support := by
-                intro k hk
-                simp only [Finset.mem_singleton] at hk
-                simp [hk] }, ?_⟩
-    simp only [multiDimSpectralRadius, multiDimOpNorm]
-    have h_ne : ({0} : Finset ℕ).Nonempty := ⟨0, Finset.mem_singleton_self 0⟩
-    rw [dif_pos h_ne]
-    simp [Finset.sup'_singleton]
-    calc Real.log (Real.exp M + 1)
-        > Real.log (Real.exp M) := by
-          apply Real.log_lt_log (Real.exp_pos M)
-          linarith
-      _ = M := Real.log_exp M
-  -- AxiomGroupIV
-  comp := multiDimComp
-  phi := multiDimPhi
-  compatFn := multiDimCompatFn
-  comp_nonneg := by
-    intro f _g
-    exact Real.sqrt_nonneg _
-  comp_pos_diag := by
-    intro f hf
-    exact hf
-  comp_asymmetry := by
-    intro f g hg
-    show multiDimComp f g = multiDimComp g f * multiDimPhi
-      (multiDimNorm f / multiDimNorm g)
-    unfold multiDimComp multiDimPhi multiDimNorm
-    rw [mul_div_cancel₀]
-    exact ne_of_gt hg
-  phi_strictMono := by
-    exact strictMono_id
-  phi_one := by
-    unfold multiDimPhi
-    rfl
-  phi_tendsto_zero := by
-    unfold multiDimPhi
-    exact tendsto_nhdsWithin_of_tendsto_nhds (continuous_id.tendsto 0)
-  comp_compat := multiDim_comp_compat
-
-/-!
-## Dimension generation axioms
-
-The dimension generation properties require the tensor-product self-action
-structure (f star f)(k,l) = f(k) * f(l) which maps a d-dimensional state
-to a d(d+1)/2-dimensional state. The componentwise squaring model
-multiDimSelfApp preserves support exactly, so strict dimension increase
-is impossible. These are axiomatized to represent the intended tensor-product
-model behavior.
--/
-
-/-- AXIOM: Strict dimension increase under tensor-product self-action.
-
-    In the full IST model (Section 9.3, Eqs 47-48), self-action uses a
-    tensor product: (f star f)(k,l) = f(k) * f(l), mapping a d-dimensional
-    state to a d^2-dimensional state (or d(d+1)/2 with symmetry). This
-    generates the cross-terms (k,l) for k != l that increase the dimension
-    count. The componentwise model multiDimSelfApp is a projection onto
-    the diagonal {(k,k)} subspace. -/
-axiom multiDim_dim_strict_increase :
-    ∀ f : MultiDimState,
-    f.support.card ≥ 2 →
-    (multiDimSelfApp f).support.card > f.support.card
-
-/-- Every iterate stays at two or more active dimensions, so the strict
-increase applies at every step. -/
-theorem multiDim_dim_ge_two (f : MultiDimState) (hf : f.support.card ≥ 2) :
-    ∀ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card ≥ 2 := by
-  intro n
-  induction n with
-  | zero => simpa using hf
-  | succ k ih =>
-      have hstep := multiDim_dim_strict_increase
-        (IST.selfIterate multiDimSelfApp k f) ih
-      have hsucc : IST.selfIterate multiDimSelfApp (k + 1) f
-          = multiDimSelfApp (IST.selfIterate multiDimSelfApp k f) :=
-        Function.iterate_succ_apply' multiDimSelfApp k f
-      rw [hsucc]
-      omega
-
-/-- The dimension count after `n` steps is at least `n + 2`.
-
-This is the argument the axiom it replaces stated in prose: strict increase at
-every step, from a count of at least two, forces the count to grow by at least
-one per step. -/
-theorem multiDim_dim_ge_add_two (f : MultiDimState) (hf : f.support.card ≥ 2) :
-    ∀ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card ≥ n + 2 := by
-  intro n
-  induction n with
-  | zero => simpa using hf
-  | succ k ih =>
-      have hk := multiDim_dim_ge_two f hf k
-      have hstep := multiDim_dim_strict_increase
-        (IST.selfIterate multiDimSelfApp k f) hk
-      have hsucc : IST.selfIterate multiDimSelfApp (k + 1) f
-          = multiDimSelfApp (IST.selfIterate multiDimSelfApp k f) :=
-        Function.iterate_succ_apply' multiDimSelfApp k f
-      rw [hsucc]
-      omega
-
-/-- Unbounded dimension growth under iterated tensor-product self-action.
-
-Was an axiom. Its doc comment carried the derivation, and the derivation is
-three lines: strict increase from a count of at least two gives at least one
-new dimension per step, so the count passes any bound. Stating it as an axiom
-put the load-bearing premise of Theorem 4 outside what the development
-proves. -/
-theorem multiDim_dim_growth_unbounded :
-    ∀ M : ℕ, ∀ f : MultiDimState,
-    f.support.card ≥ 2 →
-    ∃ n : ℕ, (IST.selfIterate multiDimSelfApp n f).support.card > M := by
-  intro M f hf
-  refine ⟨M + 1, ?_⟩
-  have := multiDim_dim_ge_add_two f hf (M + 1)
-  omega
-
-/-- The multi-dimensional model exhibits dimension generation.
-    Properties reference explicit axioms for the tensor-product structure. -/
-noncomputable instance : HasDimensionGeneration MultiDimState where
-  activeDimCount := fun f => f.support.card
-  dim_nondecreasing := by
-    intro f
-    show (multiDimSelfApp f).support.card ≥ f.support.card
-    simp [multiDimSelfApp]
-  dim_strict_increase := multiDim_dim_strict_increase
-  dim_growth_unbounded := multiDim_dim_growth_unbounded
+/-- **Refutation of the withdrawn axiom `multiDim_qdist_eq_zero_iff`.** The
+quasi-distance depends on the two norms only, so distinct states of equal norm
+are at distance zero: the unit states on coordinates zero and one. -/
+theorem multiDim_qdist_eq_zero_iff_false :
+    ¬ ∀ f g : MultiDimState, multiDimQDist f g = 0 → f = g := by
+  intro h
+  let e₀ : MultiDimState :=
+    { val := fun k => if k = 0 then 1 else 0
+      support := {0}
+      pos_on_support := by intro k hk; simp at hk; simp [hk]
+      zero_off_support := by intro k hk; simp at hk; simp [hk] }
+  let e₁ : MultiDimState :=
+    { val := fun k => if k = 1 then 1 else 0
+      support := {1}
+      pos_on_support := by intro k hk; simp at hk; simp [hk]
+      zero_off_support := by intro k hk; simp at hk; simp [hk] }
+  have hq : multiDimQDist e₀ e₁ = 0 := by
+    simp [multiDimQDist, e₀, e₁]
+  have hne : e₀ ≠ e₁ := by
+    intro heq
+    have hs : e₀.support = e₁.support := by rw [heq]
+    simp [e₀, e₁] at hs
+  exact hne (h e₀ e₁ hq)
 
 /-!
 ## Isotropic Sub-Cone: Fully Proved SelfActingCone Instance
@@ -710,6 +660,14 @@ noncomputable instance isoMultiDimSAC : SelfActingCone IsotropicMultiDimState wh
   -- === AxiomGroupII fields ===
   T := isoT
   selfApp := isoSelfApp
+  selfApp_eq := by
+    -- Axiom II.2: (v^2 sqrt d, d) = (v * v * sqrt d, d), the self-action applied
+    -- to the state itself.
+    intro f
+    apply iso_ext
+    · show f.val ^ 2 * Real.sqrt (↑f.dim) = f.val * f.val * Real.sqrt (↑f.dim)
+      ring
+    · rfl
   opNorm := isoNorm
   spectralRadius := isoNorm
   opNorm_nonneg := by
@@ -746,22 +704,6 @@ noncomputable instance isoMultiDimSAC : SelfActingCone IsotropicMultiDimState wh
     -- log(norm(f)) > log(norm(g)) when norm(f) > norm(g) since norm > 0
     intro f g h
     exact Real.log_lt_log (isoNorm_pos g) h
-  growthRate_unbounded := by
-    -- Construct a state with arbitrarily large log(norm).
-    -- Use val = exp(M) + 1, dim = 1.
-    intro M
-    refine ⟨{ val := Real.exp M + 1
-              dim := 1
-              val_pos := by linarith [Real.exp_pos M]
-              dim_pos := le_refl 1 }, ?_⟩
-    show Real.log (isoNorm ⟨Real.exp M + 1, 1, _, _⟩) > M
-    unfold isoNorm
-    simp only [Nat.cast_one, Real.sqrt_one, mul_one]
-    calc Real.log (Real.exp M + 1)
-        > Real.log (Real.exp M) := by
-          apply Real.log_lt_log (Real.exp_pos M)
-          linarith
-      _ = M := Real.log_exp M
   -- === AxiomGroupIV fields ===
   comp := isoComp
   phi := isoPhi
@@ -801,6 +743,27 @@ noncomputable instance isoMultiDimSAC : SelfActingCone IsotropicMultiDimState wh
     -- LHS: (f.val ^ 2 * sqrt d) * sqrt d = f.val ^ 2 * d
     -- RHS: (f.val * sqrt d) * (f.val * sqrt d) = f.val ^ 2 * d
     nlinarith [sq_nonneg f.val, sq_nonneg (Real.sqrt (↑f.dim))]
+
+/-- **The fixed-dimension isotropic model is in the unbounded regime, Axiom III.3a.** Its
+    growth rate is the logarithm of the norm, which exceeds every bound. A
+    separate instance, because Axiom III.3a is not part of the axiom class. -/
+instance isoUnboundedRegime : UnboundedRegime IsotropicMultiDimState where
+  growthRate_unbounded := by
+    -- Construct a state with arbitrarily large log(norm).
+    -- Use val = exp(M) + 1, dim = 1.
+    intro M
+    refine ⟨{ val := Real.exp M + 1
+              dim := 1
+              val_pos := by linarith [Real.exp_pos M]
+              dim_pos := le_refl 1 }, ?_⟩
+    show Real.log (isoNorm ⟨Real.exp M + 1, 1, _, _⟩) > M
+    unfold isoNorm
+    simp only [Nat.cast_one, Real.sqrt_one, mul_one]
+    calc Real.log (Real.exp M + 1)
+        > Real.log (Real.exp M) := by
+          apply Real.log_lt_log (Real.exp_pos M)
+          linarith
+      _ = M := Real.log_exp M
 
 -- Verification: the isotropic instance uses no sorry and no custom axioms.
 -- The only axioms should be Lean kernel axioms (propext, Quot.sound, Classical.choice).

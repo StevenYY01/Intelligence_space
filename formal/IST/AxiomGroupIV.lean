@@ -6,11 +6,11 @@
   Axiom IV.2: Controlled asymmetry with φ
   Axiom IV.3: Compatibility with self-action
 
-  Eq (14): ⟨⟨·,·⟩⟩ : I × I → ℝ≥0
-  Eq (15): ⟨⟨i,j⟩⟩ ≥ 0
-  Eq (16): ⟨⟨i,i⟩⟩ > 0
-  Eq (17): ⟨⟨i₁,i₂⟩⟩ = ⟨⟨i₂,i₁⟩⟩ · φ(||i₁||/||i₂||)
-  Eq (18): ⟨⟨i⊛²,j⊛²⟩⟩ = f(⟨⟨i,j⟩⟩, ||i||, ||j||)
+  Eq (17): ⟨⟨·,·⟩⟩ : I × I → ℝ≥0
+  Eq (18): ⟨⟨i,j⟩⟩ ≥ 0
+  Eq (19): ⟨⟨i,i⟩⟩ > 0
+  Eq (20): ⟨⟨i₁,i₂⟩⟩ = ⟨⟨i₂,i₁⟩⟩ · φ(||i₁||/||i₂||)
+  Eq (21): ⟨⟨i⊛²,j⊛²⟩⟩ = f(⟨⟨i,j⟩⟩, ||i||, ||j||)
 -/
 import IST.AxiomGroupII
 
@@ -24,7 +24,7 @@ namespace IST
     function φ that encodes the directional bias.
 -/
 class AxiomGroupIV (I : Type*) [AxiomGroupI I] [AxiomGroupII I] where
-  /-- The comparability functional. Eq (14). -/
+  /-- The comparability functional. Eq (17). -/
   comp : I → I → ℝ
 
   /-- The asymmetry function φ. -/
@@ -33,14 +33,14 @@ class AxiomGroupIV (I : Type*) [AxiomGroupI I] [AxiomGroupII I] where
   /-- The compatibility function f. -/
   compatFn : ℝ → ℝ → ℝ → ℝ
 
-  /-- Axiom IV.1a: Non-negativity. Eq (15). -/
+  /-- Axiom IV.1(a): Non-negativity. Eq (18). -/
   comp_nonneg : ∀ i j : I, comp i j ≥ 0
 
-  /-- Axiom IV.1b: Strict positivity on diagonal. Eq (16).
+  /-- Axiom IV.1(b): Strict positivity on diagonal. Eq (19).
       Requires nonzero norm (Design Decision G5). -/
   comp_pos_diag : ∀ i : I, PointedCone.norm i > 0 → comp i i > 0
 
-  /-- Axiom IV.2: Controlled asymmetry. Eq (17).
+  /-- Axiom IV.2: Controlled asymmetry. Eq (20).
       ⟨⟨i₁,i₂⟩⟩ = ⟨⟨i₂,i₁⟩⟩ · φ(||i₁||/||i₂||)
       Defined for states with nonzero norm. -/
   comp_asymmetry : ∀ i₁ i₂ : I,
@@ -57,7 +57,7 @@ class AxiomGroupIV (I : Type*) [AxiomGroupI I] [AxiomGroupII I] where
       structural inaccessibility. -/
   phi_tendsto_zero : Filter.Tendsto phi (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
 
-  /-- Axiom IV.3: Compatibility with self-action. Eq (18).
+  /-- Axiom IV.3: Compatibility with self-action. Eq (21).
       ⟨⟨i⊛²,j⊛²⟩⟩ = f(⟨⟨i,j⟩⟩, ||i||, ||j||). -/
   comp_compat : ∀ i j : I,
     comp (AxiomGroupII.selfApp i) (AxiomGroupII.selfApp j) =

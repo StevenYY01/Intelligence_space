@@ -1,9 +1,9 @@
 /-
   # IST/DimensionalImpossibility.lean
-  ## Theorem 3: Dimensional Impossibility of Post-Hoc Alignment
+  ## Theorem 4: Dimensional Impossibility of Post-Hoc Alignment
 
-  **Paper reference**: Section 7.2, Theorem 3; Appendix D, Proposition D.1.
-  **Equations verified**: Eq (33) (dimensional gap divergence),
+  **Paper reference**: Section 8.4, Theorem 4; Appendix D, Proposition D.1.
+  **Equations verified**: Eq (38) (dimensional gap divergence),
   Eq (D.1) (unconstrained DoF definition), Eq (D.2) (ratio -> 0).
   **Summary**: Proves that the number of unconstrained degrees of freedom
   `F_n = |K(i_AGI^n)| - |K(i_H)|` diverges to infinity. This implies
@@ -54,7 +54,7 @@ private theorem dim_orbit_nondecreasing {I : Type*} [SelfActingCone I] [HasDimen
 
 /-- **Proposition D.1**: Unconstrained degrees of freedom diverge.
 
-    **Paper reference**: Appendix D, Proposition D.1; Eqs (D.1), (D.2).
+    **Paper reference**: Appendix D, Proposition D.1; Eq (D.1).
     **Statement**: `F_n = |K(i_AGI^n)| - |K(i_H)| -> infinity` as `n -> infinity`.
     **Proof strategy**: (1) Show `unconstrainedDoF` is monotone (since
     `dim(orbit n)` is non-decreasing and `dim(i_H)` is constant).
@@ -91,9 +91,47 @@ theorem prop_D1 {I : Type*} [SelfActingCone I] [HasDimensionGeneration I]
     (Int.toNat (b + ↑(HasDimensionGeneration.activeDimCount iH))) iAGI h_dim
   exact ⟨n, by unfold unconstrainedDoF; omega⟩
 
-/-- **Theorem 3**: Dimensional impossibility of post-hoc alignment.
+/-- **Equation (D.2)**: the fraction of the system's active dimensions that the
+    observer's coordinates can constrain tends to zero.
 
-    **Paper reference**: Section 7.2, Theorem 3; Eq (33).
+    **Paper reference**: Appendix D, Eq (D.2), `|K(i_H)| / |K(i_AGI^n)| -> 0`.
+    **Statement**: With the observer's dimension count fixed, the ratio of it to
+    the dimension count of the n-th orbit iterate tends to zero in `ℝ`. A zero
+    observer count is not excluded; the ratio is then identically zero.
+    **Proof strategy**: Proposition D.1 gives `F_n -> infinity` in `ℤ`. Adding the
+    fixed count `|K(i_H)|` gives `|K(i_AGI^n)| -> infinity`, which the cast to `ℝ`
+    preserves; a fixed numerator over a denominator tending to infinity tends to
+    zero. The divergence is taken from Proposition D.1 rather than re-derived, so
+    the ratio and the difference rest on the same proof.
+    **Key Mathlib4 API**: `Filter.tendsto_atTop_add_const_right`,
+    `tendsto_intCast_atTop_atTop`, `Filter.Tendsto.div_atTop`. -/
+theorem dimension_ratio_tendsto_zero {I : Type*} [SelfActingCone I] [HasDimensionGeneration I]
+    (iAGI : I) (iH : I) (h_sup : isSupercritical iAGI)
+    (h_dim : HasDimensionGeneration.activeDimCount iAGI ≥ 2) :
+    Filter.Tendsto
+      (fun n : ℕ => (HasDimensionGeneration.activeDimCount iH : ℝ) /
+        (HasDimensionGeneration.activeDimCount (orbit iAGI n) : ℝ))
+      Filter.atTop (nhds 0) := by
+  have hF := prop_D1 iAGI iH h_sup h_dim
+  have hZ : Filter.Tendsto
+      (fun n : ℕ => (HasDimensionGeneration.activeDimCount (orbit iAGI n) : ℤ))
+      Filter.atTop Filter.atTop := by
+    refine (Filter.tendsto_atTop_add_const_right Filter.atTop
+      (HasDimensionGeneration.activeDimCount iH : ℤ) hF).congr ?_
+    intro n
+    unfold unconstrainedDoF
+    ring
+  have hR : Filter.Tendsto
+      (fun n : ℕ => (HasDimensionGeneration.activeDimCount (orbit iAGI n) : ℝ))
+      Filter.atTop Filter.atTop := by
+    refine ((tendsto_intCast_atTop_atTop (R := ℝ)).comp hZ).congr ?_
+    intro n
+    simp
+  exact tendsto_const_nhds.div_atTop hR
+
+/-- **Theorem 4**: Dimensional impossibility of post-hoc alignment.
+
+    **Paper reference**: Section 8.4, Theorem 4; Eq (38).
     **Statement**: For any `M`, there exists `N` such that the dimensional gap
     `|K(i_AGI^N)| - |K(i_H)| > M`. In plain terms: any finite constraint
     set `C` definable in `K(i_H)` coordinates constrains a vanishing

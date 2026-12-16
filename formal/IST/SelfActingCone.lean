@@ -42,6 +42,53 @@ class SelfActingCone (I : Type*) extends
     AxiomGroupIII I,
     AxiomGroupIV I
 
+/-- **Axiom III.3a, the unbounded regime.** The instantaneous growth rate
+    exceeds every bound, Eq (14).
+
+    Axiom III.3 is a dichotomy: exactly one of the unbounded regime (III.3a) and
+    the saturating regime (III.3b) holds, and the paper labels each result with
+    the regime it needs. The unbounded branch is therefore not a field of
+    `AxiomGroupIII`. Were it one, every result stated for a `SelfActingCone`
+    would assume it, and a result the paper proves in both regimes, such as
+    Theorem 3 or parts (a) to (c) of Theorem 6, would be machine-checked only in
+    one. A result that needs the unbounded regime carries this class in its
+    signature, where the signature report pins it. -/
+class UnboundedRegime (I : Type*) [SelfActingCone I] : Prop where
+  /-- The growth rate is unbounded: λ(i) = ln(ρ(T_i)) exceeds every `M`. -/
+  growthRate_unbounded : ∀ M : ℝ, ∃ i : I,
+    Real.log (AxiomGroupII.spectralRadius i) > M
+
+/-- **Axiom III.3b, the saturating regime.** The instantaneous growth rate
+    increases to a finite limit `lambdaMax`, Section 4.2: it stays below the
+    limit at every state, and comes within every margin of it once the norm is
+    large enough. That it increases is Axiom III.2 (`growthRate_strictMono`).
+
+    The limit is data, so this is a class with a field rather than a
+    proposition. Like `UnboundedRegime` it is not a field of `AxiomGroupIII`: a
+    result stated for every self-acting cone holds in both regimes, and a result
+    that needs this one carries the class in its pinned signature. The two
+    regimes exclude each other (`regimes_exclusive_cone`). -/
+class SaturatingRegime (I : Type*) [SelfActingCone I] where
+  /-- The saturation value of the growth rate. -/
+  lambdaMax : ℝ
+  /-- The growth rate stays below its limit. -/
+  growthRate_lt : ∀ i : I, Real.log (AxiomGroupII.spectralRadius i) < lambdaMax
+  /-- The growth rate comes within every margin of its limit at large norm. -/
+  growthRate_near : ∀ ε : ℝ, ε > 0 → ∃ R : ℝ, ∀ i : I,
+    PointedCone.norm i > R → lambdaMax - ε < Real.log (AxiomGroupII.spectralRadius i)
+
+/-- **The regimes of Axiom III.3 exclude each other at the level of the cone.**
+    No self-acting cone satisfies both: the unbounded regime supplies a state
+    whose growth rate exceeds the saturation value, which the saturating regime
+    forbids. With the models of `IST.ConcreteModels` (the scalar model in the
+    unbounded regime, the saturating model in the other), Axiom III.3 is a
+    genuine dichotomy of self-acting cones, not only of functions on the reals
+    as in Proposition 9.6. -/
+theorem regimes_exclusive_cone {I : Type*} [SelfActingCone I]
+    [UnboundedRegime I] [s : SaturatingRegime I] : False := by
+  obtain ⟨i, hi⟩ := UnboundedRegime.growthRate_unbounded (I := I) s.lambdaMax
+  exact absurd (s.growthRate_lt i) (not_lt.mpr (le_of_lt hi))
+
 /-!
 ## Key derived notions
 
@@ -56,10 +103,10 @@ Once `SelfActingCone I` is established, the following are available:
 ## Principal results provable from this structure
 
 - Proposition B.0: Super-exponential divergence (Layer 4)
-- Theorem 1: Phase transition (Layer 3-5)
+- Theorem 1: Driven phase structure (Layer 3-5)
 - Proposition 6.1: Structural invisibility (Layer 5)
-- Theorem 2: Finite alignment window (Layer 6)
-- Theorem 3: Dimensional impossibility (Layer 5, requires HasDimensionGeneration)
+- Theorem 3: Finite alignment window (Layer 6)
+- Theorem 4: Dimensional impossibility (Layer 5, requires HasDimensionGeneration)
 -/
 
 /-- A state is supercritical if its norm exceeds the critical threshold. -/

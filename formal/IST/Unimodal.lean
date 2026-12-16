@@ -1,6 +1,6 @@
 /-
   IST/Unimodal.lean
-  Theorem 1(a'), paper v4.7, Section 7.1.
+  Theorem 1(a'), paper v4.75, Section 7.1.
 
   Under unimodality of the sustainment function there are exactly two fixed
   points below the critical drive. Unimodality is stated as an order property:
