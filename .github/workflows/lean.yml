@@ -9,7 +9,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the Python dependencies of the numerical checks
+        # Installed before any check runs: the equation record runs
+        # verification/audit_arithmetic.py, which imports numpy, so a later
+        # install leaves that check failing in CI while it passes on any
+        # machine that already has numpy.
+        run: python3 -m pip install -r verification/requirements.txt
 
       - name: Install elan
         run: |
@@ -93,9 +104,6 @@ jobs:
           --cites formal/README.md audit/EQUATION_AUDIT.md audit/RIGOUR.md
           audit/ATTEMPTS.md formal/AxiomReport.lean formal/SignatureReport.lean
           formal/ISTTest/StatementFreeze.lean --floor 300
-
-      - name: Install the Python dependencies of the numerical checks
-        run: python3 -m pip install -r verification/requirements.txt
 
       - name: Run the numerical checks
         run: |
