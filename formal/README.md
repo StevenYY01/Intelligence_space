@@ -171,10 +171,12 @@ set of the principal results, and applies the theorems there.
 
 ### Necessity of hypotheses — standard axioms only
 
-`Necessity.lean` states, for ten hypotheses of the principal results, that
-the result with that hypothesis removed is false, and proves it in a model that
-declares no axiom. `audit/RIGOUR.md` cites each as the counterexample for a
-hypothesis it records as necessary.
+`Necessity.lean` states, for fourteen hypotheses of the principal results, that
+the result with that hypothesis removed, every other hypothesis kept and every
+cone quantified, is false, and proves it in a model that declares no axiom.
+`audit/RIGOUR.md` cites each as the counterexample for a hypothesis it records
+as necessary, and `tools/check_rigour.py` checks, up to definitional unfolding,
+that each states the result it cites without exactly that hypothesis.
 
 | Hypothesis | Lean name |
 |---|---|
@@ -188,6 +190,10 @@ hypothesis it records as necessary.
 | Proposition 6.1, bounded reverse comparability | `IST.Necessity.prop_6_1_needs_bounded_reverse` |
 | Theorem 4, two active dimensions | `IST.Necessity.thm4_needs_two_dimensions` |
 | Proposition D.1, two active dimensions | `IST.Necessity.prop_D1_needs_two_dimensions` |
+| Theorem 1, the unbounded regime | `IST.Necessity.thm1_needs_unbounded_regime` |
+| Theorem 6(d), the unbounded regime | `IST.Necessity.outruns_every_geometric_needs_unbounded_regime` |
+| Proposition B.0, the unbounded regime | `IST.Necessity.superExponential_needs_unbounded_regime` |
+| Theorem 3, bounded comparability | `IST.Necessity.thm3_needs_bounded_comparability` |
 
 ### The isotropic sector of Section 9.3 — standard axioms only
 

@@ -24,6 +24,18 @@
   Two active dimensions, for Theorem 4 and Proposition D.1. With one active
   dimension the dimension recurrence is stationary, so a supercritical
   state of the generative model keeps one dimension along its orbit.
+
+  The unbounded regime, for Theorem 1, Theorem 6(d) and Proposition B.0. In the
+  saturating model, which is not in that regime, the supercritical orbit of two
+  does not grow super-exponentially.
+
+  Bounded comparability, for Theorem 3. In the scalar model it fails along a
+  supercritical orbit, and the window never closes at the initial comparability.
+
+  Each counterexample refutes the result with its hypothesis removed and every
+  other hypothesis kept, quantified over every cone: `tools/check_rigour.py`
+  checks this up to definitional unfolding. A refutation at one model would
+  leave open whether that model meets the other hypotheses.
 -/
 import IST.ConcreteModels.SaturatingModel
 import IST.NonVacuity
@@ -268,5 +280,52 @@ theorem prop_D1_needs_two_dimensions :
   rw [hzero] at hlim
   obtain ⟨n, hn⟩ := (hlim.eventually_gt_atTop 0).exists
   exact lt_irrefl 0 hn
+
+/-- **Theorem 1 needs the unbounded regime.** In the saturating model the state
+two is supercritical, so off the critical threshold, and its orbit does not grow
+super-exponentially. -/
+theorem thm1_needs_unbounded_regime :
+    ¬ ∀ (I : Type) [SelfActingCone I] (i₀ : I),
+      PointedCone.norm i₀ ≠ (AxiomGroupIII.critThreshold (I := I)) →
+      (isSubcritical i₀ → Tendsto (orbitNorm i₀) atTop (nhds 0)) ∧
+      (isSupercritical i₀ → SuperExponentialGrowth (orbitNorm i₀)) := by
+  intro h
+  have hsup := satTwo_supercritical satOne
+  exact sat_not_superExponential satOne
+    ((@h PosReal (satSAC satOne) satTwo (ne_of_gt hsup)).2 hsup)
+
+/-- **Theorem 6(d) needs the unbounded regime.** In the saturating model the
+supercritical orbit of two outruns no geometric sequence with every base above
+one. -/
+theorem outruns_every_geometric_needs_unbounded_regime :
+    ¬ ∀ (I : Type) [SelfActingCone I] (i : I), isSupercritical i →
+      ∀ c > (1 : ℝ), ∃ N : ℕ, ∀ n > N, orbitNorm i n > c ^ n := by
+  intro h
+  exact sat_not_superExponential satOne
+    (@h PosReal (satSAC satOne) satTwo (satTwo_supercritical satOne))
+
+/-- **Proposition B.0 needs the unbounded regime.** In the saturating model the
+supercritical orbit of two does not grow super-exponentially. -/
+theorem superExponential_needs_unbounded_regime :
+    ¬ ∀ (I : Type) [SelfActingCone I] (i : I), isSupercritical i →
+      SuperExponentialGrowth (orbitNorm i) := by
+  intro h
+  exact sat_not_superExponential satOne
+    (@h PosReal (satSAC satOne) satTwo (satTwo_supercritical satOne))
+
+/-- **Theorem 3 needs bounded comparability.** In the scalar model the state two
+is supercritical, the observer two has positive norm, and the comparability of
+the observer to the orbit never falls below its initial value. -/
+theorem thm3_needs_bounded_comparability :
+    ¬ ∀ (I : Type) [SelfActingCone I] (iH iAGI : I), isSupercritical iAGI →
+      PointedCone.norm iH > 0 → ∀ θ : ℝ, θ > 0 →
+        ∃ N : ℕ, AxiomGroupIV.comp iH (orbit iAGI N) < θ := by
+  intro h
+  have hsup : @isSupercritical PosReal (scalarSAC IST.Consistency.refParams) satTwo := by
+    show (1 : ℝ) < 2
+    norm_num
+  exact IST.NonVacuity.thm3_conclusion_fails_scalar IST.Consistency.refParams satTwo satTwo hsup
+    (@h PosReal (scalarSAC IST.Consistency.refParams) satTwo satTwo hsup
+      (by show (2 : ℝ) > 0; norm_num))
 
 end IST.Necessity

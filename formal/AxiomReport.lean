@@ -590,3 +590,23 @@ pins; these were found missing when that check was added. -/
 /-- info: 'IST.Necessity.prop_D1_needs_two_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms IST.Necessity.prop_D1_needs_two_dimensions
+
+/-- info: 'IST.Necessity.thm1_needs_unbounded_regime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.thm1_needs_unbounded_regime
+
+/--
+info: 'IST.Necessity.outruns_every_geometric_needs_unbounded_regime' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IST.Necessity.outruns_every_geometric_needs_unbounded_regime
+
+/-- info: 'IST.Necessity.superExponential_needs_unbounded_regime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.superExponential_needs_unbounded_regime
+
+/-- info: 'IST.Necessity.thm3_needs_bounded_comparability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Necessity.thm3_needs_bounded_comparability

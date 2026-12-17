@@ -5,9 +5,11 @@ each made mechanical by asking the compiled environment.
 
 1. Junk values. Lean totalises partial operations: x / 0 = 0, Real.log 0 = 0,
    Real.sqrt (-1) = 0, sSup of an unbounded set of reals is 0, a derivative
-   where none exists is 0, n - m on the naturals stops at 0. A statement that
-   uses one where the junk value is reachable can be true for a reason the
-   paper never intended, or say less than it appears to. The environment is
+   where none exists is 0, n - m on the naturals stops at 0, minpoly is 0 at
+   an element that is not integral, Module.finrank is 0 in infinite
+   dimension. A statement that uses one where the junk value is reachable can
+   be true for a reason the paper never intended, or say less than it appears
+   to. The environment is
    asked for every partial operation in the statement of each principal result,
    and in the values of the project definitions the statement uses, through any
    chain of them; each must have a row saying what guards it. A row for a
@@ -17,8 +19,11 @@ each made mechanical by asking the compiled environment.
    environment says whether the proof uses it. A hypothesis the proof does not
    use is not necessary, whatever the paper says, and the row must say so. A
    hypothesis recorded as necessary must name a counterexample: a theorem in
-   the development whose statement is a negation, showing the result fails
-   without it. Otherwise the row says the question is open, and why.
+   the development whose statement is the negation of the result with that
+   hypothesis removed, every other binder kept, so that it shows the result
+   fails without it at a model satisfying the rest. A negation at one model
+   does not: it leaves open whether that model meets the other hypotheses.
+   Otherwise the row says the question is open, and why.
 
 3. Definitions in statements. Every definition of the project that occurs in
    the statement of a principal result is something a reader must understand
@@ -41,11 +46,14 @@ The tables live in one file, between markers:
     | declaration | hypothesis | status | evidence |
     <!-- necessity:end -->
       status is necessary, structural, unnecessary or open; a necessary row
-      names a counterexample `X`; a structural row is for a hypothesis the rest
-      of the statement mentions, such as an instance the conclusion needs in
-      order to be stated, and the environment confirms it does; an unnecessary
-      row says `unused in the proof` or names a theorem `X` proving the result
-      without it; an open row gives a reason. A hypothesis is named by its binder name, or for an anonymous
+      names a counterexample `X`, whose statement must be `¬ Q` with `Q` the
+      result with that hypothesis removed and every other binder kept,
+      universes set to zero, up to definitional unfolding; a structural row
+      is for a hypothesis the rest of the statement mentions, such as an
+      instance the conclusion needs in order to be stated, and the
+      environment confirms it does; an unnecessary row says `unused in the
+      proof` or names a theorem `X` proving the result without it; an open
+      row gives a reason. A hypothesis is named by its binder name, or for an anonymous
       instance by its type in square brackets.
 
     <!-- definitions:begin -->
@@ -90,10 +98,11 @@ def partialHeads : List Name := [`HDiv.hDiv, `Div.div, `Inv.inv, `HSub.hSub, `Su
   `sSup, `sInf, `iSup,
   `iInf, `deriv, `fderiv, `derivWithin, `fderivWithin, `MeasureTheory.integral,
   `intervalIntegral, `tsum, `tprod, `limUnder, `lim, `Real.toNNReal, `ENNReal.toReal,
-  `ENNReal.toNNReal]
+  `ENNReal.toNNReal, `HMod.hMod, `Mod.mod, `minpoly, `Module.finrank, `Nat.card, `orderOf,
+  `Ring.inverse, `Function.invFun, `Polynomial.modByMonic, `Polynomial.divByMonic]
 
 def polymorphic : List Name := [`HDiv.hDiv, `Div.div, `Inv.inv, `HSub.hSub, `Sub.sub,
-  `HPow.hPow, `SupSet.sSup, `InfSet.sInf, `sSup, `sInf, `iSup, `iInf]
+  `HPow.hPow, `SupSet.sSup, `InfSet.sInf, `sSup, `sInf, `iSup, `iInf, `HMod.hMod, `Mod.mod]
 
 def carrierOf (e : Expr) : String :=
   match e.getAppFn with
@@ -166,8 +175,48 @@ def defClosure (env : Environment) (start : Array Name) : Array Name := Id.run d
         if isProjectDef env c && !seen.contains c then stack := stack.push c
   return out
 
+/-- The negated statement of a counterexample: `Q` for `¬ Q` or `Q → False`. -/
+def negatedBody (ty : Expr) : Option Expr :=
+  if ty.isAppOfArity ``Not 1 then some ty.appArg!
+  else if ty.isForall && ty.bindingBody!.isConstOf ``False && !ty.bindingBody!.hasLooseBVars then
+    some ty.bindingDomain!
+  else none
+
+/-- The indices `i` such that the statement `ty` with its `i`-th binder removed is
+definitionally the statement `q`. A binder that a later binder or the conclusion
+mentions cannot be removed. Every universe is set to zero on both sides. -/
+def droppedMatches (ty q : Expr) : MetaM (Array Nat) :=
+  forallTelescope ty fun xs concl => do
+    let mut out : Array Nat := #[]
+    for i in [0:xs.size] do
+      let x := xs[i]!
+      let later ← (xs.extract (i + 1) xs.size).mapM fun y => do
+        return (← y.fvarId!.getDecl).type
+      if (later.push concl).any fun t => t.containsFVar x.fvarId! then continue
+      let rest := (xs.toList.eraseIdx i).toArray
+      let d ← mkForallFVars rest concl
+      if ← withNewMCtxDepth (isDefEq d q) then out := out.push i
+    return out
+
+def zeroLevels (ci : ConstantInfo) : Expr :=
+  ci.type.instantiateLevelParams ci.levelParams (ci.levelParams.map fun _ => Level.zero)
+
 #eval show CommandElabM Unit from do
   let env ← getEnv
+  -- Pairs (principal result, counterexample named in a necessity row).
+  let pairs : List (String × String) := [
+    %(pairs)s]
+  let mut dropped : Array Json := #[]
+  for (p, c) in pairs do
+    match env.find? p.toName, env.find? c.toName with
+    | some pc, some cc =>
+      let found ← match negatedBody (zeroLevels cc) with
+        | some q => liftTermElabM <| droppedMatches (zeroLevels pc) q
+        | none => pure #[]
+      dropped := dropped.push (Json.arr #[Json.str p, Json.str c,
+        Json.arr (found.map fun i => toJson i)])
+    | _, _ => pure ()
+  IO.println ("%(mark)sDROP" ++ (Json.arr dropped).compress)
   let names : List String := [
     %(names)s]
   let mut out : Array (String × Json) := #[]
@@ -229,14 +278,23 @@ end LeanFormalVerification.RigourQuery
 
 # Which occurrences count. A subtraction is partial only where it truncates; a
 # power only with a real exponent; a supremum only in a conditionally complete
-# lattice, where an unbounded or empty set gives a junk value.
+# lattice, where an unbounded or empty set gives a junk value; a remainder only
+# on the integers, where `n % 0 = n`. The heads without a carrier always count:
+# `minpoly` is 0 at an element that is not integral, `Module.finrank` and
+# `Nat.card` are 0 on an infinite carrier, `orderOf` is 0 at an element of
+# infinite order, `Ring.inverse` is 0 at a non-unit, `Function.invFun` picks an
+# arbitrary value off the range, and division by a polynomial that is not monic
+# returns the dividend or zero.
 TRUNCATING = {"Nat", "NNReal", "ENNReal"}
 COND_COMPLETE = {"Real", "Nat", "Int", "NNReal", "Rat"}
+INTEGRAL = {"Nat", "Int"}
 
 
 def counts(op, c1, c2):
     if op in ("HSub.hSub", "Sub.sub"):
         return c1 in TRUNCATING
+    if op in ("HMod.hMod", "Mod.mod"):
+        return c1 in INTEGRAL
     if op == "HPow.hPow":
         return c2 == "Real"
     if op in ("sSup", "sInf", "iSup", "iInf", "SupSet.sSup", "InfSet.sInf"):
@@ -271,11 +329,13 @@ def lean_names(s):
     return [t for t in ticks(s) if "." in t and re.fullmatch(r"[\w.'\u2080-\u2089]+", t)]
 
 
-def query(project, root, proots, names):
+def query(project, root, proots, names, pairs):
     src = QUERY % {
         "root": root,
         "proots": ", ".join("`" + r for r in proots),
         "names": ",\n    ".join(lean_string(n) for n in sorted(names)),
+        "pairs": ",\n    ".join("(%s, %s)" % (lean_string(p), lean_string(c))
+                                 for p, c in sorted(pairs)),
         "mark": MARK,
     }
     fd, path = tempfile.mkstemp(suffix=".lean", prefix="check_rigour_")
@@ -287,11 +347,14 @@ def query(project, root, proots, names):
     finally:
         os.remove(path)
     out = r.stdout + r.stderr
-    line = next((l for l in out.splitlines() if l.startswith(MARK)), None)
-    if r.returncode != 0 or line is None:
+    line = next((l for l in out.splitlines()
+                 if l.startswith(MARK) and not l.startswith(MARK + "DROP")), None)
+    drop = next((l for l in out.splitlines() if l.startswith(MARK + "DROP")), None)
+    if r.returncode != 0 or line is None or drop is None:
         sys.stdout.write(out[-4000:])
         raise SystemExit("the environment query failed")
-    return json.loads(line[len(MARK):])
+    dropped = {(p, c): idx for p, c, idx in json.loads(drop[len(MARK + "DROP"):])}
+    return json.loads(line[len(MARK):]), dropped
 
 
 def binder_key(b):
@@ -318,13 +381,16 @@ def main():
         names.add(d.strip("`"))
         if guard.startswith("lemma"):
             names.update(lean_names(guard))
-    for d, _, _, ev in nec:
+    pairs = set()
+    for d, _, s, ev in nec:
         names.add(d.strip("`"))
         names.update(lean_names(ev))
+        if s.strip() == "necessary":
+            pairs.update((d.strip("`"), c) for c in lean_names(ev))
     for d, ch, anc in defs:
         names.add(d.strip("`"))
         names.update(lean_names(ch))
-    info = query(args.project, args.root, args.project_root, names)
+    info, dropped = query(args.project, args.root, args.project_root, names, pairs)
 
     failures = []
     missing = sorted(n for n in names if not info[n]["found"])
@@ -377,7 +443,7 @@ def main():
     for p in args.principal:
         if not info[p]["found"]:
             continue
-        for b in info[p]["binders"]:
+        for idx, b in enumerate(info[p]["binders"]):
             if not b[2]:
                 continue
             k = binder_key(b)
@@ -402,6 +468,18 @@ def main():
                     failures.append("NECESSARY WITHOUT A COUNTEREXAMPLE: %s, %s" % (p, k))
                 elif not any(info[t]["found"] and info[t]["negation"] for t in cx):
                     failures.append("COUNTEREXAMPLE IS NOT A NEGATION: %s, %s: %s" % (p, k, cx))
+                else:
+                    # The counterexample must refute the result itself with
+                    # this hypothesis removed, every other binder kept: a
+                    # negation at one model says nothing about whether that
+                    # model satisfies the other hypotheses.
+                    if not any(idx in dropped.get((p, t), []) for t in cx):
+                        other = sorted({binder_key(info[p]["binders"][i])
+                                        for t in cx for i in dropped.get((p, t), [])})
+                        failures.append("COUNTEREXAMPLE DOES NOT REFUTE %s WITH %s REMOVED: %s%s"
+                                        % (p, k, ", ".join(cx),
+                                           " (it refutes the result with %s removed)"
+                                           % ", ".join(other) if other else ""))
             elif status == "unnecessary" and used != "no":
                 proofs = [t for t in lean_names(ev) if t in info and info[t]["found"]]
                 if not proofs:

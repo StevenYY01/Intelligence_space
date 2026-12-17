@@ -914,3 +914,34 @@ info: IST.Necessity.prop_D1_needs_two_dimensions : ¬∀ (I : Type) [inst : IST.
 -/
 #guard_msgs in
 #check @IST.Necessity.prop_D1_needs_two_dimensions
+
+/--
+info: IST.Necessity.thm1_needs_unbounded_regime : ¬∀ (I : Type) [inst : IST.SelfActingCone I] (i₀ : I),
+    IST.PointedCone.norm i₀ ≠ IST.AxiomGroupIII.critThreshold I →
+      (IST.isSubcritical i₀ → Filter.Tendsto (IST.orbitNorm i₀) Filter.atTop (nhds 0)) ∧
+        (IST.isSupercritical i₀ → IST.SuperExponentialGrowth (IST.orbitNorm i₀))
+-/
+#guard_msgs in
+#check @IST.Necessity.thm1_needs_unbounded_regime
+
+/--
+info: IST.Necessity.outruns_every_geometric_needs_unbounded_regime : ¬∀ (I : Type) [inst : IST.SelfActingCone I] (i : I),
+    IST.isSupercritical i → ∀ c > 1, ∃ N, ∀ n > N, IST.orbitNorm i n > c ^ n
+-/
+#guard_msgs in
+#check @IST.Necessity.outruns_every_geometric_needs_unbounded_regime
+
+/--
+info: IST.Necessity.superExponential_needs_unbounded_regime : ¬∀ (I : Type) [inst : IST.SelfActingCone I] (i : I),
+    IST.isSupercritical i → IST.SuperExponentialGrowth (IST.orbitNorm i)
+-/
+#guard_msgs in
+#check @IST.Necessity.superExponential_needs_unbounded_regime
+
+/--
+info: IST.Necessity.thm3_needs_bounded_comparability : ¬∀ (I : Type) [inst : IST.SelfActingCone I] (iH iAGI : I),
+    IST.isSupercritical iAGI →
+      IST.PointedCone.norm iH > 0 → ∀ θ > 0, ∃ N, IST.AxiomGroupIV.comp iH (IST.orbit iAGI N) < θ
+-/
+#guard_msgs in
+#check @IST.Necessity.thm3_needs_bounded_comparability

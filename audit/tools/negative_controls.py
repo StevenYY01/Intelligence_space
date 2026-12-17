@@ -93,6 +93,8 @@ CHECKS = {
                  'status the proof term agrees with',
     'definitions': 'check_rigour.py, every definition in a principal statement '
                    'characterised',
+    'faithful': 'check_rigour.py, a necessity counterexample refutes the principal '
+                'result with that hypothesis removed and every other one kept',
     'attempts': 'check_reasoning.py, every refuted attempt names a negation',
     'dead': 'check_reasoning.py, every declaration serves a cited result, a '
             'refutation or a recorded attempt',
@@ -1010,6 +1012,26 @@ def c_necessity_positive(repo):
     return audit_edit(repo, 'RIGOUR.md',
                       r'^(\| `IST\.Divergence\.prop_B0` \| `\[IST\.UnboundedRegime I\]` \| necessary \| )[^|]*(\|)',
                       r'\1`IST.prop_B0b` \2')
+
+
+@control('counterexample-at-one-model', 'faithful', RIGOUR,
+         'cite the refutation of Theorem 3 at one model in place of the refutation over '
+         'every cone, and confirm it is reported',
+         expect=r'''COUNTEREXAMPLE DOES NOT REFUTE IST\.thm3_finite_alignment_window WITH h_comp_bdd REMOVED''')
+def c_faithful_model(repo):
+    return audit_edit(repo, 'RIGOUR.md',
+                      r'`IST\.Necessity\.thm3_needs_bounded_comparability`, through ', '')
+
+
+@control('counterexample-other-hypothesis', 'faithful', RIGOUR,
+         'cite the counterexample for the threshold of Theorem 3 as the counterexample '
+         'for its bounded comparability, and confirm it is reported',
+         expect=r'''COUNTEREXAMPLE DOES NOT REFUTE IST\.thm3_finite_alignment_window WITH h_comp_bdd REMOVED: '''
+                r'''IST\.Necessity\.thm3_needs_positive_threshold \(it refutes the result with hθ removed\)''')
+def c_faithful_other(repo):
+    return audit_edit(repo, 'RIGOUR.md',
+                      r'^(\| `IST\.thm3_finite_alignment_window` \| `h_comp_bdd` \| necessary \| )[^|]*(\|)',
+                      r'\1`IST.Necessity.thm3_needs_positive_threshold` \2')
 
 
 @control('definition-uncharacterised', 'definitions', RIGOUR,

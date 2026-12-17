@@ -448,7 +448,7 @@ run, or shown to work? The controls that apply here:
 | add a proof of `False` through a metaprogram under `debug.skipKernelTC` | kernel checking | the kernel replay |
 | put `set_option debug.skipKernelTC` before a theorem | the escape-hatch record | the source scan |
 | change a frozen statement; use a definition outside the axiom modules in one; rename a bound variable | the statement freeze | `StatementFreeze.lean`, under `lake test` |
-| delete a guard row; record an unused hypothesis as necessary; cite a positive theorem as a counterexample; delete a definition's row | the rigour record | the rigour check |
+| delete a guard row; record an unused hypothesis as necessary; cite a positive theorem as a counterexample; cite a refutation at one model, or one for another hypothesis; delete a definition's row | the rigour record | the rigour check |
 | cite a positive theorem as a refutation; leave a lemma nothing uses | the reasoning record | the reasoning check |
 
 Two of these were written wrongly the first time and reported working checks as
@@ -511,13 +511,17 @@ theorem, and v4.75 makes each mechanical:
   harmless. Theorem 4's natural subtraction is of the third kind.
 - **Necessity of hypotheses.** The proof term says whether each hypothesis is
   used. A hypothesis recorded as necessary names a theorem whose statement is
-  the failure of the result without it; the regime hypothesis of Proposition
-  B.0 names its failure in the saturating model, and the supercriticality
-  hypotheses of Theorem 6 and Propositions B.0 and B.0b, the positive
-  threshold of Theorem 3, the bounded reverse comparability of Proposition 6.1
-  and the two active dimensions of Theorem 4 and Proposition D.1 name theorems
-  of `IST/Necessity.lean` that state each result without its hypothesis and
-  refute it in a model. Thirteen hypotheses remain open, each with its reason. The supercriticality
+  the failure of the result with that hypothesis removed, every other
+  hypothesis kept and every cone quantified; the check confirms this up to
+  definitional unfolding. The supercriticality hypotheses of Theorem 6 and
+  Propositions B.0 and B.0b, the unbounded regime of Theorems 1 and 6(d) and
+  Proposition B.0, the positive threshold and bounded comparability of
+  Theorem 3, the bounded reverse comparability of Proposition 6.1 and the two
+  active dimensions of Theorem 4 and Proposition D.1 name theorems of
+  `IST/Necessity.lean` of that form, each refuted in a model. Four rows first
+  named a refutation at one model, which leaves open whether that model meets
+  the other hypotheses; the check, once it compared statements, reported all
+  four. Thirteen hypotheses remain open, each with its reason. The supercriticality
   hypotheses of Theorem 4 and Proposition D.1 are unused, as Section 8.4
   says, and are recorded as unnecessary.
 - **Definitions in statements.** Every definition of the development that a

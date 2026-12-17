@@ -139,13 +139,14 @@ lacked, and a referee's reading of the principal statements:
 - **The rigour record.** `audit/RIGOUR.md`, checked by `tools/check_rigour.py`:
   three guarded partial operations; of 32 hypotheses of 14 principal results,
   14 necessary, 5 unnecessary and 13 open; 9 characterised definitions.
-  `IST/Necessity.lean` proves ten of the counterexamples: each states a result
-  without one hypothesis and refutes it in a model.
+  `IST/Necessity.lean` proves fourteen of the counterexamples: each states a
+  result without one hypothesis, every other kept and every cone quantified,
+  and refutes it in a model; the check compares each with the result it cites.
 - **The reasoning record.** `audit/ATTEMPTS.md`, checked by
   `tools/check_reasoning.py`: 13 attempts and 11 declarations kept on purpose;
   every one of the 529 declarations is reached from a cited name.
 
-Forty-eight negative controls over thirty-five checks.
+Fifty negative controls over thirty-six checks.
 
 ---
 
