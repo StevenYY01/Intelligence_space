@@ -1,8 +1,11 @@
 name: Documents
 
-# These checks need only Python and finish in seconds. They duplicate the last
-# two steps of the Lean workflow deliberately: that one takes minutes, and a
-# typo in a citation should not have to wait on a Mathlib build to be reported.
+# These checks need only Python and finish in seconds, so a typo in a
+# citation is reported without waiting on a Mathlib build. Only checks that
+# read the documents alone belong here. Since v4.75 tools/checkdecls.py
+# resolves every cited name in the compiled environment through
+# `lake env lean`, so it runs in the Lean workflow, after the build, and not
+# here: run here it failed on every push for want of Lean.
 on:
   push:
   pull_request:
@@ -11,8 +14,11 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Paper-to-code correspondence
-        run: python3 tools/checkdecls.py
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
       - name: Bibliography and cross-references
         run: python3 tools/checkrefs.py
