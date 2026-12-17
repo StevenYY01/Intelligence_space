@@ -945,3 +945,74 @@ info: IST.Necessity.thm3_needs_bounded_comparability : ¬∀ (I : Type) [inst : 
 -/
 #guard_msgs in
 #check @IST.Necessity.thm3_needs_bounded_comparability
+
+
+-- v4.76: Lemma 7.1(iii) for every period, Proposition E.1(b) in every normed
+-- ambient space, and Axiom I.3 in the scalar model, restated and as stated before.
+
+/--
+info: IST.Driven.periodic_point_is_fixed : ∀ (rho : ℝ → ℝ) (eps : ℝ),
+  IST.Driven.RhoPos rho →
+    IST.Driven.RhoMono rho →
+      0 ≤ eps →
+        ∀ {x₀ : ℝ},
+          0 < x₀ → ∀ {p : ℕ}, 1 ≤ p → IST.Driven.drivenOrbit rho eps x₀ p = x₀ → IST.Driven.drivenMap rho eps x₀ = x₀
+-/
+#guard_msgs in
+#check @IST.Driven.periodic_point_is_fixed
+
+/--
+info: @IST.symm_part_quasi_triangle_cleared : ∀ {a b c X Y Z : ℝ},
+  0 < a →
+    0 < b →
+      0 < c →
+        a - b ≤ X →
+          b - a ≤ X →
+            b - c ≤ Y →
+              c - b ≤ Y →
+                Z ≤ X + Y →
+                  Z ≤ a + c → a * Z * (a + b) * (b + c) ≤ 2 * a * X * (a + c) * (b + c) + 2 * b * Y * (a + b) * (a + c)
+-/
+#guard_msgs in
+#check @IST.symm_part_quasi_triangle_cleared
+
+/--
+info: @IST.symm_part_quasi_triangle_metric : ∀ {a b c X Y Z : ℝ},
+  0 < a →
+    0 < b →
+      0 < c →
+        |a - b| ≤ X → |b - c| ≤ Y → Z ≤ X + Y → Z ≤ a + c → a * Z / (a + c) ≤ 2 * (a * X / (a + b) + b * Y / (b + c))
+-/
+#guard_msgs in
+#check @IST.symm_part_quasi_triangle_metric
+
+/--
+info: @IST.qdistNormed_quasi_triangle : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] {η : ℝ},
+  0 ≤ η →
+    ∀ {i j k : E}, i ≠ 0 → j ≠ 0 → k ≠ 0 → IST.qdistNormed η i k ≤ 2 * (IST.qdistNormed η i j + IST.qdistNormed η j k)
+-/
+#guard_msgs in
+#check @IST.qdistNormed_quasi_triangle
+
+/--
+info: @IST.concreteQDist_forward_complete_on_band : ∀ {η : ℝ},
+  0 ≤ η →
+    ∀ {m M : ℝ},
+      0 < m →
+        ∀ (x : ℕ → ℝ),
+          (∀ (n : ℕ), m ≤ x n ∧ x n ≤ M) →
+            (∀ ε > 0, ∃ N, ∀ (n k : ℕ), n > N → k > n → IST.concreteQDist η (x n) (x k) < ε) →
+              ∃ L, m ≤ L ∧ L ≤ M ∧ ∀ ε > 0, ∃ N, ∀ n > N, IST.concreteQDist η (x n) L < ε
+-/
+#guard_msgs in
+#check @IST.concreteQDist_forward_complete_on_band
+
+/--
+info: @IST.concreteQDist_bounded_forward_cauchy_no_positive_limit : ∀ {η : ℝ},
+  0 < η →
+    (∀ (n : ℕ), 0 < 1 / (↑n + 2) ∧ 1 / (↑n + 2) ≤ 1) ∧
+      (∀ ε > 0, ∃ N, ∀ (n k : ℕ), n > N → k > n → IST.concreteQDist η (1 / (↑n + 2)) (1 / (↑k + 2)) < ε) ∧
+        ¬∃ L > 0, ∀ ε > 0, ∃ N, ∀ n > N, IST.concreteQDist η (1 / (↑n + 2)) L < ε
+-/
+#guard_msgs in
+#check @IST.concreteQDist_bounded_forward_cauchy_no_positive_limit

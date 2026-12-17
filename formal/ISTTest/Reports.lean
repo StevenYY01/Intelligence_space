@@ -68,17 +68,18 @@ def valueOf (ci : ConstantInfo) : Option Expr := ci.value? (allowOpaque := true)
   unless bad.isEmpty do
     throwError "unsafe declarations: {bad}"
 
-/-- The declared axioms of this development, beyond Lean's three. All three are
-in the matrix model, and no result cited in the paper depends on them. Adding an
+/-- The declared axioms of this development, beyond Lean's three. There is one,
+in the matrix model, and no result cited in the paper depends on it. Until v4.75
+there were three: the fidelity of Eq (65) was an uninterpreted constant and is
+now defined, and an axiom asserting the decay of Eq (66), false for the defined
+fidelity, was removed. Adding an
 axiom anywhere in the development, used or not, changes this set and fails the
 test; so does removing one without updating the list. The general
 multi-dimensional model once declared seven axioms here, two of which
 contradicted its own definitions, and nothing reported them because no cited
 result depended on them. -/
 def allowedAxioms : List Name :=
-  [`IST.ConcreteModels.norm_trajectory,
-   `IST.ConcreteModels.uhlmannFidelity,
-   `IST.ConcreteModels.matrix_invisibility]
+  [`IST.ConcreteModels.norm_trajectory]
 
 -- The declared axioms of this development, auxiliary ones included, are exactly
 -- the list above.

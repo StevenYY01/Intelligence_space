@@ -288,6 +288,28 @@ is a candidate; there are not many and the sweep is an afternoon.
 one does not, and the findings written into `EQUATION_AUDIT.md` as a further
 pass with the corrections applied.*
 
+**Done.** Thirty-nine proofs and four statements without a proof paragraph,
+recorded in `audit/PROOF_READING.md` with one hundred and thirty-seven
+inferences, each block carrying a digest of the proof's text;
+`audit/tools/proof_coverage.py` fails on a proof without a record, a record
+without a proof, or a proof changed since it was read, and two negative
+controls show it does. The findings are the eighth pass of `EQUATION_AUDIT.md`
+and are applied in the paper of record.
+
+The targeted sweep for strict-inequality hypotheses found the shape it was
+looking for twice (the last step of Proposition B.0 and the base of its sum),
+but the larger findings were elsewhere, and of two kinds the plan did not
+anticipate: statements that were false as written (Theorem 1(a) at a tangency,
+the hyperbolicity hypothesis of Theorem 2, Axiom I.3, the matrix model of
+Section 9.4, Proposition G.1, the derivation of Proposition E.1(b), and the two
+directions of Proposition B.1b without regularity), and a convention for the
+powers of the self-action that named the first step in some places and the
+second in others. Three of the corrections are machine-checked: Lemma 7.1(iii)
+for every period, Proposition E.1(b) in every normed ambient space, and Axiom
+I.3 in the scalar model in both forms. One declared axiom of the matrix model
+asserted Equation (66) in a form that is false for the fidelity it was about;
+it was removed, and the fidelity is now defined.
+
 ---
 
 ## v4.8 — submission

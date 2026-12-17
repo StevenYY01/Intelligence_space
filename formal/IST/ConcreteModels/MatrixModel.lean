@@ -31,11 +31,22 @@
   selfApp_eq, iterate_eq, maxEigenvalue, maxEigenvalue_pos,
   congruenceOpNorm, opNorm_eq, critical_surface.
 
-  Remaining axioms:
+  Remaining axiom:
   - norm_trajectory: requires spectral mapping theorem for maxEigenvalue
     under CFC rpow, which is not directly available in Mathlib4.
-  - uhlmannFidelity: requires matrix square root trace formula.
-  - matrix_invisibility: depends on uhlmannFidelity.
+
+  Until v4.75 two further axioms were declared. `uhlmannFidelity` was an
+  uninterpreted constant standing for Eq (65); it is now defined by the formula,
+  through the functional-calculus square root. `matrix_invisibility` asserted
+  Eq (66) as printed until v4.75, that the fidelity of a fixed bounded state
+  with the iterates of a supercritical one tends to zero. That is false for the
+  fidelity of Eq (65): the fidelity is invariant under positive rescaling of
+  either argument, the normalised iterates converge to the projector onto the
+  leading eigenvector, and the limit is sqrt(<v, B v> / tr B) > 0 (0.821083 for
+  A = diag(2, 0.5) and B = diag(0.9, 0.3) rotated by 0.4 radians; checked in
+  verification/verify_proof_reading.py). Over an uninterpreted constant the
+  axiom was consistent and constrained nothing; over the defined fidelity it
+  would be false, so it was removed rather than kept as a debt.
 -/
 import IST.SelfActingCone
 import Mathlib.Analysis.Matrix.Order
@@ -251,26 +262,15 @@ theorem critical_surface {n : ℕ} [NeZero n] (A : PosDef n) (α : ℝ) (hα : �
   · intro h
     rw [h, Real.one_rpow]
 
-/-- Eq (65): Uhlmann-Jozsa fidelity as comparability functional.
-    F(A,B) = tr(sqrt(A^{1/2} B A^{1/2})) / (tr A * tr B).
-    Axiomatized because computing the trace of a matrix square root
-    in closed form requires additional spectral theory beyond what is
-    available via CFC.sqrt alone. The Uhlmann fidelity is a standard
-    quantity in quantum information theory (Uhlmann 1976, Jozsa 1994). -/
-axiom uhlmannFidelity {n : ℕ} (A B : PosDef n) : ℝ
-
-/-- AXIOM: Eq (66): Comparability decay for matrix model.
-    F(B, A_k) -> 0 as k -> infinity when A is supercritical and B is bounded.
-    The Uhlmann fidelity between B and the k-th self-improvement iterate
-    of A tends to zero, expressing structural invisibility in the matrix
-    model. Follows from norm_trajectory and properties of the Uhlmann
-    fidelity functional. -/
-axiom matrix_invisibility {n : ℕ} [NeZero n] (A B : PosDef n) (α : ℝ)
-    (hα : α > 0)
-    (h_sup : maxEigenvalue A > 1)
-    (h_bdd : maxEigenvalue B ≤ 1) :
-    Filter.Tendsto
-      (fun k : ℕ => uhlmannFidelity B (IST.selfIterate (matrixSelfApp α) k A))
-      Filter.atTop (nhds 0)
+/-- Eq (65): normalised Uhlmann-Jozsa fidelity, the comparability functional of
+    the matrix model: F(A, B) = tr sqrt(A^{1/2} B A^{1/2}) / sqrt(tr A * tr B).
+    Defined through the square root of the continuous functional calculus.
+    Until v4.75 this was a declared axiom, an uninterpreted constant; the
+    formula is now the definition. Section 9.4 of the paper records that this
+    functional is symmetric, so it does not satisfy Axiom IV.2, and that Axiom
+    IV.3 fails for it; neither is formalised here. -/
+noncomputable def uhlmannFidelity {n : ℕ} (A B : PosDef n) : ℝ :=
+  Matrix.trace (CFC.sqrt (CFC.sqrt A.val * B.val * CFC.sqrt A.val)) /
+    Real.sqrt (Matrix.trace A.val * Matrix.trace B.val)
 
 end IST.ConcreteModels

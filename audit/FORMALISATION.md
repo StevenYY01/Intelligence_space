@@ -370,6 +370,14 @@ disclosed them; neither asked whether they were true. Two were false, and are
 now refuted by proofs in the same development. The model witnessed nothing and
 was replaced by one whose every axiom is proved.
 
+An axiom about an uninterpreted constant is a worse debt, because it can be
+neither used nor refuted. In the case study the fidelity of the matrix model was
+declared as a constant and its decay along a supercritical orbit as an axiom.
+Over the constant the axiom constrained nothing, so no check could object;
+about the fidelity the paper defines it is false, which a stepwise reading of
+the paper found and a three-line computation confirms. Define the object first,
+then state the property, so that the property is about something.
+
 **Formalise the paper's model as the paper defines it.** A convenient variant
 proves the variant consistent. Where an axiom forces a quantity, as an equation
 axiom forces a spectral radius once the norm and the operation are fixed,
@@ -450,6 +458,7 @@ run, or shown to work? The controls that apply here:
 | change a frozen statement; use a definition outside the axiom modules in one; rename a bound variable | the statement freeze | `StatementFreeze.lean`, under `lake test` |
 | delete a guard row; record an unused hypothesis as necessary; cite a positive theorem as a counterexample; cite a refutation at one model, or one for another hypothesis; delete a definition's row | the rigour record | the rigour check |
 | cite a positive theorem as a refutation; leave a lemma nothing uses | the reasoning record | the reasoning check |
+| delete the record of one proof; change one word of a proof without reading it again | the proof-reading record | the proof check |
 
 Two of these were written wrongly the first time and reported working checks as
 broken. A control is code and needs the same scepticism as anything else: when

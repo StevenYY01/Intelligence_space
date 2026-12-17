@@ -10,10 +10,10 @@ soundness check: the soundness checks are the environment checks under
 included; every axiom reachable from the development standard or one of the
 three below) and the kernel replay (`tools/replay_kernel.py`). Added in v4.75.
 
-The three declared axioms are in the matrix model and cover spectral-theory facts
-not developed here; no result cited in the paper depends on them
+The one declared axiom is in the matrix model and covers a spectral-theory fact
+not developed here; no result cited in the paper depends on it
 (`formal/README.md`, "Declared axioms"). The allowlist in `ISTTest/Reports.lean`
-names them, and the transitive closure check fails if any other axiom becomes
+names it, and the transitive closure check fails if any other axiom becomes
 reachable.
 
 Each `nolint unusedArguments` sits on one declaration, with the reason in a
@@ -25,7 +25,7 @@ comment above it, so that any other unused hypothesis is still reported.
 | `DepGraph.lean` | `#eval` | 1 | emits the dependency edges of the elaborated terms for `tools/depgraph.py`; reads the environment, changes nothing |
 | `ISTTest/Reports.lean` | `#eval` | 5 | the environment checks (incomplete proofs, unsafe declarations, declared axioms, transitive axiom closure, the floor); compile-time programs that read the environment and fail the test build |
 | `ISTTest/StatementFreeze.lean` | `#eval` | 1 | the statement freeze; reads the environment |
-| `IST/ConcreteModels/MatrixModel.lean` | `axiom` | 3 | `norm_trajectory`, `uhlmannFidelity`, `matrix_invisibility`: spectral-theory facts not developed here; on the allowlist; no cited result depends on them |
+| `IST/ConcreteModels/MatrixModel.lean` | `axiom` | 1 | `norm_trajectory`: a spectral-mapping fact not developed here; on the allowlist; no cited result depends on it. Until v4.75 two more: `uhlmannFidelity`, now a definition, and `matrix_invisibility`, which asserted Equation (66) in a form false for the defined fidelity and was removed in v4.76 |
 | `IST/ConcreteModels/MatrixModel.lean` | `nolint` | 2 | two definitional identities carry a positivity hypothesis for the statement's sake that the proof does not need |
 | `IST/ConcreteModels/MultiDimModel.lean` | `nolint` | 4 | comparability and compatibility functions whose signatures carry a state or a bound the formula does not use, so that they fit the axiom class's field types |
 | `IST/ConcreteModels/GenerativeModel.lean` | `nolint` | 1 | the generative model's comparability ignores its first state; the field type requires the argument |

@@ -610,3 +610,31 @@ info: 'IST.Necessity.outruns_every_geometric_needs_unbounded_regime' depends on 
 /-- info: 'IST.Necessity.thm3_needs_bounded_comparability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms IST.Necessity.thm3_needs_bounded_comparability
+
+
+-- v4.76: Lemma 7.1(iii) for every period, Proposition E.1(b) in every normed
+-- ambient space, and Axiom I.3 in the scalar model, restated and as stated before.
+
+/-- info: 'IST.Driven.periodic_point_is_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.Driven.periodic_point_is_fixed
+
+/-- info: 'IST.symm_part_quasi_triangle_cleared' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.symm_part_quasi_triangle_cleared
+
+/-- info: 'IST.symm_part_quasi_triangle_metric' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.symm_part_quasi_triangle_metric
+
+/-- info: 'IST.qdistNormed_quasi_triangle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.qdistNormed_quasi_triangle
+
+/-- info: 'IST.concreteQDist_forward_complete_on_band' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.concreteQDist_forward_complete_on_band
+
+/-- info: 'IST.concreteQDist_bounded_forward_cauchy_no_positive_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IST.concreteQDist_bounded_forward_cauchy_no_positive_limit

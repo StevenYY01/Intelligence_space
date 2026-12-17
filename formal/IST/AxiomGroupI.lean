@@ -6,10 +6,17 @@
   Axiom I.2: Quasi-metric (QuasiMetricSpace)
 
   Axiom I.3 (Forward Completeness) is omitted from the Lean formalization
-  because the concrete models demonstrate it is not satisfiable for the
-  chosen state spaces. Counterexample: x_n = 1/(n+1) in PosReal is forward
-  Cauchy but has no limit in PosReal. No Level B theorem depends on this
-  axiom. The ForwardComplete class remains in QuasiMetric.lean for reference.
+  because no result depends on it. As stated until v4.75 (every bounded
+  forward Cauchy sequence converges) it fails in every concrete model:
+  1/(n+2) is bounded and forward Cauchy in the scalar model and converges in
+  the quasi-metric to no positive real
+  (`concreteQDist_bounded_forward_cauchy_no_positive_limit`). Paper v4.76
+  restates it for sequences whose norms lie in a compact band of the positive
+  half-line; the scalar model satisfies the restated form
+  (`concreteQDist_forward_complete_on_band`), while the matrix and
+  multi-dimensional models do not, by sequences whose ambient limits leave the
+  state space. The ForwardComplete class remains in QuasiMetric.lean for
+  reference.
 
   These are combined from Cone.lean and QuasiMetric.lean.
   This file bundles them and adds the compatibility condition
@@ -29,9 +36,9 @@ namespace IST
     Eq (4): concrete realization (verified in ConcreteModels)
 
     Note: Axiom I.3 (Forward Completeness) is omitted from this bundled
-    class because it is not satisfiable for the concrete models (PosReal,
-    MultiDimState) and no Level B theorem depends on it. See QuasiMetric.lean
-    for the standalone ForwardComplete class. -/
+    class because no result depends on it; see the module header for its
+    status in the concrete models, and QuasiMetric.lean for the standalone
+    ForwardComplete class. -/
 class AxiomGroupI (I : Type*) extends
     PointedCone I,
     QuasiMetricSpace I where

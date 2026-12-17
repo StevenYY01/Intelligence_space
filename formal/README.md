@@ -85,6 +85,7 @@ axioms; a result depending only on these is kernel-checked.
 | Driven map strictly increasing | `IST.Driven.drivenMap_lt_of_lt` |
 | Lemma 7.1(i), increasing and decreasing cases | `IST.Driven.drivenOrbit_strictMono`, `drivenOrbit_strictAnti` |
 | Lemma 7.1(iii), no two-cycle | `IST.Driven.no_two_cycle` |
+| Lemma 7.1(iii), every periodic point is fixed, every period (v4.76) | `IST.Driven.periodic_point_is_fixed` |
 | Lemma 7.1(ii), bounded monotone orbits converge | `IST.Driven.tendsto_of_monotone_bounded` |
 | Lemma 7.1(ii), the limit is fixed when the map is continuous | `IST.Driven.limit_is_fixed` |
 | Lemma 7.1(ii), assembled | `IST.Driven.bounded_orbit_tendsto_fixed_point` |
@@ -111,6 +112,10 @@ axioms; a result depending only on these is kernel-checked.
 | Equation (B.9), comparability falls below the threshold past the bound | `IST.Divergence.comparability_lt_of_gt_windowBound` |
 | Proposition B.2, the alignment window is finite | `IST.Divergence.alignment_window_finite` |
 | Proposition E.1, quasi-triangle inequality with K = 2 | `IST.qdist_quasi_triangle` |
+| Proposition E.1(b), the symmetric term with constant two, from the four inequalities a normed ambient space gives (v4.76) | `IST.symm_part_quasi_triangle_metric`, `IST.symm_part_quasi_triangle_cleared` |
+| Proposition E.1(b) in every normed ambient space (v4.76) | `IST.qdistNormed_quasi_triangle`, `IST.qdistNormed` |
+| Axiom I.3 as restated in v4.76, in the scalar model | `IST.concreteQDist_forward_complete_on_band` |
+| Axiom I.3 as stated until v4.75 fails in the scalar model | `IST.concreteQDist_bounded_forward_cauchy_no_positive_limit` |
 | Theorem 6(a), the orbit diverges | `IST.Explosion.orbitNorm_tendsto_atTop` |
 | Theorem 6(b), any fixed multiple is exceeded | `IST.Explosion.exceeds_any_multiple` |
 | Theorem 6(c), the ratio to a fixed reference diverges | `IST.Explosion.ratio_tendsto_atTop` |
@@ -218,8 +223,8 @@ fixed-dimension isotropic instance `isoMultiDimSAC` is a different construction.
 
 ### Declared axioms
 
-The development declares three axioms beyond Lean's three, all in
-`MatrixModel.lean`, and no cited result depends on them. The set of declared
+The development declares one axiom beyond Lean's three, in
+`MatrixModel.lean`, and no cited result depends on it. The set of declared
 axioms is checked against an allowed list under `lake test`, so an axiom added
 anywhere, used or not, fails the build.
 
@@ -236,9 +241,17 @@ dimension axiom have been removed, and the two contradictions are now proved:
 `IST.ConcreteModels.multiDim_qdist_eq_zero_iff_false`. Dimension generation
 is witnessed by the generative model, which declares nothing.
 
-`MatrixModel.lean` declares three further axioms — `norm_trajectory`,
-`uhlmannFidelity` and `matrix_invisibility` — covering spectral-theory facts
-not developed here. No result in the table above depends on them.
+`MatrixModel.lean` declares one further axiom, `norm_trajectory`, a
+spectral-mapping fact not developed here. No result in the table above depends
+on it. Until v4.75 it declared two more. `uhlmannFidelity`, standing for the
+fidelity of Equation (65), was an uninterpreted constant; it is now defined by
+the formula. `matrix_invisibility` asserted Equation (66) as printed until
+v4.75, that the fidelity of a fixed bounded state with the iterates of a
+supercritical one tends to zero. The stepwise reading of v4.76 found that false
+for the fidelity of Equation (65): the limit is sqrt(<v, B v> / tr B) > 0
+(`verification/verify_proof_reading.py`). Over an uninterpreted constant the
+axiom constrained nothing; over the defined fidelity it would be false, so it
+was removed.
 
 ## Statements that do not correspond to the paper
 

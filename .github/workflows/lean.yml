@@ -79,6 +79,11 @@ jobs:
       - name: Check the equation record, one row per displayed equation
         run: python3 audit/tools/equation_coverage.py
 
+      - name: Check the proof-reading record, one stepwise record per proof
+        # A proof without a record, a record without a proof, or a proof whose
+        # text changed after it was read fails here (audit/PROOF_READING.md).
+        run: python3 audit/tools/proof_coverage.py
+
       - name: Check that every cited result reaches the axiom system
         working-directory: formal
         run: lake env lean DepGraph.lean > /tmp/ist_edges.txt

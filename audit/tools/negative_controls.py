@@ -98,6 +98,8 @@ CHECKS = {
     'attempts': 'check_reasoning.py, every refuted attempt names a negation',
     'dead': 'check_reasoning.py, every declaration serves a cited result, a '
             'refutation or a recorded attempt',
+    'proofs': 'proof_coverage.py, every proof of the paper has a stepwise record '
+              'about its current text',
 }
 
 # The principal results whose statements the rigour check reads: the numbered
@@ -525,12 +527,13 @@ def c_tracking(repo):
 def c_axiomset(repo):
     """Renaming leaves an axiom the list does not allow and removes one it
     names, which is what adding an axiom anywhere looks like to the check.
-    The axiom chosen is one no declaration uses, so the tree still compiles."""
+    The axiom chosen is one no declaration uses, so the tree still compiles.
+    Until v4.75 the control renamed `matrix_invisibility`, which v4.76 removed."""
     p = os.path.join(repo, 'formal', 'IST', 'ConcreteModels', 'MatrixModel.lean')
     if not os.path.exists(p):
         return None, None, None
     old = read(p)
-    new = sub_once(old, r'^axiom matrix_invisibility\b', 'axiom matrix_invisibility_nc')
+    new = sub_once(old, r'^axiom norm_trajectory\b', 'axiom norm_trajectory_nc')
     return (p, old, new) if new else (None, None, None)
 
 
@@ -1080,6 +1083,37 @@ def write(path, data):
         open(path, 'wb').write(data)
     else:
         open(path, 'w', encoding='utf-8').write(data)
+
+
+
+# ==========================================================================
+# The proof-reading record
+# ==========================================================================
+
+@control('proof-record-missing', 'proofs',
+         'python3 audit/tools/proof_coverage.py',
+         'delete the record of the proof of Theorem 2 and confirm the proof is '
+         'reported as having none',
+         expect=r'''PROOF WITHOUT A RECORD: Theorem 2, proof 1''')
+def c_proof_record(repo):
+    p = os.path.join(repo, 'audit', 'PROOF_READING.md')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = sub_once(old, r'<!-- proof label="Theorem 2" ordinal="1" digest="[0-9a-f]{16}" -->',
+                   '<!-- removed by a negative control -->')
+    return (p, old, new) if new else (None, None, None)
+
+
+@control('proof-changed-unread', 'proofs',
+         'python3 audit/tools/proof_coverage.py',
+         'change one word of the proof of Theorem 1 in the paper without reading it '
+         'again and confirm the digest no longer matches the record',
+         expect=r'''PROOF CHANGED SINCE IT WAS READ: Theorem 1, proof 1''')
+def c_proof_changed(repo):
+    return paper_with_document(
+        repo, lambda text: text.replace('lies below the drive near both endpoints',
+                                        'lies below the drive near each endpoint', 1))
 
 
 def main():

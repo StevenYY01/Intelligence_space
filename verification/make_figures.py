@@ -48,8 +48,11 @@ INK    = "#2b3238"
 
 def set_style():
     rcParams["font.family"] = "serif"
-    rcParams["font.serif"] = ["Times New Roman", "Libertinus Serif",
-                              "DejaVu Serif"]
+    # Liberation Serif has the metrics of Times New Roman, so a machine without
+    # Times draws the same layout; DejaVu Serif is wider and pushes labels out
+    # of their boxes.
+    rcParams["font.serif"] = ["Times New Roman", "Liberation Serif",
+                              "Libertinus Serif", "DejaVu Serif"]
     rcParams["mathtext.fontset"] = "stix"
     rcParams["axes.labelsize"] = 9.5
     rcParams["axes.titlesize"] = 9.5
@@ -433,7 +436,7 @@ def figure_5(outdir, ext, dpi):
 # How the results cited in Appendix H reach the axiom system. tools/depgraph.py
 # computes these from the elaborated proof terms and fails when they differ
 # from the values here, so the figure cannot drift from the audit it depicts.
-FIGURE_6_COUNTS = {"direct": 42, "bridge": 14, "abstract": 37}
+FIGURE_6_COUNTS = {"direct": 42, "bridge": 14, "abstract": 39}
 
 
 def figure_6(outdir, ext, dpi):

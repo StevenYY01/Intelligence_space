@@ -22,3 +22,8 @@ jobs:
 
       - name: Bibliography and cross-references
         run: python3 tools/checkrefs.py
+
+      - name: Proof-reading record, one stepwise record per proof
+        # Every proof of the paper has a block in audit/PROOF_READING.md whose
+        # digest matches the proof's current text; needs only the paper.
+        run: python3 audit/tools/proof_coverage.py

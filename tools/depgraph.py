@@ -103,6 +103,8 @@ EXPECTED_ABSTRACT = {
         "satisfies an axiom cannot presuppose the axiom, so this necessarily lies "
         "outside the system; being unreachable here is correct, not a gap",
     "IST.qdist_quasi_triangle": "as above",
+    "IST.symm_part_quasi_triangle_metric": "as above; the symmetric term of the formula, from the four inequalities a normed ambient space gives (v4.76)",
+    "IST.qdistNormed_quasi_triangle": "as above, in every normed ambient space (v4.76)",
     "IST.qdist_asymmetric": "as above",
     "IST.unitary_incompatible_with_superlinear":
         "about linear unitary dynamics on a Hilbert space, Appendix G; it is "

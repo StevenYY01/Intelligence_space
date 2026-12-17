@@ -98,7 +98,7 @@ which is what exposed the Lean documentation still using the numbering of v4.7.
 | (1) | 2 | axiom | `IST.QuasiMetricSpace.qdist_triangle`, `IST.QuasiMetricSpace`, `IST.AxiomGroupI` | Axiom I.1, the quasi-triangle inequality, a field of the quasi-metric class |
 | (2) | 2 | axiom | `IST.QuasiMetricSpace.qdist`, `IST.QuasiMetricSpace`, `IST.AxiomGroupI` | Axiom I.2, the quasi-metric as a field |
 | (3) | 2 | axiom | `IST.QuasiMetricSpace.isAsymmetric`, `IST.QuasiMetricSpace`, `IST.AxiomGroupI` | Axiom I.2(c); `isAsymmetric` names the property, which the axiom asserts only in general |
-| (4) | 2 | definition | `IST.concreteQDist`, `IST.AxiomGroupI`, `IST.ConcreteModels.scalarSAC` | the concrete quasi-metric; Appendix E verifies it, and the scalar model uses it |
+| (4) | 2 | definition | `IST.concreteQDist`, `IST.qdistNormed`, `IST.symm_part_quasi_triangle_cleared`, `IST.symm_part_quasi_triangle_metric`, `IST.qdistNormed_quasi_triangle`, `IST.AxiomGroupI`, `IST.ConcreteModels.scalarSAC` | the concrete quasi-metric; Appendix E verifies it, and the scalar model uses it |
 | (5) | 3 | axiom | `IST.AxiomGroupII.T`, `IST.AxiomGroupII` | Axiom II.1 |
 | (6) | 3 | definition | `IST.orbit`, `IST.AxiomGroupII` | the self-improvement orbit |
 | (7) | 3 | axiom | `IST.AxiomGroupII.opNorm_strictMono`, `IST.AxiomGroupII` | Axiom II.3 |
@@ -140,7 +140,7 @@ which is what exposed the Lean documentation still using the numbering of v4.7.
 | (43) | 8.7 | definition | `IST.CMO.deceptionThreshold` | Definition 8.2 |
 | (44) | 8.7 | read | — | Third pass, the remaining structural equations: the observational gauge, read against its use |
 | (45) | 8.7 | definition | `IST.CMO.max_lt_of_both_lt` | the safety window; the declaration proves the ordering of its thresholds, max(c_D, c_M) < i_c |
-| (46) | 8.7 | read | `IST.CMO.max_lt_of_both_lt` | Third pass, the safety window comparison: the durations are compared through an ordering in time; the declaration proves only the ordering of thresholds |
+| (46) | 8.7 | read | `IST.CMO.max_lt_of_both_lt` | Eighth pass, Equation (46): since v4.76 an ordering in time under a stated assumption, no longer a comparison of durations; the declaration proves only the ordering of thresholds |
 | (47) | 9.1 | definition | `IST.ConcreteModels.scalarSAC` | Definition 9.1, the self-action of the scalar model |
 | (48) | 9.1 | definition | `IST.ConcreteModels.scalarSAC` | the comparability functional of the scalar model |
 | (49) | 9.2 | numerical | `IST.ConcreteModels.scalarSAC` | audit_arithmetic.py `(49), (50)` |
@@ -159,8 +159,8 @@ which is what exposed the Lean documentation still using the numbering of v4.7.
 | (62) | 9.4 | numerical | `IST.ConcreteModels.norm_trajectory` | audit_arithmetic.py `(62)`; in the development a declared axiom of the matrix model, which no cited result uses |
 | (63) | 9.4 | definition | `IST.ConcreteModels.congruenceOpNorm`, `IST.ConcreteModels.opNorm_eq` | the operator norm is defined as mu_max(A)^alpha, so `opNorm_eq` holds by `rfl` and the supremum is not computed |
 | (64) | 9.4 | machine-checked | `IST.ConcreteModels.critical_surface` | the critical surface, given the operator norm of (63) |
-| (65) | 9.4 | definition | `IST.ConcreteModels.uhlmannFidelity` | declared as an uninterpreted constant; the formula is not encoded |
-| (66) | 9.4 | axiom | `IST.ConcreteModels.matrix_invisibility` | a declared axiom about an uninterpreted constant; it constrains nothing, and no cited result uses it |
+| (65) | 9.4 | definition | `IST.ConcreteModels.uhlmannFidelity` | defined by the formula through the functional-calculus square root; an uninterpreted constant until v4.75 |
+| (66) | 9.4 | read | `IST.ConcreteModels.uhlmannFidelity` | Eighth pass, the matrix model: the limit is sqrt(<v, Bv>/tr B), not zero, recomputed in verify_proof_reading.py; the declared axiom asserting the former form was removed |
 | (B.1) | B.0 | machine-checked | `IST.Divergence.spectral_chain`, `IST.Cascade.rho_n_strictly_increasing` | the spectral chain |
 | (B.2) | B.0 | definition | `IST.Divergence.orbitNorm_product` | the growth rate along the orbit; `orbitNorm_product` is the product form it enters |
 | (B.3) | B.0 | machine-checked | `IST.Divergence.telescoping_bound` | the telescoping bound; also recomputed as (B.3) |
@@ -177,7 +177,7 @@ which is what exposed the Lean documentation still using the numbering of v4.7.
 | (D.1) | D | definition | `IST.unconstrainedDoF`, `IST.prop_D1` | the unconstrained degrees of freedom; `prop_D1` proves they diverge |
 | (D.2) | D | machine-checked | `IST.dimension_ratio_tendsto_zero` | the ratio tends to zero, from Proposition D.1; added in v4.75 |
 | (E.1) | E | definition | `IST.concreteQDist` | the concrete quasi-metric of Eq (4) |
-| (E.2) | E | machine-checked | `IST.qdist_quasi_triangle` | the quasi-triangle inequality with K = 2 |
+| (E.2) | E | machine-checked | `IST.symm_part_quasi_triangle_metric`, `IST.symm_part_quasi_triangle_cleared`, `IST.qdistNormed_quasi_triangle`, `IST.qdistNormed`, `IST.qdist_quasi_triangle` | the symmetric term with constant two in every normed ambient space, and the whole quasi-metric with K = 2; until v4.75 the display carried the quasi-norm constant and was derived in the wrong direction |
 | (F.1) | F.1 | axiom | `IST.CMO.CMODecomposition.normM_le_normC_pi`, `IST.CMO.CMODecomposition.pi_self_norm`, `IST.CMO.prop_8_1` | a field of the decomposition; `prop_8_1` projects it and derives nothing |
 | (F.2) | F.1 | read | — | Fifth pass, Proposition 8.2: the second-order term reaches two fifths and is not controlled; corrected |
 | (F.3) | F.2 | definition | `IST.CMO.prop_8_4` | the parameter-tier norm of Proposition 8.4 |
@@ -546,6 +546,114 @@ geometric mean, so a coordinate growing without bound offsets one shrinking to
 zero — which is exactly the compensation law that Section P3 of the same script
 verifies and reports as passing. The two sections contradicted each other. The
 assertion now says "with the others bounded", which is what holds.
+
+---
+
+## Eighth pass: every proof, step by step
+
+The fifth pass read six proofs step by step and the rest against the statements
+they establish, and found no further discrepancy in Theorem 2, Proposition 8.3
+or Proposition B.1b. This pass read all thirty-nine proofs of v4.76 step by
+step, each inference written as a claim with its premises named; the record is
+`audit/PROOF_READING.md`, one block per proof with a digest of the proof's
+text, and `audit/tools/proof_coverage.py` fails when a proof has no block or
+has changed since it was read. Four numbered statements have no proof
+paragraph and have blocks saying why. The numbers below are recomputed in
+`verification/verify_proof_reading.py`, which CI runs with the other
+verification scripts.
+
+Reading against the statement is what the fifth pass did for most proofs, and
+it is the reading that missed what follows: a step that cites the right
+proposition but uses a hypothesis the statement does not carry, or concludes
+the statement's words from a weaker inequality, reads as correct against the
+statement. Every finding below is of that kind or is a false statement.
+
+### Statements that were false as written
+
+**Theorem 1(a).** A finite level set need not have an even number of points.
+In the staircase model of the Remark after Theorem 2, at the drive 0.123574
+equal to the value of the sustainment function at the non-global local
+maximiser 0.839873, the level set is {0.176582, 0.414994, 0.839873}, the last a
+tangency at which the sign of ψ − ε does not change. The theorem now requires a
+change of sign at each point, and its proof reads stability from that sign
+rather than from a derivative the theorem does not assume exists.
+
+**Theorem 2.** The hypothesis that every fixed point is hyperbolic cannot hold at
+the drive ψ(c) that part (ii) uses whenever ψ is differentiable at the ceiling,
+since ψ′(c) = 0 there. Part (ii) argued that a local maximiser has ψ increasing
+immediately to its left, which fails for oscillating ψ, and that a
+non-hyperbolic point is not asymptotically stable, which does not follow. The
+theorem now assumes a strict local maximum and finite level sets near its value,
+proves (ii) by a sign argument and non-attainment from (i), and states (iii) for
+drives above the critical drive.
+
+**Axiom I.3.** In its bounded form it failed in every model of Section 9 and
+contradicted Theorem 1(c), since an undriven subcritical orbit is bounded,
+forward Cauchy and convergent to the boundary of the cone. It is restated for
+norms in a compact band. The scalar model satisfies the restated form, and the
+bounded form fails there, both machine-checked; the matrix and
+multi-dimensional models fail even the restated form. No result uses the axiom.
+
+**The matrix model, Section 9.4.** The normalised fidelity is symmetric, so
+Axiom IV.2 fails. Axiom IV.3 fails: two pairs with gauges (2, 3) and fidelity
+0.8592238022 give 0.8030752038 and 0.7898591944 after self-application at
+α = 1/2. Equation (66) is false: the fidelity of a fixed state B with the
+iterates of a supercritical A tends to sqrt(<v, Bv>/tr B), 0.821083 in the
+example. The supremum of the operator norm is attained at B = A, not at the
+rank-one projector, which is outside the cone. The base case and the right-hand
+side of the induction for (61) were wrong. A norm-weighted fidelity repairs IV.2
+and the decay, not IV.3. The Lean axiom that asserted (66) was removed and the
+fidelity is now defined.
+
+**Equation (E.2) and Proposition E.1(b).** The proof bounded the symmetric term
+from bounds that point the wrong way, and with the quasi-norm constant one the
+displayed inequality is false. The constant two now holds, and is
+machine-checked, in every normed ambient space. The sharp constant 1.229307 is
+that of Euclidean ambient spaces; over all normed spaces it is 1.254196631,
+the value of a linear-fractional programme over the metrics on four points.
+
+**Proposition G.1.** Its three properties hold together in ℓ² with linear
+evolution operators. It is restated for unitary evolution, the part that is
+machine-checked.
+
+**Proposition B.1b.** Both directions need a regularity hypothesis on the growth
+rate as a function of the logarithm of the norm: without it, a continuous,
+strictly increasing, saturating rate exceeds the bound of (i), and a
+continuous, strictly increasing, unbounded rate keeps the separation bounded.
+Under a monotone derivative both directions hold, with a bound that adds the
+first step's derivative; the paper's equivalence of (H1) with Axiom III.3a is
+qualified wherever it is cited.
+
+### Equation (46)
+
+Equation (46) compared the durations of two windows the paper does not relate,
+and the prose beside it said the two thresholds lie below the critical
+capability, which no axiom gives: the thresholds bound the compression norm,
+the critical capability the gauge. Since v4.76 the ordering is an assumption
+stated beside Equation (46), which orders the two windows in time.
+
+### Gaps closed in proofs whose statements held
+
+Proposition 6.1 now indexes the higher state by the number of levels.
+Lemma 7.1(ii) allows a limit outside the half-line, (iii) covers every period
+(machine-checked), and (iv) is an equivalence by sign. Corollary 7.1 proves its
+endpoints. Theorem 3 states θ > 0 and its sketch the hypothesis it uses.
+Proposition 8.3 holds at asymmetry parameter one and its first inference is
+"at most". Proposition 8.4 has A* ⊄ A. Proposition 8.5 states the finite
+representability it uses and no longer claims indistinguishability below every
+tolerance. Theorem 5(ii) is a weak ordering and (iii) needs continuity in time.
+Proposition 9.2 checks Axioms II.4 and II.5, names III.3a where it verifies it,
+and writes its lower bounds as non-strict. Proposition 9.4 counts its instances
+and states what the encoding omits. Lemma B.0.1 derives positivity from the cone.
+Proposition B.0 lists Axioms II.4 and III.2, proves divergence, and closes its
+last step with c² in place of c. Proposition B.0′ states Axiom III.3a.
+Proposition B.0b proves unboundedness. Proposition B.2 bounds the reverse
+comparability. Proposition C.1 claims closure under self-application only.
+Proposition D.1 requires two initial dimensions and does not claim a rate. The
+remark after Theorem 4 no longer contradicts Appendix D on the rate. The powers
+of the self-action count steps throughout; the notation table, Axiom II.2,
+(21), (22), (B.5), Sections 9.1 to 9.3 and the proof of Proposition B.0 had
+counted copies.
 
 ---
 
