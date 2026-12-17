@@ -1120,7 +1120,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--repo', default=os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))))
-    ap.add_argument('--only')
+    ap.add_argument('--only',
+                    help='run only the named controls, comma-separated; the summary '
+                         'then covers the checks those controls exercise')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--coverage', action='store_true')
     ap.add_argument('--fast', action='store_true',
@@ -1161,17 +1163,27 @@ def main():
     # an empty file, and the next run, which reused any file that existed,
     # reported the grounding check as already failing and its three controls
     # as void.
-    if any(c['check'] == 'grounding' for c in ordered
-           if not args.only or c['name'] == args.only):
+    # A run of named controls is scoped to them, as a fast run is to its own
+    # set: the summary then speaks for the checks those controls exercise and
+    # lists the others as outside the run, not as unverified.
+    selected = set(args.only.split(',')) if args.only else None
+    if selected is not None:
+        unknown = sorted(selected - {c['name'] for c in CONTROLS})
+        if unknown:
+            raise SystemExit('no such control: %s' % ', '.join(unknown))
+        ordered = [c for c in ordered if c['name'] in selected]
+    if any(c['check'] == 'grounding' for c in ordered):
         code, out = run('lake env lean DepGraph.lean > /tmp/nc_edges.txt',
                         os.path.join(repo, 'formal'))
         if code != 0 or os.path.getsize('/tmp/nc_edges.txt') == 0:
             raise SystemExit('could not generate the dependency edges '
                              '(exit %d):\n%s' % (code, out))
 
+    # Why a control was not applied, by name: the summary gives the reason,
+    # because a mutation that no longer lands and a check that already fails
+    # call for different repairs.
+    refused = {}
     for c in ordered:
-        if args.only and c['name'] != args.only:
-            continue
         print('=== %-22s [%s]' % (c['name'], c['check']))
         print('    %s' % c['description'])
 
@@ -1179,12 +1191,14 @@ def main():
             path, old, new = c['edit'](repo)
         except Exception as e:                      # a broken control is a finding
             print('    CONTROL ERROR: %s\n' % e)
+            refused[c['name']] = 'the control raised an error'
             results.append((c['name'], c['check'], None))
             continue
 
         if path is None or new is None:
             print('    NO CONTROL: the mutation could not be applied here, so')
             print('    this check is unverified rather than passing.\n')
+            refused[c['name']] = 'the mutation did not land'
             results.append((c['name'], c['check'], None))
             continue
 
@@ -1209,6 +1223,7 @@ def main():
             print('    tree, so a failure after the mutation would say nothing.')
             print('    Check for a mutation left behind by an interrupted run.')
             print('    (%.0f s)\n' % (time.time() - t0))
+            refused[c['name']] = 'the check fails on the unmodified tree'
             results.append((c['name'], c['check'], None))
             continue
 
@@ -1259,6 +1274,7 @@ def main():
             print('    check was never reached. This says nothing about the')
             print('    check; it says the mutation lands somewhere it cannot.')
             print('    restored, hash unchanged\n')
+            refused[c['name']] = 'the mutated tree does not compile'
             results.append((c['name'], c['check'], None))
             continue
 
@@ -1297,11 +1313,13 @@ def main():
     # they exercise are out of scope for this run rather than unverified. The
     # run says which checks it left out, so a fast run is never mistaken for a
     # full one.
-    in_scope = {c['check'] for c in ordered} if args.fast else set(CHECKS)
-    if args.fast:
+    partial = args.fast or selected is not None
+    in_scope = {c['check'] for c in ordered} if partial else set(CHECKS)
+    if partial:
         skipped = sorted(set(CHECKS) - in_scope)
         if skipped:
-            print('checks left to the full run: %s' % ', '.join(skipped))
+            print('checks outside this run (%d of %d), left to the full run: %s'
+                  % (len(skipped), len(CHECKS), ', '.join(skipped)))
     unverified = sorted(in_scope - exercised)
     if unverified:
         print()
@@ -1326,7 +1344,12 @@ def main():
         print()
         print('CONTROLS THAT COULD NOT BE APPLIED:')
         for n, k, _ in stale:
-            print('   %-22s [%s]' % (n, k))
+            print('   %-22s [%s]  %s' % (n, k, refused.get(n, '')))
+        print('A control whose check already fails on the unmodified tree is')
+        print('refused because a failure after the mutation would say nothing;')
+        print('a version check that reads the release tag fails that way when')
+        print('a new version is in the working tree and HEAD carries the old')
+        print('tag, so commit before the release run and tag after it.')
         print('A control whose mutation no longer lands is not a control that')
         print('passed. It is a control that has stopped watching, and it stops')
         print('quietly: the code it edits gets rewritten, the edit finds')
