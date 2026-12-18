@@ -16,7 +16,10 @@ This is the check. For each numbered display equation it reads the OMML from the
 atoms and a census of structural constructs, and requires them to agree.
 
 **What it catches.** Content dropped, added, reordered or altered; a fraction
-inverted, because inverting one swaps the order of its atoms. Structure is
+inverted, because the numerator and the denominator of every fraction are
+compared as parts. Until v4.8 an inversion was caught only as a change of order,
+and a change of order that keeps every atom was filed with the harmless
+reorderings to be read by eye; a negative control written for v4.8 found that. Structure is
 carried in the sequence rather than counted separately: a fraction contributes
 the atom `frac` before its numerator, a subscript an underscore, a delimiter
 its own brackets, so a construct that disappears takes its atom with it. An
@@ -37,6 +40,7 @@ LaTeX counterpart in the table below cannot be compared, and an equation
 containing one is reported as unverified rather than as matching.
 
 Usage:
+    python3 audit/tools/tex_equations.py                 (the paper of record)
     python3 audit/tools/tex_equations.py PAPER.docx PAPER.tex [--verbose]
 Exit:
     0 if every numbered equation agrees, 1 otherwise.
@@ -382,6 +386,44 @@ def atoms_from_omml(node, unmapped):
     return split_operators(walk_children(node))
 
 
+def fractions_omml(node, unmapped):
+    """Each bar fraction of an OMML formula, in document order, as the sorted
+    atoms of its numerator and of its denominator."""
+    out = []
+    for f in node.iter(M + 'f'):
+        pr = f.find(M + 'fPr')
+        kind = pr.find(M + 'type') if pr is not None else None
+        if kind is not None and kind.get(M + 'val') == 'noBar':
+            continue
+        parts = []
+        for t in ('num', 'den'):
+            c = f.find(M + t)
+            parts.append(sorted(atoms_from_omml(c, unmapped)) if c is not None else [])
+        out.append(tuple(parts))
+    return out
+
+
+def fractions_tex(src):
+    """Each fraction of a LaTeX formula, in order, as the sorted atoms of its
+    numerator and of its denominator."""
+    def group(s, j):
+        depth, k = 0, j
+        while k < len(s):
+            depth += {'{': 1, '}': -1}.get(s[k], 0)
+            k += 1
+            if depth == 0:
+                return s[j + 1:k - 1], k
+        raise SystemExit('unbalanced braces in a fraction')
+    out = []
+    for m in re.finditer(r'\\[dt]?frac\s*(?=\{)', src):
+        num, j = group(src, m.end())
+        while src[j].isspace():
+            j += 1
+        den, _ = group(src, j)
+        out.append((sorted(atoms_from_tex(num)), sorted(atoms_from_tex(den))))
+    return out
+
+
 def census_omml(node):
     c = {}
     for e in node.iter():
@@ -465,12 +507,30 @@ def tex_equations(path):
     return found
 
 
+def paper_of_record_files():
+    """The paper of record and its committed conversion, named by version, so
+    that a check run on every commit cannot be left pointing at an old body."""
+    import os
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sys.path.insert(0, os.path.join(repo, 'tools'))
+    from paper import paper_path, paper_version
+    body = os.path.join(repo, 'latex', 'IST_body_%s.tex' % paper_version().replace('.', '_'))
+    if not os.path.exists(body):
+        raise SystemExit('%s does not exist; the conversion has not been run for %s'
+                         % (body, paper_version()))
+    return paper_path(), body
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('docx')
-    ap.add_argument('tex')
+    ap.add_argument('docx', nargs='?')
+    ap.add_argument('tex', nargs='?')
     ap.add_argument('--verbose', action='store_true')
     args = ap.parse_args()
+    if bool(args.docx) != bool(args.tex):
+        raise SystemExit('give both paths, or neither for the paper of record')
+    if not args.docx:
+        args.docx, args.tex = paper_of_record_files()
 
     d, order = docx_equations(args.docx)
     t = tex_equations(args.tex)
@@ -504,6 +564,27 @@ def main():
             b = atoms_from_tex(tm)
             if unmapped:
                 unverified.append((label, ''.join(sorted(unmapped))))
+                continue
+            # A fraction inverted keeps every atom and only moves them, so the
+            # order-insensitive comparison below would file it with harmless
+            # reorderings. Equation (B.9) was exactly that error. Until v4.8 it
+            # was; the numerator and denominator of every fraction are now
+            # compared as parts.
+            fa = []
+            for om in dm:
+                fa.extend(fractions_omml(om, unmapped))
+            fb = fractions_tex(tm)
+            if label not in INSPECTED and fa != fb:
+                k = next(i for i in range(max(len(fa), len(fb)))
+                         if fa[i:i + 1] != fb[i:i + 1])
+                if len(fa) != len(fb):
+                    why = ('the document has %d fraction(s), the LaTeX %d'
+                           % (len(fa), len(fb)))
+                elif fa[k] == fb[k][::-1]:
+                    why = 'fraction %d is inverted' % (k + 1)
+                else:
+                    why = 'fraction %d has different parts' % (k + 1)
+                failures.append((label, why))
                 continue
             if a != b:
                 if label in INSPECTED:

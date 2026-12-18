@@ -27,9 +27,22 @@ Until v4.75 they were constants here (the largest section, theorem and equation
 number, and the set of appendices), which a new section or equation silently
 outdated, and which accepted any number below the maximum.
 
+  - a citation that names its authors wrongly. Where the text names the
+    authors beside the bracket -- "Legg and Hutter [8]", "Jin et al. [15]",
+    "Wilson [22]" -- the names must be the surnames of that entry, spelled as
+    the entry spells them, and the form must fit the entry: one name for a
+    single author, both for two, "et al." only for three or more. v4.76 credited
+    the single-author monograph [33] to "Cobzas, Miculescu, and Nicolae", and
+    three of its four citations of [14] dropped half of a compound surname;
+    both were found by this check when it was written for v4.8
+
 What it cannot catch: whether a citation is to the right work, or whether the
 claim attributed to a source is one the source supports. Those require reading
-the sources, and were done by hand for this version.
+the sources, and were done by hand for this version. A name the text gives to
+a work rather than to its authors -- "the Noise-to-Meaning framework [19]" --
+is not read as an attribution when it ends in a lower-case word; the few that
+are capitalised are listed in NAMED_WORKS with the reason each is not a claim
+about authorship.
 
 Usage:
     python3 tools/checkrefs.py [path/to/paper.docx]
@@ -85,8 +98,16 @@ def cited(body):
             inner = m.group(1)
             if not re.fullmatch(r"[\dG,\s\u2013\-]+", inner):
                 continue
-            for r in re.findall(r"G?\d{1,2}", inner):
-                counts[r] += 1
+            # A range names every entry in it: until v4.8 "[16\u201320]" was
+            # counted as a citation of 16 and 20 only.
+            for part in inner.split(","):
+                m2 = re.fullmatch(r"\s*(G?)(\d{1,2})\s*[\u2013\-]\s*G?(\d{1,2})\s*", part)
+                if m2:
+                    for k in range(int(m2.group(2)), int(m2.group(3)) + 1):
+                        counts[m2.group(1) + str(k)] += 1
+                    continue
+                for r in re.findall(r"G?\d{1,2}", part):
+                    counts[r] += 1
     return counts
 
 
@@ -301,12 +322,177 @@ def display_equation_tags(path, with_math=False):
     return tags
 
 
+# Capitalised phrases standing beside a citation that name a work, not its
+# authors. Each is (phrase, entry number): exempt only for that entry.
+NAMED_WORKS = {
+    ("NtM", "19"): "the abbreviation the text defines for the Noise-to-Meaning "
+                   "framework of [19], used in the comparison table",
+    ("The G\u00f6del Agent", "18"): "the name of the system [18] introduces",
+}
+
+# Lower-case particles that belong to a surname: "van den Driessche".
+SURNAME_PARTICLES = {"van", "den", "der", "de", "von", "du", "la", "le", "del", "da"}
+
+INITIAL = r"(?:[A-Z\u00c0-\u017f][a-z]?\.(?:-[A-Z]\.)?)"
+PERSON = re.compile(r"^(?:%s\s+)+(\S.*)$" % INITIAL)
+
+
+def entry_surnames(text):
+    """The surnames of an entry's authors, in order, read from the text before
+    its title; a corporate author is returned whole. Returns (names, corporate)."""
+    body = re.sub(r"^\[G?\d{1,2}\]\s*", "", text)
+    first = body.split(", ")[0]
+    if not PERSON.match(first.replace("and ", "", 1)):
+        return [re.split(r"\s+\(", first)[0].strip()], True
+    names = []
+    for segment in body.split(", "):
+        parts = [x for x in re.split(r"^and\s+|\s+and\s+", segment) if x]
+        matched = [PERSON.match(x) for x in parts]
+        if not all(matched):
+            break
+        names.extend(m.group(1).strip() for m in matched)
+    return names, False
+
+
+def is_name_word(word):
+    return bool(word) and (word[0].isupper() or word in SURNAME_PARTICLES)
+
+
+def name_run(words):
+    """The longest run of capitalised words (with surname particles inside it)
+    at the end of a word list, as a string; empty if the last word is not one."""
+    run = []
+    for w in reversed(words):
+        if w.startswith("(") and is_name_word(w[1:]):
+            run.insert(0, w[1:])
+            break
+        if (not is_name_word(w) or w.endswith((".", ",", ";", ":", "(", ")"))
+                or re.search(r"[\u2019']s$", w)):
+            break
+        run.insert(0, w)
+    while run and run[0] in SURNAME_PARTICLES:
+        run.pop(0)
+    return " ".join(run)
+
+
+def attributed_names(before):
+    """What the words immediately before a citation bracket claim about its
+    authors: ("etal", [first]), ("list", [names]), ("single", [name]), or None
+    when they make no claim."""
+    words = before.replace("\u00a0", " ").split()
+    if not words:
+        return None
+    if len(words) >= 2 and words[-2] == "et" and words[-1] == "al.":
+        run = name_run(words[:-2])
+        return ("etal", [run]) if run else None
+    last = name_run(words)
+    if not last:
+        return None
+    rest = words[:len(words) - len(last.split())]
+    if rest and rest[-1] == "and":
+        names = [last]
+        rest = rest[:-1]
+        while rest:
+            tail = rest[-1]
+            core = tail[:-1] if tail.endswith(",") else tail
+            if not tail.endswith(",") and names != [last]:
+                break
+            run = name_run(rest[:-1] + [core])
+            if not run:
+                break
+            names.insert(0, run)
+            rest = rest[:len(rest) - len(run.split())]
+            if not rest or not rest[-1].endswith(","):
+                break
+        if len(names) > 1:
+            return ("list", names)
+    if rest and re.search(r"[\u2019']s$", rest[-1]):
+        owner = name_run(rest[:-1] + [re.sub(r"[\u2019']s$", "", rest[-1])])
+        return ("possessive", [owner]) if owner else None
+    return ("single", [last])
+
+
+def check_attribution(body, reflists):
+    """Names written beside a citation, against the surnames of the entry."""
+    entries = {}
+    for t in reflists:
+        m = re.match(r"\[(G?\d{1,2})\]", t)
+        if m:
+            entries[m.group(1)] = entry_surnames(t)
+    problems = []
+    checked = 0
+    for t in body:
+        for m in re.finditer(r"\[(G?\d{1,2})\]", t):
+            num = m.group(1)
+            claim = attributed_names(t[max(0, m.start() - 160):m.start()])
+            if claim is None or num not in entries:
+                continue
+            kind, names = claim
+            if (" ".join(names), num) in NAMED_WORKS:
+                continue
+            surnames, corporate = entries[num]
+            checked += 1
+            where = "%s [%s]" % (", ".join(names) if kind != "etal"
+                                 else names[0] + " et al.", num)
+            actual = ", ".join(surnames)
+            if kind == "etal":
+                if names[0] != surnames[0]:
+                    problems.append("%s: the first author of [%s] is %s"
+                                    % (where, num, surnames[0]))
+                elif len(surnames) < 3 and not corporate:
+                    problems.append("%s: [%s] has %d author(s) (%s); \"et al.\" "
+                                    "is for three or more" % (where, num,
+                                                              len(surnames), actual))
+            elif kind == "possessive":
+                # The run may begin with a sentence-initial word ("Where
+                # Smart's ..."), so the owner is accepted when it ends with the
+                # first author's surname on a word boundary.
+                owner = names[0]
+                if owner != surnames[0] and not owner.endswith(" " + surnames[0]):
+                    problems.append("%s's ... [%s]: the first author of [%s] is %s"
+                                    % (owner, num, num, surnames[0]))
+            elif kind == "list":
+                if names != surnames:
+                    problems.append("%s: the authors of [%s] are %s"
+                                    % (where, num, actual))
+            else:
+                if names[0] != surnames[0]:
+                    problems.append("%s: the author of [%s] is %s"
+                                    % (where, num, actual))
+                elif len(surnames) > 1:
+                    problems.append("%s: [%s] has %d authors (%s); naming one "
+                                    "attributes the work to them alone"
+                                    % (where, num, len(surnames), actual))
+    # "X et al." with no bracket beside it still names a first author, and
+    # must name the first author of some entry with three or more authors.
+    firsts = {names[0] for names, corporate in entries.values()
+              if len(names) >= 3 or corporate}
+    for t in body:
+        for m in re.finditer(r"et al\.(?!\s*\[)", t):
+            run = name_run(t[max(0, m.start() - 80):m.start()].replace("\u00a0", " ").split())
+            if not run:
+                continue
+            checked += 1
+            # As for a possessive, the run may begin with a sentence-initial
+            # word ("Where Melo et al."), so it is accepted when it ends with
+            # a first author's surname on a word boundary.
+            if run not in firsts and not any(run.endswith(" " + f) for f in firsts):
+                problems.append("%s et al. (no bracket): no entry with three or more "
+                                "authors has %s as its first author" % (run, run))
+    return checked, problems
+
+
 def check_bare_year(body):
     """Author-year citations left over from an earlier citation style."""
     joined = " ".join(body)
     hits = re.findall(r"\b[A-Z][A-Za-z\u2019\u00c0-\u017f\-]+\s*\((?:19|20)\d{2}\)", joined)
+    # The parenthesised form, "(Gisin 1990)", which v4.76 still carried beside
+    # the bracket [38] that replaced it.
+    hits += re.findall(r"\((?:see\s+)?[A-Z][A-Za-z\u2019\u00c0-\u017f\-]+(?:\s+et al\.|\s+and\s+"
+                       r"[A-Z][A-Za-z\u2019\u00c0-\u017f\-]+)?,?\s+(?:19|20)\d{2}[a-z]?\)", joined)
     # A parenthesised year attached to a word that is not a surname is fine.
-    return [h for h in hits if not h.lower().startswith(("figure", "table", "eq"))]
+    return [h for h in hits if not h.lower().lstrip("(").startswith(
+        ("figure", "table", "eq", "version", "volume", "section", "appendix"))]
 
 
 def main():
@@ -376,6 +562,14 @@ def main():
         for k, v in sorted(dangling.items()):
             print("  %-20s x%d" % (k, v))
 
+    checked, attribution = check_attribution(body, reflists)
+    print("citations naming their authors: %d" % checked)
+    if attribution:
+        failures += 1
+        print("\nCITATIONS THAT NAME THEIR AUTHORS WRONGLY (%d):" % len(attribution))
+        for problem in attribution:
+            print("  " + problem)
+
     count, lean_problems = check_lean_refs(known)
     print("references from the Lean sources: %d" % count)
     if lean_problems:
@@ -389,9 +583,10 @@ def main():
         return 1
 
     print("\nBibliography and cross-references are internally consistent.")
-    print("Note: this checks structure only. Whether each citation points to the")
-    print("right work, and whether the claim made about it is one the source")
-    print("supports, cannot be checked mechanically.")
+    print("Note: this checks structure, and the authors a citation names against its")
+    print("entry. Whether each citation points to the right work, and whether the")
+    print("claim made about it is one the source supports, cannot be checked")
+    print("mechanically.")
     return 0
 
 

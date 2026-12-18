@@ -11,6 +11,8 @@ tag, and whether the file's name agreed with the tag.
 | `v4.73` | `intelligence_space_v4_71.docx` | `a39743fe` | **no** |
 | `v4.74` | `intelligence_space_v4_74.docx` | — | yes |
 | `v4.75` | `intelligence_space_v4_75.docx` | — | yes |
+| `v4.76` | `intelligence_space_v4_76.docx` | — | yes |
+| `v4.8` | `intelligence_space_v4_8.docx` | — | yes |
 
 Two things the table shows and a sentence would not.
 
@@ -59,4 +61,9 @@ Two deltas exist today, and both are venue formatting rather than content:
 - **arXiv.** No `Keywords` / `MSC 2020` / `ACM CCS` block. The abstract is the
   same single paragraph the paper of record carries.
 - **JAIR.** The journal's template supplies its own contents listing, so the
-  manual `Contents` block is dropped.
+  manual `Contents` block is dropped. From v4.8 the JAIR submission is not a
+  Word copy at all: the journal's Author Kit requires its LaTeX template for
+  submission, and the copy is derived from the paper of record by the checked
+  conversion in `latex/`, with every delta it applies stated in
+  `audit/tools/tex_jair.py`. `make_submission.py --venue jair` still produces
+  the Word copy, which is no longer what is submitted.

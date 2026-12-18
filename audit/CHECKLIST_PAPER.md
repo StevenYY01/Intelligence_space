@@ -45,6 +45,8 @@ were applied and every kind found something no other kind found.
 ## Layer 4 — the references
 - [ ] every entry checked element by element against the primary record
 - [ ] every claim about a source checked against the source
+- [ ] the names written beside each citation compared with the entry's authors, by a check
+- [ ] every "X et al." without a bracket traced to an entry
 - [ ] withdrawals and corrections checked
 
 ## Layer 5 — the scripts, and whether they can fail

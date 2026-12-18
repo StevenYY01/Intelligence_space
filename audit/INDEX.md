@@ -16,6 +16,8 @@ they found is recorded in `EQUATION_AUDIT.md`.
 | `RIGOUR.md` | junk values, necessity of hypotheses and definitions in the principal statements |
 | `ATTEMPTS.md` | the routes that failed, each refutation a theorem, and the declarations kept on purpose |
 | `ESCAPES.md` | every construct in the Lean sources that changes what is trusted or reported, with its reason |
+| `PROOF_READING.md` | every proof read step by step, each inference with its premises and a verdict |
+| `CITATION_AUDIT.md` | every citation against its entry, every claim about a source against the source |
 | `NOTES.md` | what was removed from this directory and why |
 
 ## The division
@@ -47,6 +49,8 @@ It does not.
 | `tools/docx_diff.py` | two revisions of the paper, paragraph by paragraph |
 | `tools/make_submission.py` | a venue copy derived from the paper of record |
 | `tools/tex_promote.py`, `tex_equations.py`, `tex_figures.py`, `tex_bibliography.py` | the LaTeX conversion, and that it lost nothing |
+| `tools/tex_jair.py` | the JAIR body derived from the conversion, every delta stated, the bibliography and the heading numbers checked against the paper |
+| `tools/proof_coverage.py` | paper 6, one stepwise record per proof, about its current text |
 | `lean/DepGraphGeneric.lean` | formalisation F4, edges from proof terms |
 
 The tools in `../tools/` belong to this paper:

@@ -27,3 +27,16 @@ jobs:
         # Every proof of the paper has a block in audit/PROOF_READING.md whose
         # digest matches the proof's current text; needs only the paper.
         run: python3 audit/tools/proof_coverage.py
+
+      - name: LaTeX conversion, every numbered equation against the paper
+        # Atom for atom, and every fraction part for part; reads the paper and
+        # the committed latex/IST_body_<version>.tex.
+        run: python3 audit/tools/tex_equations.py
+
+      - name: LaTeX conversion, every reference and citation against the paper
+        run: python3 audit/tools/tex_bibliography.py --check
+
+      - name: JAIR body, bibliography, heading numbers and author-year citations
+        # Rebuilds the JAIR body in memory and requires the committed one to
+        # match; compares every BibLaTeX entry with the paper token by token.
+        run: python3 audit/tools/tex_jair.py --check

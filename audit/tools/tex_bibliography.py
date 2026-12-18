@@ -35,6 +35,7 @@ What is verified, and it fails on any of them:
 Usage:
     python3 audit/tools/tex_bibliography.py PAPER.docx IN.tex OUT.tex
     python3 audit/tools/tex_bibliography.py PAPER.docx IN.tex --check
+    python3 audit/tools/tex_bibliography.py --check          (the paper of record)
 Exit:
     0 if every check passes, 1 otherwise.
 """
@@ -107,24 +108,55 @@ def docx_references(path):
     return body, entries, order
 
 
+def bracket_numbers(inner):
+    """The entry numbers a citation bracket names, with a range expanded.
+
+    `[16\u201320]` names five entries. Until v4.8 every number in a bracket was
+    read by itself, so the range was read as 16 and 20 and converted to a
+    citation of those two; the printed LaTeX then said `[16, 20]`, and both
+    sides of the comparison agreed because both made the same mistake."""
+    nums = []
+    for part in inner.replace('ref:', '').split(','):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.fullmatch(r'(\d{1,3})\s*(?:\u2013|--|-)\s*(\d{1,3})', part)
+        if m:
+            a, b = int(m.group(1)), int(m.group(2))
+            if b <= a:
+                raise SystemExit('citation range %r runs backwards' % part)
+            nums.extend(str(k) for k in range(a, b + 1))
+        elif re.fullmatch(r'\d{1,3}', part):
+            nums.append(part)
+        else:
+            raise SystemExit('citation bracket part %r is not a number or a range'
+                             % part)
+    return nums
+
+
 def cited(texts, pattern):
     """Every reference number appearing in a citation, in either form."""
     c = Counter()
     for t in texts:
         for m in pattern.finditer(t):
-            for n in re.findall(r'\d{1,3}', m.group(1)):
+            for n in bracket_numbers(m.group(1)):
                 c[n] += 1
     return c
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('docx')
-    ap.add_argument('source')
+    ap.add_argument('docx', nargs='?')
+    ap.add_argument('source', nargs='?')
     ap.add_argument('target', nargs='?')
     ap.add_argument('--check', action='store_true',
                     help='verify only; write nothing')
     args = ap.parse_args()
+    if not args.docx and args.check:
+        from tex_equations import paper_of_record_files
+        args.docx, args.source = paper_of_record_files()
+    if not args.source:
+        raise SystemExit('give the paper and the LaTeX, or --check alone for the paper of record')
     if not args.target and not args.check:
         raise SystemExit('give a target, or --check')
 
@@ -211,7 +243,7 @@ def main():
     for line in kept:
         out.append(CITE_TEX.sub(
             lambda m: '\\cite{%s}' % ','.join(
-                'ref:%s' % n for n in re.findall(r'\d{1,3}', m.group(1))),
+                'ref:%s' % n for n in bracket_numbers(m.group(1))),
             line))
     out.append('')
     out.append('\\begin{thebibliography}{%d}' % len(order))

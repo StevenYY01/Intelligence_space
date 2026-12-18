@@ -351,6 +351,19 @@ proof, a deterministic framework described as stochastic, a withdrawn paper
 cited without its status, an interval described as a range when it was a
 confidence interval, and a result attributed to the wrong author among several.
 
+**Then compare the text with the corrected entries, mechanically.** Correcting an
+entry does not correct the sentences that name it. In the case study the entry
+of the single-authored monograph was corrected at this layer, and the text went
+on crediting it to three people, in two places, for several more versions;
+three citations of another entry shortened its first author's compound surname.
+Neither is visible from the reference list. A check that reads the names written
+beside each bracket and compares them with the entry's authors found both in
+seconds (`tools/checkrefs.py` in the case study). The same check found the
+worse problem: a source described as "Bertrand et al." with no bracket and no
+entry. A source with no entry is invisible to every check that starts from the
+reference list, including a reading of each cited source, and this one was
+described as establishing a threshold it does not establish.
+
 **Check whether anything cited has been withdrawn or corrected.** One source in
 the case study had been withdrawn by its own author after an error was found in
 its central proof. It is still cited, with the status noted, because the text

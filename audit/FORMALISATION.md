@@ -459,6 +459,9 @@ run, or shown to work? The controls that apply here:
 | delete a guard row; record an unused hypothesis as necessary; cite a positive theorem as a counterexample; cite a refutation at one model, or one for another hypothesis; delete a definition's row | the rigour record | the rigour check |
 | cite a positive theorem as a refutation; leave a lemma nothing uses | the reasoning record | the reasoning check |
 | delete the record of one proof; change one word of a proof without reading it again | the proof-reading record | the proof check |
+| name a cited work's authors wrongly beside its bracket; describe a work by "X et al." with no entry whose first author is X; put back an author and year beside a numbered citation | citation attribution | the reference check |
+| invert a fraction in the LaTeX conversion; change a page in a converted entry | the conversion | the equation and bibliography comparisons |
+| change a page in a BibLaTeX entry; renumber a heading; misspell a name beside a citation; edit the committed JAIR body | the JAIR derivation | `tex_jair.py --check` |
 
 Two of these were written wrongly the first time and reported working checks as
 broken. A control is code and needs the same scepticism as anything else: when

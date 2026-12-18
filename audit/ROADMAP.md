@@ -326,6 +326,41 @@ during review, whether the paper moves to the JAIR template, and the abstract
 length against JAIR guidance — it measures 387 words in the single-paragraph
 form the paper of record now carries, against the roughly 310 the note assumed.
 
+**Done, apart from what needs a person.** Two of the three decisions were
+settled by the journal's Author Kit rather than by preference. The kit's
+README requires its LaTeX template "for both submission and publication", so
+the paper moves to the template: `latex/` now carries the kit's class files
+unmodified, a wrapper, and `audit/tools/tex_jair.py`, which derives the JAIR
+body from the checked conversion and checks every delta it applies (see
+`latex/IST_LATEX_CONVERSION.md`). The kit's review mode names the authors and
+offers no anonymous option, so the submission is not anonymised and the
+repository can stay public. The kit sets no abstract limit; it shows a
+structured abstract and asks for little mathematical notation in it. The
+abstract is the paper's, verbatim, now 429 words with no notation.
+
+Preparing the submission was itself an audit, of layer 4. The JAIR template
+needs an author-year bibliography, and converting forty-three numbered entries
+to author-year citations means reading every name the text writes beside a
+bracket. A check for those names, added to `tools/checkrefs.py`, found a
+monograph credited to three authors that has one and a compound surname
+shortened in three citations; an "et al." with no bracket led to a source the
+paper described without listing, and reading that source found Section 10.2
+claiming a threshold the source does not establish and identifying it with the
+critical drive, which Theorem 1 does not permit. Every specific claim about a
+source was then read against the source. The paper of record is v4.8; the
+corrections are in its Appendix H.5 and the record is `audit/CITATION_AUDIT.md`.
+
+The conversion found three defects in its own tools, each fixed with a
+negative control; see `latex/IST_LATEX_CONVERSION.md`. Sixty-one controls over
+forty-four checks; the forty-eight that need no rebuild pass.
+
+What needs a person: commit and tag v4.8 after the full control suite passes;
+the e-mail address and ORCID in the front matter; the three submission
+questions, drafted in `latex/JAIR_SUBMISSION_ANSWERS.md`; the artifact zip from
+the tag; the PDF upload. The arXiv copy can be regenerated with
+`make_submission.py --venue arxiv`, and its replacement still waits on the v1
+identifier.
+
 ---
 
 ## Carried, not scheduled

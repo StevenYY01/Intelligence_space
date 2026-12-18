@@ -63,6 +63,8 @@ CHECKS = {
     'imports': 'check_build.py, that the root module imports every module',
     'tracking': 'check_build.py, that every local import is one Lake rebuilds',
     'references': 'checkrefs.py, bibliography and cross-references',
+    'attribution': 'checkrefs.py, that the authors a citation names are the '
+                   'authors of its entry',
     'figures': 'make_figures.py, the constants the figures rest on',
     'axiomset': 'the environment check that the declared axioms are exactly '
                 'the allowed list, under lake test',
@@ -100,6 +102,18 @@ CHECKS = {
             'refutation or a recorded attempt',
     'proofs': 'proof_coverage.py, every proof of the paper has a stepwise record '
               'about its current text',
+    'texequations': 'tex_equations.py, every numbered equation of the LaTeX '
+                    'conversion agrees with the paper atom for atom',
+    'texbibliography': 'tex_bibliography.py, every reference of the LaTeX '
+                       'conversion is the paper\'s, and every citation points where it did',
+    'jairbib': 'tex_jair.py, every BibLaTeX entry agrees token by token with the '
+               'paper\'s entry of the same number',
+    'jairheadings': 'tex_jair.py, every heading number LaTeX produces in the JAIR '
+                    'body is the number the paper prints',
+    'jaircites': 'tex_jair.py, the names folded into an author-year citation are '
+                 'the surnames of its entry',
+    'jairfresh': 'tex_jair.py, the committed JAIR body and abstract are what the '
+                 'conversion produces',
 }
 
 # The principal results whose statements the rigour check reads: the numbered
@@ -571,6 +585,142 @@ def paper_with_document(repo, edit):
 def c_references(repo):
     return paper_with_document(
         repo, lambda text: re.sub(r'\[(\d{1,2})\]', '[99]', text, count=1))
+
+
+@control('bare-author-year', 'references', 'python3 tools/checkrefs.py',
+         'put back the parenthesised author and year that v4.76 carried beside '
+         'citation [38] and confirm the check reports it',
+         expect=r'''BARE AUTHOR-YEAR CITATIONS \(1\): \(Gisin 1990\)''')
+def c_bare_author_year(repo):
+    return paper_with_document(
+        repo, lambda text: text.replace('supraluminal signalling [38]',
+                                        'supraluminal signalling [38] (Gisin 1990)', 1))
+
+
+@control('citation-wrong-author', 'attribution', 'python3 tools/checkrefs.py',
+         'name the second author of [34] wrongly beside the citation and '
+         'confirm the check reports the names against the entry',
+         expect=r'''Romaguera, Schmidt \[34\]: the authors of \[34\] are Romaguera, Schellekens''')
+def c_citation_wrong_author(repo):
+    return paper_with_document(
+        repo, lambda text: text.replace('Romaguera and Schellekens [34]',
+                                        'Romaguera and Schmidt [34]', 1))
+
+
+@control('et-al-without-entry', 'attribution', 'python3 tools/checkrefs.py',
+         'describe the work of [25] under the name of its fourth author and '
+         'without its bracket, the form in which v4.76 described an unlisted '
+         'source, and confirm the check reports that no entry has that first '
+         'author',
+         expect=r'''Owen et al\. \(no bracket\): no entry with three or more authors has Owen''')
+def c_et_al_without_entry(repo):
+    return paper_with_document(
+        repo, lambda text: text.replace('themselves. Ho et al. [25] estimate',
+                                        'themselves. Owen et al. estimate', 1))
+
+
+def latex_file_edit(repo, name, edit):
+    """A file of latex/ named with the version of the paper of record, with
+    `edit` applied, as the triple a control returns; no control when the file
+    is missing or the edit changes nothing."""
+    import glob as _glob
+    found = sorted(_glob.glob(os.path.join(repo, 'paper', 'intelligence_space_v4_*.docx')))
+    if len(found) != 1:
+        return None, None, None
+    v = re.search(r'intelligence_space_(v4_\w+)\.docx$', found[0]).group(1)
+    p = os.path.join(repo, 'latex', name.replace('{v}', v))
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = edit(old)
+    return (p, old, new) if new and new != old else (None, None, None)
+
+
+def invert_first_fraction(text, label):
+    """The equation `label` with the numerator and denominator of its first
+    fraction exchanged, the error Equation (B.9) once carried."""
+    m = re.search(r'\\begin\{equation\}\\label\{eq:%s\}.*?\\end\{equation\}' % re.escape(label),
+                  text, re.S)
+    if not m:
+        return None
+    eq = m.group(0)
+    i = eq.find('\\frac{')
+    if i < 0:
+        return None
+
+    def group(s, j):
+        depth, k = 0, j
+        while True:
+            depth += {'{': 1, '}': -1}.get(s[k], 0)
+            k += 1
+            if depth == 0:
+                return s[j + 1:k - 1], k
+    num, j = group(eq, i + 5)
+    den, k = group(eq, j)
+    new_eq = eq[:i] + '\\frac{%s}{%s}' % (den, num) + eq[k:]
+    return text[:m.start()] + new_eq + text[m.end():]
+
+
+@control('tex-equation-inverted', 'texequations', 'python3 audit/tools/tex_equations.py',
+         'exchange the numerator and denominator of the fraction in Equation (4) '
+         'of the LaTeX conversion and confirm the comparison with the paper '
+         'reports the equation',
+         expect=r"""\(4\s*\)\s*fraction 1 is inverted""")
+def c_tex_equation(repo):
+    return latex_file_edit(repo, 'IST_body_{v}.tex', lambda t: invert_first_fraction(t, '4'))
+
+
+@control('tex-bibitem-altered', 'texbibliography',
+         'python3 audit/tools/tex_bibliography.py --check',
+         'change the last page of entry [22] in the LaTeX conversion and confirm '
+         'the comparison with the paper reports the entry',
+         expect=r"""\[22\] differs at character""")
+def c_tex_bibitem(repo):
+    return latex_file_edit(repo, 'IST_body_{v}.tex',
+                           lambda t: t.replace('53(3), 675--684, 1931', '53(3), 675--685, 1931', 1))
+
+
+@control('jair-bib-entry-altered', 'jairbib', 'python3 audit/tools/tex_jair.py --check',
+         'change the last page of entry [22] in the BibLaTeX file and confirm the '
+         'token comparison with the paper reports it',
+         expect=r"""\[22\] r22wilson1931: only in the paper \['684'\]; only in the bibliography \['685'\]""")
+def c_jair_bib(repo):
+    p = os.path.join(repo, 'latex', 'IST_references.bib')
+    if not os.path.exists(p):
+        return None, None, None
+    old = read(p)
+    new = old.replace('pages        = {675--684},', 'pages        = {675--685},', 1)
+    return (p, old, new) if new != old else (None, None, None)
+
+
+@control('jair-heading-renumbered', 'jairheadings', 'python3 audit/tools/tex_jair.py --check',
+         'give Section 1.3 the number 1.5 in the LaTeX conversion and confirm the '
+         'simulated counters report that LaTeX would number it 1.3',
+         expect=r"""heading '1\.5\. How to read this paper': LaTeX would number it 1\.3""")
+def c_jair_heading(repo):
+    return latex_file_edit(repo, 'IST_body_{v}.tex',
+                           lambda t: t.replace('{1.3. How to read this paper}',
+                                               '{1.5. How to read this paper}', 1))
+
+
+@control('jair-citet-wrong-names', 'jaircites', 'python3 audit/tools/tex_jair.py --check',
+         'misspell the second author named beside citation [8] in the LaTeX '
+         'conversion and confirm the author-year conversion refuses to fold it',
+         expect=r"""\[8\]: the text names \['Legg', 'Hunter'\], the entry \['Legg', 'Hutter'\]""")
+def c_jair_citet(repo):
+    return latex_file_edit(repo, 'IST_body_{v}.tex',
+                           lambda t: t.replace('Legg and Hutter \\cite{ref:8}',
+                                               'Legg and Hunter \\cite{ref:8}', 1))
+
+
+@control('jair-body-stale', 'jairfresh', 'python3 audit/tools/tex_jair.py --check',
+         'edit one word of the committed JAIR body and confirm the check reports '
+         'that it is not what the conversion produces',
+         expect=r"""IST_jair_body_v4_\w+\.tex is not what the conversion produces""")
+def c_jair_stale(repo):
+    return latex_file_edit(repo, 'IST_jair_body_{v}.tex',
+                           lambda t: t.replace('has a growing but still sparse literature',
+                                               'has a growing but sparse literature', 1))
 
 
 @control('duplicate-statement-number', 'numbering', 'python3 tools/checkrefs.py',

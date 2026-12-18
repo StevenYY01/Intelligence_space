@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
+r"""
 tex_promote.py
 Turn the converter's output into the LaTeX the paper means: numbered display
 equations, and mathematics pdfLaTeX can typeset.
@@ -18,8 +18,8 @@ resolved and the numbering can be checked rather than retyped.
 Two things it refuses to do quietly.
 
 **It will not promote a different number of equations than expected.** The
-count is passed in and asserted. The document has eighty-eight numbered display
-equations; an extractor that finds a different number has either lost one or
+count is passed in and asserted. The document has eighty-seven numbered display
+equations (eighty-eight until v4.75 removed (F.5)); an extractor that finds a different number has either lost one or
 picked up a row of the Appendix A notation table, whose cross references end in
 a parenthesised number of the same shape. Both happened while this was written.
 
@@ -36,12 +36,12 @@ the proof-end marker, the double angle brackets of the comparability
 functional, a circumflexed H for the Hamiltonian, the tick and cross of the
 model-comparison tables. Each is replaced by the command for the same symbol,
 wrapped in `\ensuremath` where it occurs in prose as well as in mathematics --
-the proof-end marker does. A character above U+2000 with no entry in the table
+the proof-end marker does. A character above U+2000 or in the Greek block with no entry in the table
 is reported and left alone rather than dropped, because a symbol silently
 removed from an equation is the failure this whole apparatus exists to catch.
 
 Usage:
-    python3 audit/tools/tex_promote.py IN.tex OUT.tex --expect 88
+    python3 audit/tools/tex_promote.py IN.tex OUT.tex --expect 87
 Exit:
     0 if exactly the expected number were promoted and every character was
     either mapped or known to be safe, 1 otherwise.
@@ -67,6 +67,8 @@ SUBSTITUTIONS = {
     '\u03d5': r'\ensuremath{\phi}',       '\u03c6': r'\ensuremath{\varphi}',
     '\u03bb': r'\ensuremath{\lambda}',    '\u03b8': r'\ensuremath{\theta}',
     '\u03b1': r'\ensuremath{\alpha}',     '\u0124': r'\hat{H}',
+    '\u2265': r'\ensuremath{\geq}',       '\u2284': r'\ensuremath{\not\subset}',
+    '\u03b2': r'\ensuremath{\beta}',      '\u039b': r'\ensuremath{\Lambda}',
 }
 
 # Characters above U+2000 that pdfLaTeX sets without help, so their presence is
@@ -92,8 +94,12 @@ def main():
     replaced = {c: text.count(c) for c in SUBSTITUTIONS if c in text}
     for c, tex in SUBSTITUTIONS.items():
         text = text.replace(c, tex)
+    # The Greek block is below U+2000 and pdfLaTeX cannot set it either; until
+    # v4.8 only characters above U+2000 were reported, and a beta and a capital
+    # lambda in v4.76's prose reached the compiler unreported.
     stray = sorted({c for c in text
-                    if ord(c) > 0x2000 and c not in SAFE_ABOVE_U2000})
+                    if (ord(c) > 0x2000 or 0x0370 <= ord(c) <= 0x03FF)
+                    and c not in SAFE_ABOVE_U2000})
 
     out, promoted, seen = [], [], {}
     for n, line in enumerate(text.split('\n'), 1):
