@@ -354,10 +354,16 @@ The conversion found three defects in its own tools, each fixed with a
 negative control; see `latex/IST_LATEX_CONVERSION.md`. Sixty-one controls over
 forty-four checks; the forty-eight that need no rebuild pass.
 
-What needs a person: commit and tag v4.8 after the full control suite passes;
-the e-mail address and ORCID in the front matter; the three submission
-questions, drafted in `latex/JAIR_SUBMISSION_ANSWERS.md`; the artifact zip from
-the tag; the PDF upload. The arXiv copy can be regenerated with
+Committed as `75650ea` and tagged `v4.8` after the full suite caught sixty-one
+of sixty-one controls on the committed tree; the artifact zip is built from the
+tag. Before the commit, `tools/paper.py` reported the working tree's v4.8 paper
+against HEAD's `v4.76` tag, the same false disagreement v4.76 met against
+`v4.75`; the check now compares a tag only with the paper the tag describes,
+and still fails a stale tag on a clean tree.
+
+What needs a person: the e-mail address and ORCID in the front matter; the
+three submission questions, drafted in `latex/JAIR_SUBMISSION_ANSWERS.md`; the
+PDF upload. The arXiv copy can be regenerated with
 `make_submission.py --venue arxiv`, and its replacement still waits on the v1
 identifier.
 

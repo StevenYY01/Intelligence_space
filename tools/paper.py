@@ -20,7 +20,10 @@ would pick one of them silently.
 **The version in the document's header equals the version in its filename.**
 The arXiv export of v4.72 carried `v4.71` in its running head; nothing looked.
 
-**A tagged commit's tag equals the paper's version.** Tags `v4.72` and `v4.73`
+**A tagged commit's tag equals the paper's version.** The comparison is made
+only when `paper/` is as committed: a tag describes its commit, and a new
+paper checked before it is committed on top of a tagged release is not the
+paper the tag describes. Tags `v4.72` and `v4.73`
 were placed on commits whose paper file was still named `v4_71`, and whose
 contents by then included the equation-level audit, the corrected axiom
 disclosure and the note on Theorem 4. The name described less than the content
@@ -95,7 +98,19 @@ def main():
 
     tags = subprocess.run(["git", "tag", "--points-at", "HEAD"], cwd=REPO,
                           capture_output=True, text=True).stdout.split()
-    if not tags:
+    # A tag describes the commit it points at. When paper/ differs from HEAD,
+    # the paper being checked is not the one the tag describes, and comparing
+    # them reports a disagreement between two different papers. That happened
+    # at v4.76 and again at v4.8, each time a new version was checked before it
+    # was committed on top of the previous release.
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all",
+                            "--", "paper"], cwd=REPO,
+                           capture_output=True, text=True).stdout.strip()
+    if tags and dirty:
+        print("tag     : HEAD is tagged %s, but paper/ differs from HEAD, so the "
+              "tag describes\n          the committed paper and nothing is "
+              "claimed yet about this one" % ", ".join(tags))
+    elif not tags:
         print("tag     : HEAD is untagged, so nothing is claimed about the "
               "version yet")
     else:
