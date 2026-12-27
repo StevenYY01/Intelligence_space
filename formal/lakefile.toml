@@ -21,4 +21,6 @@ name = "IST"
 
 [[lean_lib]]
 name = "ISTTest"
-globs = ["ISTTest.+"]
+# "ISTTest.*" is the root file and every submodule; "ISTTest.+" left the root, ISTTest.lean, compiled by no
+# target (found by the Lean_Audit project check on tag v4.8, 27 Dec 2026).
+globs = ["ISTTest.*"]

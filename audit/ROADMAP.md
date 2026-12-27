@@ -369,13 +369,78 @@ identifier.
 
 ---
 
+## v4.81 — the standard applied to OpenAI's claims, applied to IST
+
+The audit of OpenAI's fifteen Lean claims (repository `Lean_Audit`, December
+2026) holds each claim to five checks: comparator in a sandbox, a build, nanoda
+on an export, Lean's kernel replay module by module, and lean4lean module by
+module, each run twice with the outcomes compared. IST's own artifact meets
+fewer of them. The gaps, in the order they should close:
+
+1. **One kernel implementation.** Every IST declaration has been checked by
+   Lean's C++ kernel only, once while elaborating and once in replay, which is
+   the same code. Check the v4.8 artifact, unchanged, with lean4lean (`--exact`
+   and the realized-constant patch) module by module, and with nanoda on a
+   `lean4export` export of everything the principal results use. Each checker
+   first passes the self-test of the audit kit (22 expectations, among them the
+   planted `False`, the false 80-digit product and the duplicate constants).
+   Revisions of lean4export and lean4lean for v4.29.0-rc8 must be found and
+   pinned; if none builds, item 4 comes first.
+2. **A pass without a report.** `tools/replay_kernel.py` counts a module as
+   replayed when `leanchecker` exits 0, prints nothing to show it, and treats a
+   module name as a prefix, which is why root and parent modules with
+   declarations of their own are special cases. Replace it with the audit
+   kit's version: `leanchecker-exact`, one module per argument, a pass only
+   with `replayed M`, a failure only with a kernel error, anything else NOT
+   REPLAYED (exit 3), with the three stand-in controls.
+3. **What a referee must read.** The statement freeze guards seven statements
+   against change; it does not shrink what a referee reads to trust them. A
+   challenge file holding only the definitions and the principal statements as
+   the paper states them, checked by comparator (the development proves
+   exactly these, with only the permitted axioms, through nanoda as well),
+   gives the referee that file to read instead of the development. Report its
+   length in the paper.
+4. **A release-candidate toolchain.** The artifact is pinned to
+   v4.29.0-rc8. Move to a stable release (v4.34.1, the audit's) after
+   submission, unless item 1 needs it sooner; `value?` and the private-part
+   semantics changed between the two (failure gallery rows 42 and the
+   realized-constant row).
+5. **One machine.** Rebuild from the tag on a second machine and require the
+   export's sha256 to match; the audit's exports matched across Theia and
+   cestus and across every run and its verification.
+6. **The paper says what was run.** Appendix H states the kernels, the
+   challenge file's length and the export's sha256 once items 1, 3 and 5 have
+   run, and not before.
+
+7. **A file no target compiles.** The audit's project check of tag v4.8 (27
+   Dec 2026) built IST and ISTTest with v4.29.0-rc8 and replayed 53 modules
+   with Lean's checker and with lean4lean, every one accepted, and nanoda
+   accepted the export of the 149 pinned theorems (sha256 068fca0f...). It
+   stopped on the 54th: `ISTTest.lean`, the root of the test library, has no
+   `.olean`, because `globs = ["ISTTest.+"]` matches the submodules only, so
+   neither `lake build` nor `lake test` nor CI has ever compiled it. The file
+   only imports the two test modules, so nothing the paper cites is affected,
+   but the claim "every module compiles" was false for it. Fixed in
+   `formal/lakefile.toml` (`globs = ["ISTTest.*"]`); the project check now
+   names any source file without an `.olean` before it replays.
+
+Items 1, 2 and 5 do not change the artifact and can be done before the upload;
+item 3 adds a file and a check; item 4 changes the toolchain and is a release
+of its own; item 7 changes one line of the lakefile.
+
+---
+
 ## Carried, not scheduled
 
 - The stale submission copies (`v4_71_arxiv.docx`, `v4_72_arxiv.docx`, the
   `arxiv/` subfolder, the v4.71 PDF) and the Word lock file
   `~$telligence_space_v4_71_arxiv.docx`. Housekeeping, needs a person.
 - The AFM companion paper on the audit methodology, outlined in
-  `JAIR/NOTES.md`. No overlap in results; neither depends on the other.
+  `JAIR/NOTES.md`. No overlap in results; neither depends on the other. The
+  OpenAI audit is its second case study: fifteen claims, one extract of 50,858
+  files, five checks per claim run twice, a second kernel's disagreement traced
+  to its import of private parts, and the infrastructure failures that must
+  never read as verdicts (the skill's `running-at-scale.md`).
 
 ---
 
